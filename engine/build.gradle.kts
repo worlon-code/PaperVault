@@ -8,6 +8,7 @@ plugins {
 // The Rust half is the cargo workspace in this folder. It comes from Artefact; see README.md.
 val rustChannel = "1.99.0" // rust-toolchain.toml
 val minApi = 29
+val ndk = "28.2.13676358"
 
 /** `CARGO`, else the pinned toolchain under `RUSTUP_HOME`, else `cargo` on the path. */
 fun findCargo(): String {
@@ -23,6 +24,13 @@ fun findCargo(): String {
     }
     return exe
 }
+
+/** The pinned NDK in the SDK, else the one the environment names. */
+fun findNdk(sdk: File): String =
+    File(sdk, "ndk/$ndk").takeIf { it.isDirectory }?.absolutePath
+        ?: listOf("ANDROID_NDK_HOME", "ANDROID_NDK_ROOT", "ANDROID_NDK_LATEST_HOME")
+            .firstNotNullOfOrNull { System.getenv(it)?.takeIf { path -> File(path).isDirectory } }
+        ?: throw GradleException("The document engine needs Android NDK $ndk (see engine/README.md).")
 
 /** Runs cargo with its own folder and `CARGO_HOME/bin` first on the path. */
 abstract class CargoTask : DefaultTask() {
@@ -105,7 +113,7 @@ abstract class UniffiBindgen : CargoTask() {
 android {
     namespace = "com.worloncode.papervault.engine"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
+    ndkVersion = ndk
     defaultConfig {
         minSdk = 29
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -126,7 +134,8 @@ androidComponents {
         val native = tasks.register<CargoNdkBuild>("cargoBuild$name") {
             cargo.set(findCargo())
             workspace.set(layout.projectDirectory)
-            ndkDir.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.absolutePath })
+            // AGP's ndkDirectory fails outright where the pinned NDK is missing (a CI runner).
+            ndkDir.set(androidComponents.sdkComponents.sdkDirectory.map { findNdk(it.asFile) })
             abis.set(abiList)
             apiLevel.set(minApi)
             // cargo knows what changed
