@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; --ink: #17203a; --bg: #eef2fb; --card: #ffffff; --link: #0a6fd8; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eef1ff; --bg: #0b1030; --card: #1a1b3c; --link: #6fb6ff; } }
+body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, 'Segoe UI', sans-serif; }
+main { max-width: 680px; margin: 0 auto; background: var(--card); border-radius: 24px; padding: 28px; }
+h1 { margin-top: 0; line-height: 1.2; }
+h2 { font-size: 18px; margin-top: 28px; }
+a { color: var(--link); }
+.lead { font-size: 19px; }
