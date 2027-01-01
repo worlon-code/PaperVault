@@ -1,4 +1,4 @@
-# PaperVault
+# PDFVault
 
 Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Read
 `docs/PLAN.md` first, then `docs/BACKUP-FORMATS.md` before touching backup code.
@@ -7,7 +7,7 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 - D: holds source code only. No builds, downloads, caches or temporary files on C: or D:.
 - Dot-source `tool/env.ps1`, copy the source with `tool/sync.ps1`, and build in
-  `E:\Repo\PaperVault-build\src`. See `docs/BUILD.md`.
+  `E:\Repo\PDFVault-build\src`. See `docs/BUILD.md`.
 - The JDK and Android SDK in `E:\Repo\flutter` are shared with another project. Read them,
   never change them.
 - Do not run `gradlew --stop` against a shared Gradle home.
@@ -19,7 +19,7 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 ## Keys
 
-- Signing key and `key.properties`: `E:\Repo\secrets\PaperVault`. Never copy them into
+- Signing key and `key.properties`: `E:\Repo\secrets\PDFVault`. Never copy them into
   the repo, print their contents or commit them.
 
 ## Git

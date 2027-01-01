@@ -1,10 +1,10 @@
 # Adds the four signing secrets to the GitHub repo. Run it yourself: you sign in to GitHub in the
 # browser. No secret is printed or saved by this script.
 param(
-    [string]$Repo = 'worlon-code/PaperVault',
-    [string]$KeyProperties = 'E:\Repo\secrets\PaperVault\key.properties',
-    [string]$Keystore = 'E:\Repo\secrets\PaperVault\upload-keystore.jks',
-    [string]$ToolDir = 'E:\Repo\PaperVault-build\gh'
+    [string]$Repo = 'worlon-code/PDFVault',
+    [string]$KeyProperties = 'E:\Repo\secrets\PDFVault\key.properties',
+    [string]$Keystore = 'E:\Repo\secrets\PDFVault\upload-keystore.jks',
+    [string]$ToolDir = 'E:\Repo\PDFVault-build\gh'
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

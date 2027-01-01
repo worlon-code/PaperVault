@@ -2,7 +2,7 @@
 # removed from the source are removed there too. Build folders are left alone.
 $ErrorActionPreference = 'Stop'
 $source = Split-Path $PSScriptRoot
-$target = 'E:\Repo\PaperVault-build\src'
+$target = 'E:\Repo\PDFVault-build\src'
 
 robocopy $source $target /MIR /XD .git .gradle .kotlin .idea build /XF local.properties key.properties *.jks /NFL /NDL /NJH /NP
 # Robocopy uses 0 to 7 for success.
