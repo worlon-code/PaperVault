@@ -9,14 +9,13 @@ license one.
 **Goal.** The engine runs on the phone behind typed Kotlin contracts in `core-model`, so that
 tracks 07 (reader), 08 (tools), 09 (scan) and 10 (office) never see Rust. See `../02-engine.md`.
 
-**Not in this design:** screens; OCR (track 09, Tesseract); locking a file for a certificate, and
-opening a certificate-locked one (F20, F21: a future feature,
-https://github.com/worlon-code/PaperVault/issues/5); repair, print, compress
+**Not in this design:** screens; OCR (track 09, Tesseract); locking a file for a certificate (F20: a
+future feature, https://github.com/worlon-code/PaperVault/issues/5); repair, print, compress
 to a target size, measuring and certificate import (added to the contracts when track 08 builds
 their screens).
 
 Two kinds of locked PDF are named apart here: **password-locked** (the engine handles it) and
-**certificate-locked** (`Adobe.PubSec`, which it does not: `open` says so).
+**certificate-locked** (`Adobe.PubSec`, which this track adds for opening only).
 
 ## Source and build
 
@@ -43,7 +42,7 @@ Split by who uses them. No tool names, JSON or types generated from Rust appear 
 
 | Interface | Used by | Holds |
 |---|---|---|
-| `PdfEngine` | all | `open` (with a password), `combine`, `fromImages`, `fromText` |
+| `PdfEngine` | all | `open` (with a password, or a `.p12` and its password), `combine`, `fromImages`, `fromText` |
 | `PdfDocument` | 07 | title, signed, locked, permissions, fields; page sizes; `render` (whole page or a tile); outline, links, attachments, comments; `save`; `close` |
 | `PdfText` | 07, 09 | page text, search hits with rectangles, glyph ranges for selection, paragraphs for read aloud, a hidden OCR text layer |
 | `PdfEditor` | 08, 07 | marks, watermark, page numbers, page order, turn, delete, insert, extract, split, crop, text and picture edits, links, undo, redo |
@@ -68,8 +67,9 @@ These files belong to this track (`00-foundation.md`). They land in `core:` pull
   export or redaction delays other calls, including the start of a render. Renders themselves run
   outside the lock, two at a time. Nothing, `close` and `release_memory` included, runs on the
   main thread, and `close` waits for the file's running renders.
-- **Errors** are `NeedsPassword`, `WrongPassword`, `UnsupportedLock` (certificate-locked and other
-  unknown handlers: "cannot open this kind of lock yet"),
+- **Errors** are `NeedsPassword`, `WrongPassword`, `NeedsCertificate`,
+  `WrongCertificate` (not a recipient), `UnsupportedLock` ("cannot open this kind of lock":
+  AES-GCM and unknown handlers),
   `DamagedFile`, `NotAllowed` (permissions, read-only) and `EngineFailed(message)`.
 - **Passwords** are never stored, logged or put in an error. The engine holds a file's password in
   memory while the file is open.
@@ -83,9 +83,27 @@ These files belong to this track (`00-foundation.md`). They land in `core:` pull
 - **Redaction** is done only after `apply` and a full rewrite, which drops the removed text.
 - The caller copies `content://` files into its own storage first; the engine takes paths.
 
+## Opening certificate-locked files (F21)
+
+Done in the Rust engine; a spike on the Flutter app's pyHanko-written files showed it works for
+RSA certificates.
+
+- `crates/sign` `pkcs12::open` reads the `.p12`. The recipient envelope (`cms`) is opened with its
+  RSA key through `aws-lc-rs`, as signing uses it. The file key follows ISO 32000-2 7.6.5.
+  `crates/crypt` gets a constructor from a file key, `crates/cos` an open that asks for one.
+  Only crates already in `Cargo.lock`.
+- The document is **read-only**, and decrypted in memory only: the page drawer, which takes a
+  password and not a key, gets an unencrypted copy that never touches disk.
+- The only save is an explicit "save an unprotected copy", after a warning that the certificate
+  lock is removed and signatures will no longer verify. It passes through the temporary file of
+  "Saving" above.
+- Still to prove: reading the `.p12` on Android, drawing the pages, elliptic-curve certificates
+  (reported if unsupported).
+
 ## Engine limits
 
-No library is added without the owner's approval. Known: `Adobe.PubSec` (issue 5). Unproven until
+No library is added without the owner's approval. Known: no AES-GCM, and the engine today opens such a file with unreadable text and no
+error, so it must be refused. Unproven until
 tested: XFA forms (E13), signature trust and timestamps, keeping unknown parts of Office files on
 save, editing `.doc` and `.xls`.
 
@@ -113,11 +131,12 @@ save, editing `.doc` and `.xls`.
 
 Instrumented tests in `engine/src/androidTest`. Fixtures are made up: the two small PDFs of
 `make_fixtures.py` (one password-locked by that script, not by the engine), and the Flutter app's
-`damaged`, `signatures` and `pubsec` files (the last only to check `UnsupportedLock`). Anything with a private key is never committed: such
+`damaged`, `signatures` and `pubsec` files. Anything with a private key is never committed: such
 fixtures are pushed to the device from the read-only Flutter checkout, and the tests that need
 them are skipped where they are absent.
 
-- Open: plain; right, wrong and no password; damaged files; certificate-locked gives `UnsupportedLock`.
+- Open: plain; right, wrong and no password; damaged files; certificate-locked with the right
+  `.p12` (page text and pixels), a non-recipient one, none, and an AES-GCM file.
 - Render: the colour of known pixels.
 - Each write: do it, save, open the saved file, check. A stream that fails leaves the document
   unsaved. Redaction: the text is gone from the extracted text and from the file's decoded
@@ -132,5 +151,6 @@ them are skipped where they are absent.
 2. Build cache. `core:` pull request with the first contracts and fakes.
 3. PDF: reading and text (with outline, links, comments), pages, marks, forms, password, sign,
    redact, export.
-4. Office: Word, workbook, slides.
-5. Licence notices (`NOTICE`, `CREDITS.md`), EGM review, pull request.
+4. Certificate-locked files.
+5. Office: Word, workbook, slides.
+6. Licence notices (`NOTICE`, `CREDITS.md`), EGM review, pull request.
