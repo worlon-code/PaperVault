@@ -40,24 +40,24 @@ private fun Field(label: String, value: String, password: Boolean = false, onCha
 internal fun Home(state: BackupState) {
     Section("Google Drive")
     if (state.account == null) {
-        VaultRow("Google Drive", "Connect") { state.show(Screen.Connect) }
+        BackupRow("Google Drive", "Connect", R.drawable.backup_cloud) { state.show(Screen.Connect) }
     } else {
-        VaultRow("Connected", "${state.account} · Disconnect") { state.authorize(Screen.Disconnect) }
+        BackupRow("Connected", "${state.account} · Disconnect", R.drawable.backup_done) { state.authorize(Screen.Disconnect) }
         PrimaryButton("Back up now") { state.authorize(Screen.Signatures) }
         Section("Backups on Drive")
         DriveList(state)
     }
     Section("File on this phone")
-    VaultRow("Back up to a file", "Documents and settings") {
+    BackupRow("Back up to a file", "Documents and settings", R.drawable.backup_file) {
         state.kind = BackupKind.Documents
         state.show(Screen.Create)
     }
-    VaultRow("Restore from a file", "You review changes first") { state.show(Screen.Pick) }
-    VaultRow("Back up passwords", "A separate file") {
+    BackupRow("Restore from a file", "You review changes first", R.drawable.backup_share) { state.show(Screen.Pick) }
+    BackupRow("Back up passwords", "A separate file", R.drawable.backup_key) {
         state.kind = BackupKind.Passwords
         state.show(Screen.Create)
     }
-    VaultRow("Restore passwords", "You review changes first") { state.show(Screen.Pick) }
+    BackupRow("Restore passwords", "You review changes first", R.drawable.backup_undo) { state.show(Screen.Pick) }
 }
 
 @Composable
@@ -86,7 +86,8 @@ internal fun Passphrase(state: BackupState) {
 
 @Composable
 internal fun Ready(onSave: () -> Unit, onShare: () -> Unit) {
-    MessageState("Backup ready", "Save it to your device, or share it?")
+    Section("Backup ready")
+    Detail("Save it to your device, or share it?")
     PrimaryButton("Save to device", onClick = onSave)
     SecondaryButton("Share", onClick = onShare)
 }
@@ -118,7 +119,7 @@ internal fun PasswordReview(state: BackupState) {
     for ((index, local) in plan.conflicts) {
         val name = plan.rows[index].entry.name
         val action = state.choices[index]?.let { if (it == name) "Import" else "Rename to $it" } ?: "Skip"
-        VaultRow(name, "Same password as \"$local\" · $action") {
+        BackupRow(name, "Same password as \"$local\" · $action", R.drawable.backup_key) {
             state.renameIndex = index
             state.show(Screen.Rename)
         }
@@ -128,11 +129,12 @@ internal fun PasswordReview(state: BackupState) {
 }
 
 @Composable
-private fun Option(label: String, on: Boolean, click: () -> Unit) {
+private fun Option(label: String, on: Boolean, radio: Boolean = false, click: () -> Unit) {
     GlassSurface(Panel, Modifier.fillMaxWidth().pressable(onClick = click)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(label, Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
-            androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+            if (radio) androidx.compose.material3.RadioButton(selected = on, onClick = null)
+            else androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
         }
     }
 }
@@ -168,18 +170,19 @@ internal fun LibraryReview(state: BackupState) {
             PrimaryButton("Restore ${state.chosen.size} items", enabled = state.chosen.isNotEmpty(), onClick = state::restoreDocuments)
         }
         Screen.Restored -> {
+            StatusIcon(R.drawable.backup_done)
             MessageState("Restored", state.summary.lastOrNull()?.second)
             SecondaryButton("Undo library changes", onClick = state::undo)
             PrimaryButton("Done", onClick = state::finishDocuments)
         }
         else -> {
             Section("How to restore")
-            Option("Add missing items, nothing is removed", state.mode == RestoreMode.Add) { state.mode = RestoreMode.Add }
-            Option("Choose items", state.mode == RestoreMode.Choose) {
+            Option("Add missing items, nothing is removed", state.mode == RestoreMode.Add, radio = true) { state.mode = RestoreMode.Add }
+            Option("Choose items", state.mode == RestoreMode.Choose, radio = true) {
                 state.mode = RestoreMode.Choose
             }
             if (plan.data.incomplete || plan.data.items.isEmpty()) Warning("This backup cannot replace the library.")
-            else Option("Replace the library, asks first", state.mode == RestoreMode.Replace) {
+            else Option("Replace the library, asks first", state.mode == RestoreMode.Replace, radio = true) {
                 state.mode = RestoreMode.Replace
             }
             Option("Also replace app settings", state.settings) { state.settings = !state.settings }
@@ -203,7 +206,7 @@ private fun DriveList(state: BackupState) {
     for (backup in state.files) {
         val device = if (backup.here) "This phone" else backup.device ?: "Unknown device"
         val size = android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, backup.file.size)
-        VaultRow(formatter.format(backup.time), "$device · $size") {
+        BackupRow(formatter.format(backup.time), "$device · $size", R.drawable.backup_file) {
             state.selected = backup
             state.authorize(Screen.DrivePhrase)
         }
@@ -218,13 +221,17 @@ private fun DriveList(state: BackupState) {
 @Composable
 internal fun DriveScreens(state: BackupState) {
     when (state.screen) {
-        Screen.Connect -> MessageState("Keep your data safe",
+        Screen.Connect -> {
+            StatusIcon(R.drawable.backup_cloud)
+            MessageState("Keep your data safe",
             "Encrypted with your passphrase, in a hidden app folder. PDF files are not included",
-            "Connect Google Drive") { state.authorize(Screen.Drive) }
+                "Connect Google Drive") { state.authorize(Screen.Drive) }
+        }
         Screen.Confirm -> {
+            StatusIcon(R.drawable.backup_fingerprint)
             MessageState("Authenticate to use your Drive backups")
             SecondaryButton("Cancel", onClick = state::back)
-            PrimaryButton("Authenticate", onClick = state::connect)
+            if (state.error != null) PrimaryButton("Authenticate", onClick = state::connect)
         }
         Screen.Drive -> {
             VaultRow("Connected", state.account) { state.authorize(Screen.Disconnect) }
@@ -294,7 +301,7 @@ internal fun Picker(state: BackupState, browse: () -> Unit) {
     Detail("Internal storage › Download › PDF Manager › Backup")
     for (file in files.filter { it.name.contains(query, ignoreCase = true) }) {
         val size = android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, file.size)
-        VaultRow(file.name, size) { state.pick(file.path) }
+        BackupRow(file.name, size, R.drawable.backup_file) { state.pick(file.path) }
     }
     SecondaryButton("Browse files", onClick = browse)
 }

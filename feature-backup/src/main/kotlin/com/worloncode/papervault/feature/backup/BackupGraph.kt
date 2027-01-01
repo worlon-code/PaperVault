@@ -1,6 +1,7 @@
 package com.worloncode.papervault.feature.backup
 
 import android.app.Activity
+import android.app.Application
 import android.content.ClipData
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -35,7 +36,7 @@ fun NavGraphBuilder.backupGraph(navigator: Navigator, services: AppServices) {
 @Composable
 private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boolean) {
     val context = LocalContext.current
-    val state = viewModel { BackupState(services, context).apply { if (welcome) show(Screen.Welcome) } }
+    val state = viewModel { BackupState(services, context.applicationContext as Application).apply { if (welcome) show(Screen.Welcome) } }
     val locked by services.lock.locked.collectAsState()
     val jobs by services.jobs.jobs.collectAsState()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -46,6 +47,9 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
     }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         state.accept(result.data.takeIf { result.resultCode == Activity.RESULT_OK })
+    }
+    LaunchedEffect(state.screen, locked) {
+        if (!locked && state.screen == Screen.Confirm && state.error == null && state.consent == null) state.connect()
     }
     LaunchedEffect(state.consent, locked) {
         if (locked) return@LaunchedEffect
@@ -100,7 +104,10 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
                         state.error = "Could not share the backup"
                     }
                 })
-                Screen.Damaged -> MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", state::back)
+                Screen.Damaged -> {
+                    StatusIcon(R.drawable.backup_warning)
+                    MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", state::back)
+                }
                 Screen.Passwords, Screen.Rename -> PasswordReview(state)
                 Screen.Documents, Screen.Choose, Screen.Replace, Screen.Restored -> LibraryReview(state)
                 Screen.Working -> {
@@ -110,6 +117,7 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
                     SecondaryButton("Cancel", onClick = state::back)
                 }
                 Screen.Summary -> {
+                    StatusIcon(R.drawable.backup_done)
                     MessageState("Restore finished")
                     for ((name, message) in state.summary) VaultRow(name, message) {}
                     PrimaryButton("Done", onClick = state::back)

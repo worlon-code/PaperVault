@@ -1,12 +1,12 @@
 package com.worloncode.papervault.feature.backup
 
-import android.content.Context
+import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.runtime.*
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import com.worloncode.papervault.core.backup.*
 import com.worloncode.papervault.core.model.*
 import kotlinx.coroutines.*
@@ -23,8 +23,8 @@ internal enum class Screen {
 
 internal enum class RestoreMode { Add, Choose, Replace }
 
-internal class BackupState(private val services: AppServices, context: Context) : ViewModel() {
-    private val app = context.applicationContext
+internal class BackupState(private val services: AppServices, application: Application) : AndroidViewModel(application) {
+    private val app: Application get() = getApplication()
     private val codec = BackupFiles()
     private val client = DriveClient(app)
     private val drive by lazy {
