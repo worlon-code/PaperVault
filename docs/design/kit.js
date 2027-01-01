@@ -15,7 +15,7 @@ const ic = n => `<svg data-i="${n}" viewBox="0 0 24 24"><path d="${P[n] || P.fil
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const list = s => s.split('|').map(x => x.trim());
 const on = s => s.endsWith('*') ? [s.slice(0, -1), ' on'] : [s, ''];
-const TYPE = { PDF: '#ff5b4f', DOC: '#0a84ff', XLS: '#34c759', PPT: '#ff9f0a', CSV: '#00bfb3', DIR: '#5e5ce6', IMG: '#ff4f8b', BAK: '#5e5ce6', KEY: '#ff9f0a', TXT: '#8a93a6' };
+const TYPE = { PDF: '#ff5b4f', DOC: '#0a84ff', XLS: '#34c759', PPT: '#ff9f0a', CSV: '#00bfb3', DIR: '#5e5ce6', ZIP: '#8a6d3b', APK: '#3ddc84', MP4: '#d6336c', IMG: '#ff4f8b', BAK: '#5e5ce6', KEY: '#ff9f0a', TXT: '#8a93a6' };
 
 const PART = {
   top: a => { const [l, t, r] = list(a); return `<div class="top">${l ? `<b class="round" data-i="${l}">${ic(l)}</b>` : '<i></i>'}<span>${esc(t || '')}</span>${r ? r.split(',').map(i => `<b class="round" data-i="${i}">${ic(i)}</b>`).join('') : '<i></i>'}</div>`; },
@@ -51,6 +51,16 @@ const PART = {
   preview: a => { const [t, m] = list(a); return `<div class="preview"><s></s><header><div><strong>${esc(t)}</strong><small>${esc(m)}</small></div><b class="round" data-i="more">${ic('more')}</b><b class="round" data-i="x">${ic('x')}</b></header><div class="doc">${'<i></i>'.repeat(9)}</div></div>`; },
   toast: a => { const [t, act] = list(a); return `<div class="toast"><span>${esc(t)}</span>${act ? `<b>${esc(act)}</b>` : ''}</div>`; },
   skeleton: a => '<div class="skel"><b></b><div><i></i><i></i></div></div>'.repeat(+a),
+  tabs: a => `<div class="tabs">${list(a).map(x => { const [t, o] = on(x); return `<span class="${o.trim()}">${esc(t)}</span>`; }).join('')}</div>`,
+  seg: a => `<div class="seg">${list(a).map(x => { const [t, o] = on(x); return `<span class="${o.trim()}">${esc(t)}</span>`; }).join('')}</div>`,
+  crumbs: a => `<div class="crumbs">${list(a).map(x => `<span>${esc(x)}</span>`).join('<i>›</i>')}</div>`,
+  sort: a => { const [t, v] = list(a); return `<div class="sortline"><span>${esc(t)}</span><b data-i="${v}">${ic(v)}</b></div>`; },
+  dirs: a => `<div class="dirs">${list(a).map(x => { const [n, m, i] = x.split(':'); return `<b>${ic('folder')}<span><strong>${esc(n)}</strong><small>${esc(m)}</small></span>${i ? ic(i) : ''}</b>`; }).join('')}</div>`,
+  tiles: a => `<div class="tiles">${list(a).map(x => { const [t, n, m, mark] = x.split(':'); return `<div class="tile2${mark === 'x' ? ' on' : ''}"><div class="sheetpic">${t === 'LOCK' ? ic('lock') : t === 'TXT' ? '<i></i><i></i><i></i><i></i>' : `<em style="--c:${TYPE[t]}">${t}</em>`}${mark ? `<u>${mark === 'x' ? ic('check') : ''}</u>` : ''}</div><strong>${esc(n)}</strong><small>${esc(m)}</small></div>`; }).join('')}</div>`,
+  tools: a => `<div class="tools">${list(a).map(x => { const [t, i] = x.split(':'); return `<b>${ic(i)}<small>${esc(t)}</small></b>`; }).join('')}</div>`,
+  fab: a => `<div class="fab">${ic('plus')}<span>${esc(a)}</span></div>`,
+  ok: a => `<div class="okline">${ic('check')}<span>${esc(a)}</span></div>`,
+  pagenum: a => `<div class="pagenum">${esc(a)}</div>`,
   gap: () => '<div class="gap"></div>',
   dock: a => `<nav>${list(a).map(c => { const [t, o] = on(c); const [i, l] = t.split(':'); return `<span class="${o.trim()}">${ic(i)}${l ? `<small>${esc(l)}</small>` : ''}</span>`; }).join('')}</nav>`,
 };
@@ -66,7 +76,7 @@ function screen(block) {
     else if (k === 'menu') float += `<div class="menu">${list(a).map(c => { const [t, i] = c.split(':'); return `<div><span>${esc(t)}</span>${ic(i || 'check')}</div>`; }).join('')}</div>`;
     else if (!PART[k]) throw new Error(`Unknown part "${k}" in ${id}`);
     else if (layer) inner += PART[k](a);
-    else if (k === 'dock') float += PART[k](a);
+    else if (k === 'dock' || k === 'fab' || k === 'toast') float += PART[k](a);
     else body += PART[k](a);
   }
   if (layer) float += `<div class="scrim"></div><div class="${layer.k}">${layer.k === 'sheet' ? '<s></s>' : ''}<h3>${esc(layer.a)}</h3>${inner}</div>`;

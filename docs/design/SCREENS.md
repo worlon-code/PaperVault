@@ -1,6 +1,6 @@
 # Screen list
 
-Made from `screens.js`. "From" is the Flutter screen or the project the idea comes from.
+Made from `screens.js`. "From" is the Flutter screen, approved drawing or project it comes from.
 
 ## Opening and lock
 
@@ -12,8 +12,10 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | A04 | Allow file access | Stage 2 | permission_service |
 | A05 | What's new | Stage 2 | WhatsNewDialog |
 | A06 | Fingerprint lock | Stage 2 | BiometricLockScreen |
-| A07 | Enter PIN | Stage 2 | PinEntryScreen, PinPage |
+| A07 | Enter PIN | Stage 2 | PinEntryScreen, approved home-and-lock |
 | A08 | Set a PIN | Stage 2 | PinPage |
+| A12 | Wrong PIN | Stage 2 | approved home-and-lock |
+| A13 | Confirm PIN | Stage 2 | approved home-and-lock |
 | A09 | Security question | Stage 2 | security_question_service |
 | A10 | Leave the app | Stage 2 | main |
 | A11 | Forgot PIN, answer question | Stage 2 | security_question_service |
@@ -22,44 +24,48 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| B01 | Home | Stage 2 | HomeScreen |
+| B01 | Home | Stage 2 | approved home-and-lock |
+| B52 | Home, nothing yet | Stage 2 | approved home-and-lock |
 | B02 | Create menu | Stage 2 | Artefact CreateDock |
-| B03 | Main navigation | Stage 2 | BottomNavigationBar, MainScreen |
-| B04 | Library, grid | Stage 2 | DocumentDashboardScreen |
-| B05 | Library, list | Stage 2 | dashboard_list |
+| B03 | Main navigation | Stage 2 | approved home-and-lock |
+| B04 | Library, grid | Stage 2 | approved library-and-pdf |
+| B05 | Library, list | Stage 2 | approved library-and-pdf |
 | B06 | Empty library | Stage 2 | dashboard_list |
 | B07 | Inside a folder | Stage 2 | FolderNavigationScreen |
 | B08 | Folder menu | Stage 2 | dashboard_list |
 | B09 | File options | Stage 2 | Artefact FileMenu |
-| B10 | Several files chosen | Stage 2 | dashboard_actions |
+| B10 | Choosing in the library | Stage 2 | approved library-and-pdf |
 | B45 | More for several files | Stage 2 | dashboard_actions |
-| B11 | On Phone | Stage 2 | AllDocumentsScreen |
+| B11 | On Phone | Stage 2 | approved library-and-pdf |
+| B53 | Choosing on the phone | Stage 2 | approved library-and-pdf |
 | B12 | Files menu | Stage 2 | Artefact FilesScreen |
-| B13 | Choose from phone | Stage 2 | file_system_browser |
 | B14 | File options on the phone | Stage 2 | Artefact FileMenu, AllDocumentsScreen |
 | B46 | Open with another app | Stage 2 | Android chooser |
 | B51 | Share | Stage 2 | Android share sheet |
 | B15 | Recent | Stage 2 | RecentDocumentsScreen |
 | B16 | Clear history | Stage 2 | RecentDocumentsScreen |
-| B17 | Search | Stage 2 | DocumentSearchDelegate |
-| B18 | Sort by | Stage 2 | SortBottomSheet |
+| B17 | Search | Stage 2 | approved library-and-pdf |
+| B18 | Sort by | Stage 2 | approved password-conflicts-tools |
 | B19 | Filter menu | Stage 2 | filter_menu |
-| B20 | Move to folder | Stage 2 | FolderSelectionDialog |
+| B20 | Move to folder | Stage 2 | approved password-conflicts-tools |
 | B21 | New folder | Stage 2 | FolderSelectionDialog |
 | B22 | Rename file | Stage 2 | dashboard_export |
 | B23 | Files already added | Stage 2 | DuplicateFilesDialog |
-| B24 | Name already taken | Stage 2 | ConflictResolutionDialog |
+| B24 | Several names already taken | Stage 2 | approved password-conflicts-tools |
 | B25 | Cancel the move | Stage 2 | ConflictResolutionDialog |
-| B26 | File already exists | Stage 2 | sheets, file_conflict_resolver |
+| B26 | File already exists | Stage 2 | approved password-conflicts-tools |
+| B54 | Rename to move | Stage 2 | approved password-conflicts-tools |
 | B27 | Folder already exists | Stage 2 | dashboard_import |
 | B28 | Import a big folder | Stage 2 | dashboard_import |
 | B29 | Importing | Stage 2 | dashboard_import |
 | B30 | Delete synced folder | Stage 2 | dashboard_list |
-| B31 | Delete files | Stage 2 | DeleteConfirmationDialog |
+| B31 | Delete items | Stage 2 | approved password-conflicts-tools |
 | B32 | Final confirmation | Stage 2 | DeleteConfirmationDialog |
 | B33 | Removed files | Stage 2 | RemovedFilesScreen |
 | B34 | Recently deleted | Stage 2 | Artefact RecentlyDeleted |
-| B35 | File information | Stage 2 | FileInfoScreen |
+| B35 | File information | Stage 2 | approved file-information |
+| B55 | Protected file with copies | Stage 2 | approved file-information |
+| B56 | Missing file | Stage 2 | approved file-information |
 | B36 | Copies | Stage 2 | FileOccurrencesScreen |
 | B37 | Same name in many places | Stage 2 | main |
 | B38 | Export as ZIP | Stage 2 | dashboard_export |
@@ -73,6 +79,46 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | B49 | Preview, cannot open | Stage 2 | Artefact QuickPreview |
 | B50 | Preview, loading | Stage 2 | Artefact QuickPreview |
 | B44 | Launcher shortcuts | Stage 2 | launch_shortcuts |
+
+## File manager
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| N01 | Storage | Stage 2 | new |
+| N02 | Folder, grid | Stage 2 | file_system_browser |
+| N03 | Folder, list | Stage 2 | file_system_browser |
+| N04 | Recent files | Stage 2 | file_system_browser |
+| N05 | All documents | Stage 2 | file_system_browser |
+| N06 | Search in a folder | Stage 2 | file_system_browser |
+| N07 | Type filter | Stage 2 | file_system_browser |
+| N08 | Date and size filters | Stage 2 | file_system_browser |
+| N09 | Sort files | Stage 2 | file_system_browser |
+| N10 | Folder menu | Stage 2 | file_system_browser |
+| N11 | Hidden files shown | Stage 2 | file_system_browser |
+| N12 | Choosing in the file manager | Stage 2 | file_system_browser |
+| N13 | More for chosen files | Stage 2 | new |
+| N14 | File options in Files | Stage 2 | new, Artefact FileMenu |
+| N15 | Folder options | Stage 2 | new |
+| N16 | New folder | Stage 2 | new |
+| N17 | Rename | Stage 2 | new |
+| N18 | Choose where to copy or move | Stage 2 | new |
+| N19 | Copying | Stage 2 | new |
+| N20 | Same name while copying | Stage 2 | new |
+| N21 | Delete from the phone | Stage 2 | new |
+| N22 | Details | Stage 2 | new |
+| N23 | A file PDFVault cannot open | Stage 2 | AllDocumentsScreen |
+| N24 | Inside a ZIP | Stage 2 | new |
+| N25 | Extract to | Stage 2 | new |
+| N26 | Choose files to add | Stage 2 | FileSystemBrowser |
+| N27 | Choose a folder | Stage 2 | FileSystemBrowser |
+| N28 | Choose one file to merge | Stage 2 | FileSystemBrowser, viewer_tools |
+| N29 | Allow access to all files | Stage 2 | FileSystemBrowser |
+| N30 | Empty folder | Stage 2 | file_system_browser |
+| N31 | Folder Android keeps closed | Stage 2 | new |
+| N32 | SD card | Stage 2 | file_system_browser |
+| N33 | Loading a folder | Stage 2 | file_system_browser |
+| N34 | Moved, with Undo | Stage 2 | new |
+| N35 | Recycle bin | Stage 2 | new |
 
 ## Passwords
 
@@ -88,7 +134,7 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | C08 | Delete password | Stage 2 | PasswordManagerScreen |
 | C09 | Restore an old password | Stage 2 | PasswordManagerScreen |
 | C10 | Set up encryption key | Stage 2 | _EncryptionKeySetupDialog |
-| C11 | Password needed to open | Stage 2 | PasswordSelectionDialog |
+| C11 | Saved passwords for a locked file | Stage 2 | approved password-conflicts-tools |
 | C12 | Enter a new password | Stage 2 | PasswordSelectionDialog |
 | C13 | Already saved | Stage 2 | PasswordSelectionDialog |
 
@@ -96,7 +142,7 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| D01 | Backup and restore | Stage 1 | settings_pages |
+| D01 | Backup and restore | Stage 1 | approved settings |
 | D02 | Set a passphrase | Stage 1 | _PassphraseDialog |
 | D03 | Backup ready | Stage 1 | password_manager_screen, settings_screen |
 | D04 | Pick a backup file | Stage 1 | password_restore |
@@ -104,7 +150,7 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | D06 | Wrong passphrase or damaged | Stage 1 | password_restore |
 | D07 | Review passwords | Stage 1 | restore_conflict_table |
 | D08 | Rename on import | Stage 1 | restore_conflict_table |
-| D09 | Review documents | Stage 1 | LibraryReviewScreen |
+| D09 | Review documents | Stage 1 | approved settings, LibraryReviewScreen |
 | D10 | Replace the library | Stage 1 | LibraryReviewScreen |
 | D11 | Restore done, undo | Stage 1 | LibraryReviewScreen |
 | D12 | Drive, not connected | Stage 1 | CloudBackupScreen |
@@ -120,7 +166,10 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| E01 | PDF viewer | Stage 2 | PdfViewerScreen |
+| E01 | PDF viewer | Stage 2 | approved library-and-pdf |
+| E14 | Viewer with your most used tools | Stage 2 | approved password-conflicts-tools |
+| E15 | Dark reading | Stage 2 | approved library-and-pdf |
+| E16 | File needs a password | Stage 2 | approved library-and-pdf |
 | E02 | Viewer menu | Stage 2 | viewer_file_actions |
 | E03 | Find in document | Stage 2 | pdf_viewer_screen |
 | E04 | Go to page | Stage 2 | PageNavigationDialog |
@@ -138,7 +187,8 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| F01 | All tools | Stage 3 | pdf_tool_bar |
+| F01 | All tools | Stage 3 | approved password-conflicts-tools |
+| F42 | Make searchable | Stage 3 | pdf_searchable, approved library-and-pdf |
 | F02 | Tools screen | Stage 3 | Artefact ToolsScreen |
 | F03 | Edit text and pictures | Stage 3 | Artefact Edit |
 | F04 | Highlight and note | Stage 3 | viewer_tools |
@@ -241,23 +291,26 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| J01 | Settings | Stage 2 | SettingsScreen |
+| J01 | Settings | Stage 2 | approved settings |
 | J02 | Settings search | Stage 2 | settings_pages |
 | J03 | Appearance | Stage 2 | settings_pages |
 | J04 | Pick a colour | Stage 2 | ColorPickerDialog |
 | J05 | Glass and motion | Stage 2 | Artefact GlassMotionSettings |
 | J06 | Start screen | Stage 2 | settings_pages |
 | J24 | Opening files | Stage 2 | Artefact PreferredApps |
-| J07 | Security | Stage 2 | settings_pages |
+| J07 | Lock and privacy | Stage 2 | approved settings |
+| J25 | Save files to | Stage 2 | approved settings |
+| J26 | Signatures | Stage 3 | approved settings |
+| J27 | Developer mode, taps left | Stage 2 | approved developer-unlock |
 | J08 | Auto-lock time | Stage 2 | settings_pages |
 | J09 | Remove PIN | Stage 2 | settings_screen |
-| J10 | About and updates | Stage 2 | settings_pages |
+| J10 | About | Stage 2 | approved settings |
 | J11 | Licences | Stage 2 | new (required by reused code) |
 | J12 | Update available | Stage 2 | UpdateAvailableDialog |
 | J13 | Downloading update | Stage 2 | UpdateProgressDialog |
 | J14 | Update failed | Stage 2 | update_dialogs |
-| J15 | Unlock developer mode | Stage 2 | DeveloperPasswordDialog |
-| J16 | Developer tools | Stage 2 | DeveloperScreen |
+| J15 | Enable developer mode | Stage 2 | approved developer-unlock |
+| J16 | Developer tools | Stage 2 | approved settings |
 | J17 | Encryption key | Stage 2 | developer_screen |
 | J18 | Logs | Stage 2 | DebugLogsScreen |
 | J19 | Database tables | Stage 2 | developer_screen |

@@ -119,13 +119,29 @@ main button { padding:7px 14px; border-radius:20px; border:1px solid #8886; back
 .player .round, .player nav span, .player .keys b, .player .quick b { transition:transform .25s cubic-bezier(.34,1.8,.64,1); }
 .player .round:active, .player nav span:active, .player .keys b:active, .player .quick b:active { transform:scale(1.12); }
 .tg::after { transition:left .25s cubic-bezier(.34,1.6,.64,1); }
+/* file manager and approved layouts */
+.tabs { display:flex; justify-content:space-around; border-bottom:1px solid #8884; } .tabs span { padding:6px 10px; font-weight:600; border-bottom:2px solid transparent; } .tabs span.on { color:#0a84ff; border-color:#0a84ff; }
+.seg { display:flex; border:1px solid var(--rim); border-radius:22px; background:var(--glass); } .seg span { flex:1; text-align:center; padding:6px 2px; border-radius:22px; font-size:11px; font-weight:600; } .seg span.on { background:#0a84ff; color:#fff; }
+.crumbs { font-size:11px; color:var(--soft); display:flex; gap:5px; } .crumbs i { font-style:normal; } .crumbs span:last-child { color:#0a84ff; font-weight:700; }
+.sortline { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:11.5px; padding:0 2px; } .sortline b { display:flex; }
+.dirs { display:grid; grid-template-columns:1fr 1fr; gap:7px; } .dirs b { display:flex; align-items:center; gap:7px; padding:8px; border-radius:16px; background:var(--glass); border:1px solid var(--rim); font-weight:400; } .dirs span { flex:1; min-width:0; } .dirs strong { display:block; font-size:11.5px; } .dirs small { font-size:9.5px; color:var(--soft); }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; } .tile2 { padding:4px; border-radius:14px; min-width:0; } .tile2.on { background:#0a84ff33; }
+.sheetpic { position:relative; height:80px; border-radius:10px; background:var(--paper); color:#667; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px; } .sheetpic i { width:100%; height:3px; background:#0002; margin:4px 0; } .sheetpic em { font-style:normal; font-weight:700; font-size:10px; color:#fff; background:var(--c); padding:4px 7px; border-radius:6px; }
+.sheetpic u { position:absolute; top:4px; right:4px; width:17px; height:17px; border-radius:50%; border:2px solid #667; background:#fff; display:grid; place-items:center; } .sheetpic u svg { width:12px; height:12px; } .tile2.on u { background:#0a84ff; border-color:#0a84ff; color:#fff; }
+.tile2 strong { display:block; font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tile2 small { display:block; font-size:9px; color:var(--soft); white-space:nowrap; overflow:hidden; }
+.tools { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; } .tools b { display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; padding:7px 1px; border-radius:14px; background:var(--glass); } .tools b svg { color:#0a84ff; } .tools small { font-size:9px; font-weight:600; line-height:1.15; }
+.sheet:has(.tools) { max-height:560px; gap:4px; } .sheet:has(.tools) h4 { margin:0; font-size:11px; } .sheet:has(.tools) .tools b { padding:4px 1px; }
+.fab { position:absolute; right:18px; bottom:76px; display:flex; gap:5px; align-items:center; padding:11px 17px; border-radius:24px; background:#0a84ff; color:#fff; font-weight:700; font-size:12px; box-shadow:0 8px 20px #0004; }
+.okline { display:flex; gap:8px; align-items:center; padding:9px 12px; border-radius:16px; background:#34c75933; border:1px solid #34c759; font-size:11px; font-weight:600; }
+.pagenum { align-self:flex-end; background:#111c; color:#fff; font-size:10px; padding:4px 10px; border-radius:12px; margin-top:-36px; margin-right:8px; position:relative; }
+.body > .toast, .phone > .toast { position:absolute; left:14px; right:14px; bottom:76px; }
+.player .tile2:active, .player .dirs b:active, .player .tools b:active, .player .fab:active { transform:scale(.97); }
 
 </style>
 <div id="app"></div>
 <script>
 // "# section", then "@id|name|stage|Flutter source or origin", then one part per line (see kit.js).
 const SCREENS = `
-
 # Opening and lock
 @A01|Opening|Stage 2|animated_splash_logo
 gap
@@ -158,14 +174,23 @@ gap
 big finger|PDFVault is locked|Touch the sensor to open
 btn2 Use PIN
 gap
-@A07|Enter PIN|Stage 2|PinEntryScreen, PinPage
-top |Enter PIN
+@A07|Enter PIN|Stage 2|PinEntryScreen, approved home-and-lock
+big lock|Enter PIN|Enter your PIN
 pin 2
-btn2 I forgot my PIN
+btn2 Use fingerprint
 @A08|Set a PIN|Stage 2|PinPage
 top back|Set PIN
 text Choose 4 digits. Enter them twice.
 pin 3
+@A12|Wrong PIN|Stage 2|approved home-and-lock
+big lock|Enter PIN|Wrong PIN. 3 attempts left
+pin 0
+btn2 Use fingerprint
+btn2 I forgot my PIN
+@A13|Confirm PIN|Stage 2|approved home-and-lock
+top back|Confirm PIN
+text Enter it once more
+pin 1
 @A09|Security question|Stage 2|security_question_service
 top back|Security question
 text Used only if you forget your PIN
@@ -178,7 +203,6 @@ dialog Exit app
 text Do you want to close the application?
 btn2 Cancel
 btn Leave
-
 @A11|Forgot PIN, answer question|Stage 2|security_question_service
 top back|Security verification
 text What was your first school?
@@ -186,44 +210,59 @@ field Answer|
 btn Verify
 btn2 Cancel
 # Home, library and files
-
-@B01|Home|Stage 2|HomeScreen
-top grid||gear
-h Your Vault
-chips All*|PDFs|Word|Sheets
-cards Sky:Recent:8 files|Paper:Bank statement:Opened today|Lavender:Passwords:12 saved|Butter:My Library:4 folders|Peach:Scan:New|Sage:Backup:2 days ago
-dock home*|plus|search
+@B01|Home|Stage 2|approved home-and-lock
+h Home
+tools Scan:cam|Import:plus|Merge:copy|Unlock:lock
+sec Favourites
+row PDF|Rent agreement.pdf|PDF · Tax|star
+sec Recent
+row PDF|Bank statement.pdf|PDF · Download · locked|star
+row PDF|Salary slip.pdf|PDF · Download · locked|star
+row XLS|Expenses.xlsx|XLSX · Documents|star
+dock home:Home*|folder:Library|key:Passwords|gear:Settings
+@B52|Home, nothing yet|Stage 2|approved home-and-lock
+h Home
+tools Scan:cam|Import:plus|Merge:copy|Unlock:lock
+big star|Nothing here yet|Files you open and mark as favourite appear here
+dock home:Home*|folder:Library|key:Passwords|gear:Settings
 @B02|Create menu|Stage 2|Artefact CreateDock
-top grid||gear
-h Your Vault
+h Home
 sheet Add
 row file|Add existing documents|PDF, Word, Excel
 row cam|Scan a document|
 row IMG|Images to PDF|Scan or combine photos
 row folder|New folder|
 row key|New password|
-@B03|Main navigation|Stage 2|BottomNavigationBar, MainScreen
-top |Where to
+@B03|Main navigation|Stage 2|approved home-and-lock
+h Home
+text Home, Library, Passwords and Settings. Library switches between My Library and On Phone.
 gap
-dock home*:Home|folder:Library|key:Passwords|file:Recent|gear:Settings
-@B04|Library, grid|Stage 2|DocumentDashboardScreen
-top back|My Library|grid,more
-search Search my library
-chips PDF*|Any date|Name
+dock home:Home*|folder:Library|key:Passwords|gear:Settings
+@B04|Library, grid|Stage 2|approved library-and-pdf
+top |Library|check,sort,more
+search Search library
+seg My Library*|On Phone
+chips Type ▾|Modified ▾|Size ▾
+sort Date ↓|grid
 sec Folders
-files DIR:Bank|DIR:Home|DIR:School
-sec Today
-files PDF:Statement|DOC:Letter|XLS:Budget
-files PDF:Deed|PDF:Ticket|CSV:Export
-dock folder*:Library|plus:Add|sort:Sort
-@B05|Library, list|Stage 2|dashboard_list
-top back|My Library|grid,more
-search Search my library
-row DIR|Bank|6 items|more
-row PDF|Statement March.pdf|PDF · 240 KB · Today · locked|more
-row DOC|Letter.docx|DOC · 32 KB · Yesterday|more
-row XLS|Budget.xlsx|XLS · 18 KB · Older|star
-dock folder*:Library|plus:Add|sort:Sort
+dirs Tax:4 items:more|Bills:9 items:undo
+sec Files
+tiles TXT:Rent agreement:PDF · 1.2 MB|LOCK:Bank statement:PDF · 220 KB|DOC:Cover letter:DOCX · 38 KB
+fab Add
+dock home:Home|folder:Library*|key:Passwords|gear:Settings
+@B05|Library, list|Stage 2|approved library-and-pdf
+top |Library|check,sort,more
+search Search library
+seg My Library*|On Phone
+chips Type ▾|Modified ▾|Size ▾
+sort Date ↓|grid
+sec Folders
+dirs Tax:4 items:more|Bills:9 items:undo
+sec Files
+row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec|more
+row PDF|Bank statement|PDF · 220 KB · locked|more
+fab Add
+dock home:Home|folder:Library*|key:Passwords|gear:Settings
 @B06|Empty library|Stage 2|dashboard_list
 top back|My Library
 big folder|No documents yet|Create folders and add documents
@@ -244,12 +283,15 @@ top back|My Library
 row PDF|Statement March.pdf|240 KB|more
 quick Open with:share|Share:share|Print:file
 menu Rename:pen|Edit PDF:pen|Read aloud:play|Export as:file|Compress:folder|Set password:lock|Move to folder:folder|File info:file|Copies:copy|Select:check|Delete:trash
-@B10|Several files chosen|Stage 2|dashboard_actions
+@B10|Choosing in the library|Stage 2|approved library-and-pdf
 top x|3 selected|check
-row PDF|Statement March.pdf|240 KB|check
-row PDF|Statement April.pdf|251 KB|check
-row DOC|Letter.docx|32 KB|check
-dock eye:Open|share:Share|folder:Move|trash:Delete|more:More
+sec Folders
+dirs Tax:4 items:check|Bills:9 items
+sec Files
+row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec|check
+row PDF|Bank statement|PDF · 220 KB · 20 Dec|check
+row DOC|Cover letter|DOCX · 38 KB · 18 Dec
+dock eye:Open|share:Share|folder:Move 3|trash:Delete|more:More
 @B45|More for several files|Stage 2|dashboard_actions
 top x|3 selected|check
 row PDF|Statement March.pdf|240 KB|check
@@ -260,28 +302,30 @@ row copy|Export as ZIP|
 row file|Compress|
 row folder|Combine into one PDF|
 row star|Favorite|
-@B11|On Phone|Stage 2|AllDocumentsScreen
-top back|On Phone|more
+@B11|On Phone|Stage 2|approved library-and-pdf
+top |On Phone|check,sort,undo
 search Search this phone
-chips PDF*|Word|Excel|All
-sec Downloads
-row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
-row PDF|Ticket.pdf|Downloads · 88 KB · in library|more
-sec WhatsApp
-row DOC|Notes.docx|WhatsApp · 20 KB|more
-text Tap to open. Hold or tap ⋮ for options.
+seg My Library|On Phone*
+chips Type ▾|Modified ▾|Size ▾
+chips Folders
+sec Today
+row PDF|Insurance|PDF · 3.4 MB · Download|more
+row PDF|Salary slip|PDF · 96 KB · in library|check
+sec Yesterday
+row XLS|Expenses|XLSX · 84 KB · Documents|more
+row folder|All files on this phone|Open the file manager
+dock home:Home|folder:Library*|key:Passwords|gear:Settings
+@B53|Choosing on the phone|Stage 2|approved library-and-pdf
+top x|2 selected|check
+sec Today
+row PDF|Insurance|PDF · 3.4 MB · Download|check
+row PDF|Salary slip|PDF · 96 KB · Download|check
+row XLS|Expenses|XLSX · 84 KB · Documents
+dock plus:Add to library|trash:Delete permanently
 @B12|Files menu|Stage 2|Artefact FilesScreen
 top back|On Phone|more
 row PDF|Invoice 0412.pdf|120 KB|more
 menu Sort by name:sort|All files:check|PDFs:file|Word:file|Spreadsheets:grid|Refresh:undo|Add a folder:plus
-@B13|Choose from phone|Stage 2|file_system_browser
-top back|Add to library|check
-search Search in Downloads
-chips Sort: Name|Hidden|This week
-row DIR|Receipts|14 items|check
-row PDF|Form 16.pdf|300 KB|check
-row PDF|Deed.pdf|2.1 MB
-btn Add 2 items
 @B14|File options on the phone|Stage 2|Artefact FileMenu, AllDocumentsScreen
 top back|On Phone
 row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
@@ -315,27 +359,30 @@ dialog Clear history
 text Removes the list only. Files stay.
 btn2 Cancel
 danger Clear
-@B17|Search|Stage 2|DocumentSearchDelegate
-top back|Search|x
-search statement
-row PDF|Statement March.pdf|Bank|
-row PDF|Statement April.pdf|Bank|
-row DIR|Statements old|Library · 3 items|
-@B18|Sort by|Stage 2|SortBottomSheet
-top back|My Library
+@B17|Search|Stage 2|approved library-and-pdf
+search rent
+tabs Names*
+chips Type ▾|Modified ▾|Size ▾
+sec Folders
+dirs Rent receipts:12 items
+sec Files
+row PDF|Rent agreement|PDF · 1.2 MB · Tax|
+row PDF|Rent receipt March|PDF · 80 KB · Rent receipts|
+text "Inside files" appears as a second tab when the AI features are on.
+@B18|Sort by|Stage 2|approved password-conflicts-tools
+top back|Library
 sheet Sort by
-opt Name, A to Z*|Newest first|Oldest first|Largest first|Type
+opt Name|Date modified*|Date created|Size
 @B19|Filter menu|Stage 2|filter_menu
 top back|My Library
 chips PDF*|This week
 menu All types:file|PDF:check|Word:file|Excel:grid|CSV:grid|Favorites:star
-@B20|Move to folder|Stage 2|FolderSelectionDialog
-top x|2 selected
-sheet Move 2 files
-row folder|Top of the library|
-row folder|Bank|
-row folder|Home|
+@B20|Move to folder|Stage 2|approved password-conflicts-tools
+top back|Move 2 items
+opt No folder, top of the library|Tax, 4 items*|Bills, 9 items
 btn2 New folder
+gap
+btn2 Cancel
 btn Move here
 @B21|New folder|Stage 2|FolderSelectionDialog
 top back|My Library
@@ -357,25 +404,36 @@ row PDF|Deed.pdf|In Home
 text Tap one to go to its folder
 btn2 Cancel
 btn Import anyway
-@B24|Name already taken|Stage 2|ConflictResolutionDialog
-top back|My Library
-sheet In the folder "Bank"
-row PDF|Statement.pdf|Choose what to do|check
-opt Skip|Rename*|Overwrite
-field New name|Statement (2)
-btn Apply to 1
-btn2 Cancel operations
+@B24|Several names already taken|Stage 2|approved password-conflicts-tools
+top x|3 already exist here
+text In the folder "Tax"
+row check|Select all (3)||on
+row folder|Receipts|Folder|check
+row PDF|Return 2025.pdf|File · 420 KB|check
+row PDF|Form 16.pdf|File · 180 KB|check
+sec For the selected
+seg Skip*|Rename|Overwrite
+btn Apply to 3
 @B25|Cancel the move|Stage 2|ConflictResolutionDialog
 top back|My Library
 dialog Cancel resolution?
 text Nothing will be moved or added.
 btn2 Stay
 danger Cancel operations
-@B26|File already exists|Stage 2|sheets, file_conflict_resolver
-top back|Save
+@B26|File already exists|Stage 2|approved password-conflicts-tools
+top back|Tax
 sheet File already exists
-opt Keep both*|Rename the new one|Overwrite (the old one is deleted)|Skip
-btn Continue
+text "Return 2025.pdf" is already in this folder.
+row copy|Keep both|Rename the new one
+row undo|Overwrite|The old one is deleted
+btn2 Cancel
+@B54|Rename to move|Stage 2|approved password-conflicts-tools
+top back|Library
+sheet Rename to move
+text A folder named "Receipts" already exists there.
+field New folder name|Receipts (2)
+btn2 Cancel
+btn Rename and move
 @B27|Folder already exists|Stage 2|dashboard_import
 top back|My Library
 dialog Folder already exists
@@ -400,10 +458,11 @@ dialog Delete synced folder?
 text The folder is imported from your device. Files on the phone stay.
 btn2 Cancel
 danger Delete
-@B31|Delete files|Stage 2|DeleteConfirmationDialog
-top x|2 selected
-dialog Delete 2 files?
-row trash|Also delete from this phone|They cannot be brought back|off
+@B31|Delete items|Stage 2|approved password-conflicts-tools
+top x|3 selected
+sheet Delete 3 items?
+text They are removed from your library.
+row check|Also delete from this phone|If ticked, the files cannot be brought back|off
 btn2 Cancel
 danger Delete
 @B32|Final confirmation|Stage 2|DeleteConfirmationDialog
@@ -422,13 +481,30 @@ top back|Recently deleted
 text Kept 30 days, then removed
 row PDF|Ticket.pdf|29 days left|undo
 btn2 Empty now
-@B35|File information|Stage 2|FileInfoScreen
+@B35|File information|Stage 2|approved file-information
 top back|File information
-big file|Statement March.pdf|PDF · 240 KB · 3 pages
-row folder|Where|Downloads/Bank
-row file|Modified|12 Mar 2026
-row lock|Protected|Password
+big file|Lease.pdf|PDF · 1.2 MB
+row lock|No password|Security
+row file|12 Dec 2026, 10:42|Created
+row file|24 Dec 2026, 18:05|Modified
+row folder|Download/Tax/Lease.pdf|Location
+row copy|Only in this location|Copies
 btn Open file
+@B55|Protected file with copies|Stage 2|approved file-information
+top back|File information
+big lock|Bank statement.pdf|PDF · 220 KB
+row lock|Password protected|Security
+row file|20 Dec 2026, 11:30|Modified
+row folder|Download/Bank statement.pdf|Location
+row copy|Found in 3 places|Copies|›
+btn Open file
+@B56|Missing file|Stage 2|approved file-information
+top back|File information
+big warn|Old invoice.pdf|PDF · size not known
+note File not found on this phone
+row file|1 Aug 2026, 14:00|Modified
+row folder|Download/Old invoice.pdf|Last location
+row copy|Only in this location|Copies
 @B36|Copies|Stage 2|FileOccurrencesScreen
 top back|Copies
 text Found in 3 places. Tap one to go to that folder.
@@ -496,7 +572,238 @@ sheet PDFVault
 row cam|Scan|
 row plus|Add document|
 row key|Passwords|
-
+# File manager
+@N01|Storage|Stage 2|new
+top back|Files|search
+row folder|Internal storage|86 GB free of 128 GB
+prog 33|42 GB used
+row folder|SD card|21 GB free of 64 GB
+sec Quick places
+cards Sky:Downloads:312 files|Butter:Documents:PDF, Word, Excel|Orchid:Images:1,204|Sage:Recent:Last 100
+row trash|Recycle bin|3 items
+@N02|Folder, grid|Stage 2|file_system_browser
+search Search in Download
+tabs Folder*|Recent|Documents
+crumbs Internal storage|Download
+chips Type ▾|Modified ▾|Size ▾
+sort Name ↑|sort
+sec Folders
+dirs Invoices:4 items|Tax:1 item
+sec Files
+tiles TXT:Rent agreement:PDF · 1.2 MB:o|LOCK:Bank statement:PDF · 220 KB:o|XLS:Expenses:XLSX · 84 KB:o
+tiles ZIP:Photos:ZIP · 14 MB:o|IMG:Receipt:JPG · 2 MB:o|APK:Installer:APK · 28 MB:o
+dock back:Back|plus:New|more:More
+@N03|Folder, list|Stage 2|file_system_browser
+search Search in Download
+tabs Folder*|Recent|Documents
+crumbs Internal storage|Download
+chips Type ▾|Modified ▾|Size ▾
+sort Name ↑|grid
+sec Folders
+row DIR|Invoices|4 items|more
+row DIR|Tax|1 item|more
+sec Files
+row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec|more
+row PDF|Bank statement|PDF · 220 KB · locked|more
+row ZIP|Photos|ZIP · 14 MB · 18 Dec|more
+@N04|Recent files|Stage 2|file_system_browser
+search Search in recent files
+tabs Folder|Recent*|Documents
+chips Type ▾|Modified ▾|Size ▾
+sort Date ↓|grid
+sec Today
+row PDF|Invoice 0412|PDF · 120 KB · Download|more
+row IMG|Receipt|JPG · 2 MB · Camera|more
+sec Yesterday
+row DOC|Notes|DOCX · 20 KB · WhatsApp|more
+@N05|All documents|Stage 2|file_system_browser
+search Search in documents
+tabs Folder|Recent|Documents*
+chips Type ▾|Modified ▾|Size ▾
+sort Name ↑|grid
+sec Files
+row PDF|Bank statement|PDF · 220 KB · Download|more
+row XLS|Expenses|XLSX · 84 KB · Documents|more
+row PDF|Form 16|PDF · 300 KB · Phone storage|more
+@N06|Search in a folder|Stage 2|file_system_browser
+search rent
+tabs Folder*|Recent|Documents
+chips Type ▾|Modified ▾|Size ▾
+sec Files
+row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec|more
+@N07|Type filter|Stage 2|file_system_browser
+search Search in Download
+tabs Folder*|Recent|Documents
+chips Type ▾|Modified ▾|Size ▾
+menu Any type:check|PDF:file|Word:file|Excel:grid|Images:eye|Archives:folder
+@N08|Date and size filters|Stage 2|file_system_browser
+search Search in Download
+tabs Folder*|Recent|Documents
+chips PDF ▾|This week ▾|Over 10 MB ▾
+sheet Modified and size
+sec Modified
+opt Any time|This week*
+sec Size
+opt Any size|Over 10 MB*
+btn Apply
+@N09|Sort files|Stage 2|file_system_browser
+search Search in Download
+sheet Sort by
+opt Name*|Date|Size
+text Tap the same choice again to turn the order round
+@N10|Folder menu|Stage 2|file_system_browser
+search Search in Download
+tabs Folder*|Recent|Documents
+menu New folder:plus|Select all:check|Show hidden files:eye|Refresh:undo|Storage:folder
+@N11|Hidden files shown|Stage 2|file_system_browser
+search Search in Download
+crumbs Internal storage|Download
+sec Folders
+row DIR|.thumbnails|Hidden · 210 items|more
+sec Files
+row TXT|.nomedia|Hidden · 0 B|more
+toast Hidden files are shown|Hide
+@N12|Choosing in the file manager|Stage 2|file_system_browser
+top x|2 selected|check
+tabs Folder*|Recent|Documents
+sec Files
+tiles TXT:Rent agreement:PDF · 1.2 MB:x|LOCK:Bank statement:PDF · 220 KB:x|XLS:Expenses:XLSX · 84 KB:o
+dock copy:Copy|folder:Move|share:Share|trash:Delete|more:More
+@N13|More for chosen files|Stage 2|new
+top x|2 selected|check
+sheet 2 files
+row plus|Add to library|
+row eye|Open in tabs|
+row folder|Compress to ZIP|
+row file|Combine into one PDF|
+row pen|Rename all|
+row file|Details|2 files · 1.4 MB
+@N14|File options in Files|Stage 2|new, Artefact FileMenu
+top back|Download
+row PDF|Rent agreement.pdf|1.2 MB|more
+quick Open with:share|Share:share|Print:file
+menu Add to library:plus|Rename:pen|Copy:copy|Move:folder|Compress:folder|Set password:lock|Details:file|Delete:trash
+@N15|Folder options|Stage 2|new
+top back|Download
+row DIR|Invoices|4 items|more
+menu Open:eye|Add to library:plus|Rename:pen|Copy:copy|Move:folder|Compress:folder|Details:file|Delete:trash
+@N16|New folder|Stage 2|new
+top back|Download
+dialog New folder
+field Folder name|Receipts
+btn2 Cancel
+btn Create
+@N17|Rename|Stage 2|new
+top back|Download
+dialog Rename file
+field File name|Rent agreement 2026.pdf
+btn2 Cancel
+btn Rename
+@N18|Choose where to copy or move|Stage 2|new
+top x|Copy 2 files|plus
+crumbs Internal storage|Documents
+row DIR|Work|12 items
+row DIR|Personal|3 items
+gap
+btn Paste here
+btn2 Cancel
+@N19|Copying|Stage 2|new
+top back|Documents
+big copy|Copying 2 files|Rent agreement.pdf
+prog 60|1 of 2 · 0.8 of 1.4 MB
+btn2 Run in background
+danger Stop
+@N20|Same name while copying|Stage 2|new
+top back|Documents
+sheet File already exists
+row PDF|Rent agreement.pdf|Already in Documents
+opt Keep both*|Replace|Skip
+row check|Do this for all 2||off
+btn Continue
+@N21|Delete from the phone|Stage 2|new
+top x|2 selected
+dialog Delete 2 files?
+text They go to the recycle bin for 30 days.
+row trash|Delete for good instead||off
+btn2 Cancel
+danger Delete
+@N22|Details|Stage 2|new
+top back|Details
+big folder|Invoices|4 items · 2.3 MB
+row folder|Location|Internal storage/Download
+row file|Modified|24 Dec 2026, 18:05
+row eye|Hidden|No
+@N23|A file PDFVault cannot open|Stage 2|AllDocumentsScreen
+top back|Download
+sheet Photos.zip
+row folder|Extract here|
+row share|Open with another app|
+row share|Share|
+@N24|Inside a ZIP|Stage 2|new
+top back|Photos.zip|more
+row IMG|Beach.jpg|2.1 MB
+row IMG|Family.jpg|1.8 MB
+row PDF|Tickets.pdf|90 KB
+btn Extract all
+@N25|Extract to|Stage 2|new
+top x|Extract to|plus
+crumbs Internal storage|Download
+row DIR|Photos|Will be created
+btn Extract here
+@N26|Choose files to add|Stage 2|FileSystemBrowser
+top x|2 selected|check
+tabs Folder*|Recent|Documents
+crumbs Internal storage|Download
+sec Files
+tiles TXT:Rent agreement:PDF · 1.2 MB:x|LOCK:Bank statement:PDF · 220 KB:x|XLS:Expenses:XLSX · 84 KB:o
+btn Import 2 files
+@N27|Choose a folder|Stage 2|FileSystemBrowser
+search Search in Download
+crumbs Internal storage|Download
+sec Folders
+row DIR|Invoices|4 items
+row DIR|Tax|1 item
+gap
+btn Use this folder (Download)
+@N28|Choose one file to merge|Stage 2|FileSystemBrowser, viewer_tools
+search Search in Download
+tabs Folder*|Recent|Documents
+tiles TXT:Rent agreement:PDF · 1.2 MB:o|TXT:Form 16:PDF · 300 KB:x|TXT:Lease:PDF · 900 KB:o
+btn Merge
+@N29|Allow access to all files|Stage 2|FileSystemBrowser
+top back|Files
+big folder|Storage permission required|Turn on "All files access" so your files can be listed
+btn Open Android settings
+@N30|Empty folder|Stage 2|file_system_browser
+search Search in Bills
+crumbs Internal storage|Bills
+big folder|No files found|
+btn2 New folder
+@N31|Folder Android keeps closed|Stage 2|new
+search Search in Android
+crumbs Internal storage|Android|data
+big lock|Android does not allow this|Other apps keep their own data here
+btn2 Back
+@N32|SD card|Stage 2|file_system_browser
+search Search in SD card
+crumbs SD card
+row DIR|Movies|14 items|more
+row PDF|Manual.pdf|3 MB|more
+@N33|Loading a folder|Stage 2|file_system_browser
+search Search in Download
+crumbs Internal storage|Download
+skeleton 6
+@N34|Moved, with Undo|Stage 2|new
+search Search in Download
+row PDF|Form 16|PDF · 300 KB|more
+gap
+toast Moved 2 files to Documents|Undo
+@N35|Recycle bin|Stage 2|new
+top back|Recycle bin
+text Kept 30 days, then removed
+row PDF|Old draft.pdf|29 days left · Download|undo
+row IMG|Blur.jpg|12 days left · Camera|undo
+danger Empty bin
 # Passwords
 @C01|Password list|Stage 2|PasswordManagerScreen
 top back|Passwords|cloud
@@ -562,12 +869,15 @@ text The Kotlin app locks passwords with the phone keystore. This stays only if 
 field Encryption key|
 btn2 Generate random key
 btn Set key
-@C11|Password needed to open|Stage 2|PasswordSelectionDialog
-top back|Statement.pdf
-sheet Password required
-opt Bank statement*|Tax portal|Payslip
-btn2 Enter a new password
-btn Open
+@C11|Saved passwords for a locked file|Stage 2|approved password-conflicts-tools
+top back|Bank statement.pdf
+big lock|This file needs a password|
+sec Saved passwords
+row key|Bank|Saved 12 Dec
+row key|Work documents|Saved 3 Nov
+btn Enter a new password
+btn2 No password
+btn2 Cancel
 @C12|Enter a new password|Stage 2|PasswordSelectionDialog
 top back|Statement.pdf
 sheet Password required
@@ -582,17 +892,19 @@ dialog Already saved
 text This password is saved as "Bank statement".
 btn Use "Bank statement"
 btn2 Change what I typed
-
 # Backup and restore
-@D01|Backup and restore|Stage 1|settings_pages
+@D01|Backup and restore|Stage 1|approved settings
 top back|Backup and restore
 sec Google Drive
-row cloud|Google Drive backup|Last: 2 days ago
-sec Files
-row key|Back up passwords|Passphrase protected
-row key|Restore passwords|You review changes first
-row folder|Back up documents and settings|
-row folder|Restore documents and settings|You review changes first
+row check|Connected|you@example.com · Disconnect
+btn Back up now
+sec Backups on Drive
+row BAK|27 Dec, 09:10||Restore
+row BAK|20 Dec, 18:42||Restore
+sec File on this phone
+row file|Back up to a file|Documents and settings|›
+row share|Restore from a file|You review changes first|›
+row key|Passwords are backed up separately|Opens saved passwords|›
 @D02|Set a passphrase|Stage 1|_PassphraseDialog
 top back|Backup
 dialog Backup passphrase
@@ -635,14 +947,14 @@ dialog Rename on import
 field New key name|Bank statement (2)
 btn2 Cancel
 btn OK
-@D09|Review documents|Stage 1|LibraryReviewScreen
+@D09|Review documents|Stage 1|approved settings, LibraryReviewScreen
 top back|Review restore
 sec How to restore
-opt Add what is missing*|Choose what to add|Replace the library
-row folder|Bank|6 files to add
-row PDF|Deed.pdf|New|check
+opt Add missing items, nothing is removed*|Choose items|Replace the library, asks first
 row gear|Also replace app settings||off
+text 3 folders and 24 files in this backup
 btn Restore
+btn2 Cancel
 @D10|Replace the library|Stage 1|LibraryReviewScreen
 top back|Review restore
 dialog Replace the library?
@@ -704,12 +1016,28 @@ danger Delete
 top back|Google Drive
 big warn|Google did not answer|Check the connection
 btn Try again
-
 # Reader
-@E01|PDF viewer|Stage 2|PdfViewerScreen
-top back|Statement.pdf|search,more
-page Account statement
-dock pen:Mark|file:Pages|share:Share|grid:All tools
+@E01|PDF viewer|Stage 2|approved library-and-pdf
+top back|Rent agreement.pdf|search,more
+page Rent agreement
+pagenum 2 / 12
+dock share:Share|file:Save|pen:Sign|copy:Fill|pen:Mark up|grid:Tools
+@E14|Viewer with your most used tools|Stage 2|approved password-conflicts-tools
+top back|Lease.pdf|search
+page Lease
+pagenum 1 / 4
+dock folder:Compress|trash:Redact|share:Share|file:Print|grid:All tools
+@E15|Dark reading|Stage 2|approved library-and-pdf
+top back|Lease.pdf|search,more
+photo White pages shown dark, text light
+pagenum 1 / 4
+dock share:Share|file:Save|eye:Light pages|grid:Tools
+@E16|File needs a password|Stage 2|approved library-and-pdf
+top back|Bank statement.pdf
+big lock|This file needs a password|
+field Password|••••••  (tap the eye to show)
+btn Open
+btn2 Choose a saved password
 @E02|Viewer menu|Stage 2|viewer_file_actions
 top back|Statement.pdf|more
 page Account statement
@@ -770,12 +1098,24 @@ field Name|
 field Date of birth|
 opt Resident*|Non-resident
 btn Save form
-
 # PDF tools and signing
-@F01|All tools|Stage 3|pdf_tool_bar
-top back|Statement.pdf
+@F01|All tools|Stage 3|approved password-conflicts-tools
+top back|Lease.pdf
 sheet All tools
-cards Blush:Edit PDF|Lavender:Fill and sign|Sky:Organise pages|Butter:Comment|Sage:Compress|Peach:Redact|Orchid:Protect|Paper:Export
+sec Used most
+tools Compress:folder|Redact:trash|Share:share|Print:file
+sec Edit
+tools Sign:pen|Certificate:key|Fill on page:copy|Form fields:grid|Text, date:pen|Highlight:star|Mark up:pen|Redact box:trash
+sec Pages
+tools Pages:grid|Go to page:play|Split:copy|Merge:copy|Watermark:cloud|Searchable:search|Shrink:folder|Organise:sort
+sec Security and more
+tools Password:lock|Signatures:check|Files inside:file|Repair:gear|Save:file|Export:share|Dark reading:eye|File info:file
+@F42|Make searchable|Stage 3|pdf_searchable, approved library-and-pdf
+top back|Scan.pdf
+dialog Make searchable
+text The text on each page is recognised on this phone and added to a copy.
+btn2 Cancel
+btn Start
 @F02|Tools screen|Stage 3|Artefact ToolsScreen
 top back|
 h Tools
@@ -985,7 +1325,6 @@ row check|Sticky note, page 2|Call the bank|on
 row check|Underline, page 4||off
 btn2 Cancel
 danger Remove
-
 @F37|Working on a file|Stage 3|viewer_file_actions
 top back|Statement.pdf
 big file|Working|
@@ -1003,8 +1342,6 @@ top x|Print
 page Account statement
 row file|Printer|Save as PDF
 btn Print
-
-
 @F40|Mark up menu|Stage 3|markup_sheets
 top back|Statement.pdf
 sheet Mark up
@@ -1090,8 +1427,6 @@ dialog Discard changes?
 text 3 pages will be lost.
 btn2 Keep editing
 danger Discard and leave
-
-
 # Word, Excel and PowerPoint
 @H01|Word viewer|Stage 4|WordViewerScreen
 top back|Letter.docx|search,more
@@ -1179,7 +1514,6 @@ dock back|play|x
 top back|Export
 big file|Exporting to PDF|
 prog 55|Rendering
-
 # Notes, voice, photos, QR and widgets
 @I01|Notes and lists|Stage 5|Artefact notes
 top back||plus
@@ -1249,16 +1583,22 @@ gap
 @I15|Language|Stage 5|Artefact AppLocale
 top back|Language
 opt System*|English|Hindi|Telugu|Spanish|French|German|Arabic
-
 # Settings, updates and developer
-@J01|Settings|Stage 2|SettingsScreen
-top back|Settings
+@J01|Settings|Stage 2|approved settings
+h Settings
 search Search settings
-row eye|Appearance|Theme, colour, text size
-row home|Start screen|Home
-row lock|Security|PIN, fingerprint
-row cloud|Backup and restore|
-row gear|About and updates|Version 2.0
+ok Protected by fingerprint and PIN
+sec General
+row eye|Appearance|System theme, blue|›
+row home|Start screen|Home|›
+row folder|Save files to|Download/PDFVault|›
+sec Security and data
+row lock|Lock and privacy|Fingerprint, 5 minutes|›
+row key|Saved passwords||›
+row pen|Signatures||›
+row cloud|Backup and restore||›
+row file|About|Version 2.0|›
+dock home:Home|folder:Library|key:Passwords|gear:Settings*
 @J02|Settings search|Stage 2|settings_pages
 top back|Settings
 search lock
@@ -1297,13 +1637,32 @@ sec Preferred apps
 row check|PDFVault||on
 row check|WPS Office||off
 row check|Drive PDF Viewer||off
-@J07|Security|Stage 2|settings_pages
-top back|Security
-row key|PIN|Set
+@J07|Lock and privacy|Stage 2|approved settings
+top back|Lock and privacy
+sec Unlock with
 row finger|Fingerprint||on
-row key|Security question|Set
-row lock|Auto-lock timeout|10 minutes
-row eye|Hide from screenshots|Also hides recent preview|off
+row key|PIN|Set|Change
+sec Lock after
+seg 3 min|5 min*|15 min|30 min
+sec Privacy
+row eye|Hide from screenshots|Also hides the recent apps preview|on
+row key|Security question|Asked before showing passwords|›
+@J25|Save files to|Stage 2|approved settings
+top back|Save files to
+row folder|Download/PDFVault|Where new copies are saved
+btn Choose another folder
+@J26|Signatures|Stage 3|approved settings
+top back|Signatures
+sec Digital signature
+row key|My certificate|Valid until 2029|›
+sec Drawn signatures
+row pen|Signature 1||more
+row pen|Initials||more
+btn Add signature
+@J27|Developer mode, taps left|Stage 2|approved developer-unlock
+top back|About
+big lock|PDFVault|Version 2.0
+toast 2 taps to unlock developer mode|
 @J08|Auto-lock time|Stage 2|settings_pages
 top back|Security
 sheet Auto-lock timeout
@@ -1316,13 +1675,13 @@ dialog Remove PIN
 text Are you sure you want to remove your PIN?
 btn2 Cancel
 danger Remove
-@J10|About and updates|Stage 2|settings_pages
+@J10|About|Stage 2|approved settings
 top back|About
-big lock|PDFVault|Version 2.0
-row cloud|Check on startup||on
-btn Check for updates
-row file|Open-source licences|
-row gear|Developer|
+big lock|PDFVault|Version 2.0, tap 5 times for developer mode
+row undo|Check for updates||›
+row play|Check on startup||on
+row file|Open-source licences||›
+text Your data is encrypted and stays on this phone unless you share it or back it up.
 @J11|Licences|Stage 2|new (required by reused code)
 top back|Licences
 row file|Artefact|MIT or Apache-2.0
@@ -1345,19 +1704,25 @@ dialog Install failed
 note Download failed. Check the connection.
 btn2 Close
 btn Try again
-@J15|Unlock developer mode|Stage 2|DeveloperPasswordDialog
+@J15|Enable developer mode|Stage 2|approved developer-unlock
 top back|About
-dialog Developer password
-field Password|••••••••
+dialog Enable developer mode
+text Enter developer password to unlock developer tools.
+field Password|••••••
 btn2 Cancel
 btn Unlock
-@J16|Developer tools|Stage 2|DeveloperScreen
+@J16|Developer tools|Stage 2|approved settings
 top back|Developer tools
-row key|Encryption key|Present
-row file|Export queue|
-row file|Logs|
-row grid|Database|
-row gear|Log settings|Keep 300
+seg Logs*|Database
+chips All*|Info|Warnings|Errors
+row file|App started|09:14:02
+row warn|Backup folder missing|09:14:05
+row x|Could not read a file|09:15:40
+btn2 Export logs
+row key|Encryption key||›
+row file|Export queue||›
+row gear|Log settings||›
+row trash|Clear logs||›
 @J17|Encryption key|Stage 2|developer_screen
 top back|Developer tools
 dialog Encryption key
@@ -1387,7 +1752,6 @@ dialog Export database
 opt All records*|Limit records
 btn2 Cancel
 btn Export
-
 @J22|Installing update|Stage 2|InvocationDialog
 top |Home
 dialog Installing
@@ -1434,7 +1798,6 @@ top back|Statement.pdf
 note Not enough space to save the copy
 page Account statement
 btn Try again
-
 # Ideas from PDFChef (not decided)
 @K01|Compare two PDFs|Undecided|PDFChef
 top back|Compare
@@ -1486,7 +1849,6 @@ field Bill to|
 field Item|
 field Amount|
 btn Create PDF
-
 # Local AI (switched off today, parked)
 @L01|AI studio|Parked|AiStudioScreen
 top back|AI (beta)|gear
@@ -1559,46 +1921,45 @@ A03 Restore from Google Drive>D12; Restore from a file>D04; Start fresh>A04
 A04 Grant permission>B01; Not now>B01
 A05 Awesome>B01
 A06 Use PIN>A07; *>B01
-A07 1>B01; I forgot>A11
-A08 1>A09
+A07 1>B01; 2>A12; Use fingerprint>A06
+A08 1>A13
 A09 Save>J07
 A10 Leave>A01; Cancel>B01
 A11 Verify>A08
-B01 Recent>B15; Bank statement>E01; Passwords>C01; My Library>B04; Scan>G01; Backup>D01; PDFs>B11; Word>H01; Sheets>H07; @grid>B03; @gear>J01; @plus>B02; @search>B17
-B02 Add existing>B13; Scan a document>G02; Images to PDF>G01; New folder>B21; New password>C03
-B03 Home>B01; Library>B04; Passwords>C01; Recent>B15; Settings>J01
-B04 Bank>B07; Statement>E01; Letter>H01; Budget>H07; Export>A10; Search>B17; PDF>B19; Name>B18; @grid>B05; @more>B08; Library>B11; Add>B02; Sort>B18
-B05 Bank>B07; Statement>E01; ~Statement>B09; Letter>H01; Budget>H07; @grid>B04; @more>B08; Search>B17; Library>B06; Add>B02; Sort>B18
+B01 Scan>G01; Import>N26; Merge>N28; Unlock>F34; Rent agreement>E01; Bank statement>C11; Salary>E16; Expenses>H07; Home>B01; Library>B04; Passwords>C01; Settings>J01
+B02 Add existing>N26; Scan a document>G02; Images to PDF>G01; New folder>B21; New password>C03
+B03 Home>B01; Library>B04; Passwords>C01; Settings>J01
+B04 On Phone>B11; Tax>B07; Rent>E01; Bank>C11; Cover>H01; Add>B02; Type>B19; @check>B10; @sort>B18; @more>B52; @grid>B05; Search>B17; Home>B01; Passwords>C01; Settings>J01
+B05 On Phone>B11; Tax>B07; Rent>E01; ~Rent>B09; Bank>C11; ~Bank>B08; Add>B02; Type>B19; @check>B10; @sort>B18; @more>B06; @grid>B04; Search>B17; Home>B01; Passwords>C01; Settings>J01
 B06 Create your first folder>B21
 B07 Statement March>E01; Statement April>B09; Old years>B37; @more>B08; Add>B02; Export>B38; Sort>B18
 B08 Sync now>B29; Rename>B27; Export as ZIP>B38; File info>B35; Favorite>B05; Select>B10; Delete>B30
 B09 Open with>B46; Share>B51; Print>F39; Rename>B22; Edit PDF>F03; Read aloud>E08; Export as>F32; Compress>F31; Set password>F33; Move to folder>B20; File info>B35; Copies>B36; Select>B10; Delete>B31
-B10 Open>B42; Share>B51; Move>B20; Delete>B31; More>B45
-B11 Invoice>E01; ~Invoice>B14; Ticket>E01; Notes>H01; @more>B12; Search>B17
+B10 Open>B42; Share>B51; Move 3>B20; Delete>B31; More>B45; @x>B05
+B11 My Library>B04; Insurance>E01; ~Insurance>B14; Salary>E16; Expenses>H07; All files>N01; @check>B53; @sort>B18; @undo>M04; Folders>B12; Home>B01; Passwords>C01; Settings>J01
 B12 Add a folder>B28; PDFs>B11; Word>H01; Spreadsheets>H07; Sort by name>B18
-B13 Add 2 items>B24; Receipts>B28; Deed>B23
 B14 Open with>B46; Share>B51; Print>F39; Add to library>B20; Rename>B22; Edit PDF>F03; Compress>F31; Set password>F33; File info>B35; Select>B10; Delete>B31
 B15 Statement>E01; Budget>H07; Letter>H01; @trash>B16
 B16 Clear>B15; Cancel>B15
-B17 Statement March>E01; Statements old>B07
+B17 Rent receipts>B07; Rent agreement>E01
 B18 Name>B05
 B19 PDF>B04
 B20 New folder>B21; Move here>B24
 B21 Create>B04
 B22 Rename>B05
 B23 Import anyway>B29; Deed>B07
-B24 Apply>B07; Cancel operations>B25
+B24 Rename>B54; Apply>B07; @x>B25
 B25 Stay>B24; Cancel operations>B04
-B26 Continue>B39
+B26 Keep both>B39; Overwrite>B07
 B27 Rename existing>B22; Rename and import>B29
-B28 Import folder>B29; Pick a specific>B13
+B28 Import folder>B29; Pick a specific>N27
 B29 *>B07
 B30 Delete>B33
 B31 Delete>B32; Also delete>B32
 B32 Delete permanently>B34
-B33 Old lease>B35; Draft>B34
+B33 Old lease>B56; Draft>B56
 B34 Empty now>B32
-B35 Open file>E01; Where>B36
+B35 Open file>E01; Download>B36; Only in>B55
 B36 This file>B07; Statement.pdf>B11
 B37 Bank>B07; Downloads>B11
 B38 Export>B39
@@ -1607,7 +1968,7 @@ B40 Compress>B39
 B41 Open>B42; Add to library>B24
 B42 Statement>E01; Letter>H01; Budget>H07; Close all>B01; @plus>B11
 B43 Open>E01; @more>B47; @x>B41
-B44 Scan>G02; Add document>B13; Passwords>C01
+B44 Scan>G02; Add document>N26; Passwords>C01
 C01 Bank statement>C05; Tax portal>C06; Payslip>C05; @cloud>D01; Add>C03; Backup>D01; All>C02
 C02 Add password>C03
 C03 Save>C04
@@ -1618,10 +1979,10 @@ C07 Rename>C01
 C08 Delete>C01
 C09 Restore>C05
 C10 Generate>C10; Set key>C01
-C11 Open>E01; Enter a new>C12
+C11 Bank>E01; Enter a new>C12; No password>E01; Cancel>B05
 C12 Open>C13; Back to saved>C11
 C13 Use>E01; Change>C12
-D01 Google Drive>D12; Back up passwords>D02; Restore passwords>D04; Back up documents>D02; Restore documents>D09
+D01 Back up now>D14; Restore>D16; Back up to a file>D02; Restore from a file>D04; Passwords>C01; Connected>D13
 D02 OK>D03
 D03 Save to device>D01; Share>B43
 D04 passwords>D05; library>D09
@@ -1640,7 +2001,7 @@ D16 Restore>D17
 D17 Done>B01
 D18 Delete>D13
 D19 Try again>D13
-E01 @search>E03; @more>E02; Mark>F40; Pages>E05; Share>F38; All tools>F01; *>E09
+E01 @search>E03; @more>E02; Mark up>F40; Share>B51; Save>F35; Sign>F10; Fill>F23; Tools>F01; *>E09
 E02 Save>F35; Print>F39; Read aloud>E08; Reading mode>E07; File info>B35; Remove password>F34; Share>F38
 E03 Next>E04; Previous>E01
 E04 Go>E01
@@ -1653,7 +2014,7 @@ E10 Try to repair>E12
 E11 Back>B15
 E12 *>E01; Loading>E11
 E13 Save form>F38
-F01 Edit PDF>F03; Fill and sign>F10; Organise>F28; Comment>F04; Compress>F31; Redact>F26; Protect>F33; Export>F32
+F01 Sign>F10; Certificate>F17; Fill on page>F23; Form fields>F22; Text, date>F07; Highlight>F04; Mark up>F40; Redact>F26; Pages>E05; Go to page>E04; Split>F27; Merge>N28; Watermark>F09; Searchable>F42; Shrink>F31; Organise>F28; Password>F33; Signatures>F19; Files inside>E06; Repair>E10; Save>F35; Export>F32; Dark reading>E15; File info>B35; Print>F39; Share>B51; Compress>F31
 F02 Edit PDF>F03; Fill and sign>F10; New scan>G02; Combine>F29; Comment>F04; Read aloud>E08
 F03 Text>F07; Picture>F30; Add>F07; @check>F38; Delete>F25
 F04 Add highlight>F05
@@ -1681,13 +2042,13 @@ F25 Continue>F22
 F26 Redact>F37
 F27 Split>F37
 F28 Turn>F27; Delete>F41; Insert>F29; Extract>F27; Crop>F30; @check>F38
-F29 Add files>B13; Combine>F37
+F29 Add files>N28; Combine>F37
 F30 @check>F38
 F31 Compress>F37
 F32 Export>F37
 F33 Save protected>F38
 F34 Save copy>F38
-F35 Save to app library>B20; Save to device>B13
+F35 Save to app library>B20; Save to device>N27
 F36 Remove>F38
 F37 *>F38; Cancel>E01
 F38 Open>E01; Share>B43
@@ -1736,22 +2097,22 @@ I12 Office>I11; Print>I14; @plus>I11
 I13 example>I10
 I14 Recent>B15; Shopping>I03; Voice>I05; Scan>I09
 I15 English>J01
-J01 Appearance>J03; Start screen>J06; Security>J07; Backup>D01; About>J10; Search>J02
+J01 Appearance>J03; Start screen>J06; Save files>J25; Lock and privacy>J07; Saved passwords>C01; Signatures>J26; Backup>D01; About>J10; Search>J02; Home>B01; Library>B04; Passwords>C01
 J02 Auto-lock>J08; Hide>J07
 J03 More colours>J04; System>J05; Smaller>I15; Sample>I15
 J04 Apply>J03
 J05 Default>J03
 J06 Home>B01; My Library>B04; On Phone>J24
-J07 PIN>A08; Fingerprint>A06; Security question>A09; Auto-lock>J08; Hide>J09
+J07 Fingerprint>A06; Change>A08; Security question>A09; Hide>J09; 5 min>J08
 J08 Done>J07
 J09 Remove>J07
-J10 Check on>J23; Check for>J12; Open-source>J11; Developer>J15; PDFVault>A05
+J10 PDFVault>J27; Check for>J12; Check on>J23; Open-source>J11
 J11 Artefact>I01
 J12 Download>J13; Later>B01
 J13 *>J22; Cancel>J14
 J14 Try again>J13; Close>J10
 J15 Unlock>J16
-J16 Encryption key>J17; Export queue>B39; Logs>J18; Database>J19; Log settings>J18
+J16 Database>J19; Encryption key>J17; Export queue>B39; Log settings>J18; Export logs>J18; Clear logs>J18
 J17 Close>J16
 J18 Save logs>J16
 J19 Record 1>J20; @share>J21
@@ -1774,9 +2135,58 @@ M05 Clear filters>B04
 M06 Bank statement>C05
 M07 Try again>M01
 B51 WhatsApp>B42
+A12 1>B01; Use fingerprint>A06; I forgot>A11
+A13 1>J07
+B52 Scan>G01; Import>N26; Home>B01; Library>B04; Passwords>C01; Settings>J01
+B53 Add to library>B20; Delete permanently>B32
+B54 Rename and move>B07
+B55 Found in>B36; Open file>E16
+B56 Only in>B33
+E14 All tools>F01; Compress>F31; Redact>F26; Share>B51; Print>F39
+E15 Light pages>E01; Tools>F01
+E16 Open>E01; Choose a saved>C11
+F42 Start>F37
+J25 Choose another>N27
+J26 My certificate>F16; Signature 1>F14; Add signature>F11
+J27 PDFVault>J15
+N01 Internal storage>N02; SD card>N32; Downloads>N02; Documents>N05; Images>N03; Recent>N04; Recycle>N35; @search>N06
+N02 Recent>N04; Documents>N05; Invoices>N27; Tax>N30; Rent>E01; Bank>C11; Photos>N23; Type>N07; Modified>N08; Size>N08; Name>N09; @sort>N03; Back>N01; New>N16; More>N10; Search>N06; Internal storage>N01
+N03 Recent>N04; Rent agreement>E01; ~Rent agreement>N14; ~Invoices>N15; Invoices>N30; Photos>N23; @grid>N02; Internal storage>N01; Search>N06
+N04 Folder>N02; Documents>N05; Invoice>E01; ~Invoice>N14; Notes>H01
+N05 Folder>N02; Recent>N04; Bank>C11; Expenses>H07; Form>E01
+N06 Rent>E01
+N07 Any type>N02; Images>N03
+N08 Apply>N02
+N09 Name>N02
+N10 New folder>N16; Select all>N12; Show hidden>N11; Refresh>N33; Storage>N01
+N11 Hide>N02
+N12 Copy>N18; Move>N18; Share>B51; Delete>N21; More>N13; @x>N02
+N13 Add to library>B20; Open in tabs>B42; Compress to ZIP>N19; Combine>F29; Rename all>N17; Details>N22
+N14 Open with>B46; Share>B51; Print>F39; Add to library>B20; Rename>N17; Copy>N18; Move>N18; Compress>N19; Set password>F33; Details>N22; Delete>N21
+N15 Open>N27; Add to library>B28; Rename>N17; Copy>N18; Move>N18; Compress>N19; Details>N22; Delete>N21
+N16 Create>N30
+N17 Rename>N03
+N18 Paste here>N20; @plus>N16
+N19 Run in background>N34; Stop>N02
+N20 Continue>N19
+N21 Delete>N35
+N22 Location>N03
+N23 Extract here>N25; Open with>B46; Share>B51
+N24 Beach>E01; Extract all>N25
+N25 Extract here>N19
+N26 Import 2>B23; Recent>N04
+N27 Use this folder>B29; Invoices>N30
+N28 Merge>F37
+N29 Open Android>N02
+N30 New folder>N16
+N31 Back>N02
+N32 Movies>N31; Manual>E01
+N33 *>N02
+N34 Undo>N02
+N35 Empty bin>N01
 `;
 // Screens reached from outside the app or from the "More" list, not by a tap in it.
-const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing', B48: 'Quick Preview of a locked file', B49: 'Quick Preview of a damaged file', B50: 'Quick Preview opening', M02: 'after removing a file', M03: 'while a list loads', M04: 'pulling down in the library', M05: 'filters that match nothing', M06: 'copying a password', M07: 'a save that failed' };
+const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing', N24: 'opening a ZIP file', N29: 'first visit without permission', N31: 'opening Android/data', B53: 'holding the selection button on On Phone', B56: 'a file that was moved', B52: 'a new install', E14: 'after using tools a few times', A13: 'setting a PIN', B03: 'the bottom bar on every main screen', B48: 'Quick Preview of a locked file', B49: 'Quick Preview of a damaged file', B50: 'Quick Preview opening', M02: 'after removing a file', M03: 'while a list loads', M04: 'pulling down in the library', M05: 'filters that match nothing', M06: 'copying a password', M07: 'a save that failed' };
 // Not in the first release.
 const MORE = { K: 'PDFChef ideas', L: 'Local AI (parked)' };
 
@@ -1797,7 +2207,7 @@ const ic = n => `<svg data-i="${n}" viewBox="0 0 24 24"><path d="${P[n] || P.fil
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const list = s => s.split('|').map(x => x.trim());
 const on = s => s.endsWith('*') ? [s.slice(0, -1), ' on'] : [s, ''];
-const TYPE = { PDF: '#ff5b4f', DOC: '#0a84ff', XLS: '#34c759', PPT: '#ff9f0a', CSV: '#00bfb3', DIR: '#5e5ce6', IMG: '#ff4f8b', BAK: '#5e5ce6', KEY: '#ff9f0a', TXT: '#8a93a6' };
+const TYPE = { PDF: '#ff5b4f', DOC: '#0a84ff', XLS: '#34c759', PPT: '#ff9f0a', CSV: '#00bfb3', DIR: '#5e5ce6', ZIP: '#8a6d3b', APK: '#3ddc84', MP4: '#d6336c', IMG: '#ff4f8b', BAK: '#5e5ce6', KEY: '#ff9f0a', TXT: '#8a93a6' };
 
 const PART = {
   top: a => { const [l, t, r] = list(a); return `<div class="top">${l ? `<b class="round" data-i="${l}">${ic(l)}</b>` : '<i></i>'}<span>${esc(t || '')}</span>${r ? r.split(',').map(i => `<b class="round" data-i="${i}">${ic(i)}</b>`).join('') : '<i></i>'}</div>`; },
@@ -1833,6 +2243,16 @@ const PART = {
   preview: a => { const [t, m] = list(a); return `<div class="preview"><s></s><header><div><strong>${esc(t)}</strong><small>${esc(m)}</small></div><b class="round" data-i="more">${ic('more')}</b><b class="round" data-i="x">${ic('x')}</b></header><div class="doc">${'<i></i>'.repeat(9)}</div></div>`; },
   toast: a => { const [t, act] = list(a); return `<div class="toast"><span>${esc(t)}</span>${act ? `<b>${esc(act)}</b>` : ''}</div>`; },
   skeleton: a => '<div class="skel"><b></b><div><i></i><i></i></div></div>'.repeat(+a),
+  tabs: a => `<div class="tabs">${list(a).map(x => { const [t, o] = on(x); return `<span class="${o.trim()}">${esc(t)}</span>`; }).join('')}</div>`,
+  seg: a => `<div class="seg">${list(a).map(x => { const [t, o] = on(x); return `<span class="${o.trim()}">${esc(t)}</span>`; }).join('')}</div>`,
+  crumbs: a => `<div class="crumbs">${list(a).map(x => `<span>${esc(x)}</span>`).join('<i>›</i>')}</div>`,
+  sort: a => { const [t, v] = list(a); return `<div class="sortline"><span>${esc(t)}</span><b data-i="${v}">${ic(v)}</b></div>`; },
+  dirs: a => `<div class="dirs">${list(a).map(x => { const [n, m, i] = x.split(':'); return `<b>${ic('folder')}<span><strong>${esc(n)}</strong><small>${esc(m)}</small></span>${i ? ic(i) : ''}</b>`; }).join('')}</div>`,
+  tiles: a => `<div class="tiles">${list(a).map(x => { const [t, n, m, mark] = x.split(':'); return `<div class="tile2${mark === 'x' ? ' on' : ''}"><div class="sheetpic">${t === 'LOCK' ? ic('lock') : t === 'TXT' ? '<i></i><i></i><i></i><i></i>' : `<em style="--c:${TYPE[t]}">${t}</em>`}${mark ? `<u>${mark === 'x' ? ic('check') : ''}</u>` : ''}</div><strong>${esc(n)}</strong><small>${esc(m)}</small></div>`; }).join('')}</div>`,
+  tools: a => `<div class="tools">${list(a).map(x => { const [t, i] = x.split(':'); return `<b>${ic(i)}<small>${esc(t)}</small></b>`; }).join('')}</div>`,
+  fab: a => `<div class="fab">${ic('plus')}<span>${esc(a)}</span></div>`,
+  ok: a => `<div class="okline">${ic('check')}<span>${esc(a)}</span></div>`,
+  pagenum: a => `<div class="pagenum">${esc(a)}</div>`,
   gap: () => '<div class="gap"></div>',
   dock: a => `<nav>${list(a).map(c => { const [t, o] = on(c); const [i, l] = t.split(':'); return `<span class="${o.trim()}">${ic(i)}${l ? `<small>${esc(l)}</small>` : ''}</span>`; }).join('')}</nav>`,
 };
@@ -1848,7 +2268,7 @@ function screen(block) {
     else if (k === 'menu') float += `<div class="menu">${list(a).map(c => { const [t, i] = c.split(':'); return `<div><span>${esc(t)}</span>${ic(i || 'check')}</div>`; }).join('')}</div>`;
     else if (!PART[k]) throw new Error(`Unknown part "${k}" in ${id}`);
     else if (layer) inner += PART[k](a);
-    else if (k === 'dock') float += PART[k](a);
+    else if (k === 'dock' || k === 'fab' || k === 'toast') float += PART[k](a);
     else body += PART[k](a);
   }
   if (layer) float += `<div class="scrim"></div><div class="${layer.k}">${layer.k === 'sheet' ? '<s></s>' : ''}<h3>${esc(layer.a)}</h3>${inner}</div>`;
@@ -1868,7 +2288,7 @@ const links = Object.fromEntries(FLOWS.trim().split('\n').map(line => {
   return [line.slice(0, cut), line.slice(cut + 1).split(';').map(p => { const i = p.lastIndexOf('>'); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; })];
 }));
 
-const TAPPABLE = '.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
+const TAPPABLE = '.tabs span,.seg span,.crumbs span,.dirs b,.tile2,.tools b,.fab,.sortline span,.sortline b,.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
 const textOf = el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
 // The element a label means: an icon, or the best match among the tappable parts.
 function find(phone, label) {

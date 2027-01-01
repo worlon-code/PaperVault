@@ -11,7 +11,7 @@ const links = Object.fromEntries(FLOWS.trim().split('\n').map(line => {
   return [line.slice(0, cut), line.slice(cut + 1).split(';').map(p => { const i = p.lastIndexOf('>'); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; })];
 }));
 
-const TAPPABLE = '.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
+const TAPPABLE = '.tabs span,.seg span,.crumbs span,.dirs b,.tile2,.tools b,.fab,.sortline span,.sortline b,.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
 const textOf = el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
 // The element a label means: an icon, or the best match among the tappable parts.
 function find(phone, label) {

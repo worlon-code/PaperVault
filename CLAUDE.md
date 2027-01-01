@@ -30,6 +30,8 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 ## Design
 
+- A screen must hold what the approved Flutter drawing holds (`docs/design/APPROVED-CHECK.md`).
+
 - The app gets a new design that follows Artefact (`docs/references/ARTEFACT.md`). Drawings are in
   `docs/design/`; get approval before building them.
 - Read `docs/REFERENCES.md` before copying anything from a reference project.

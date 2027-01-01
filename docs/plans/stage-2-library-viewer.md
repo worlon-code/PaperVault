@@ -1,6 +1,6 @@
 # Stage 2: lock, passwords, library, viewer, settings
 
-**Screens:** section A (except A03), B (except B40), C, E01 to E05, E07 to E09, E11, E12, J.
+**Screens:** section N (file manager), A (except A03), B (except B40), C, E01 to E05, E07 to E09, E11, E12, J.
 
 ## Before the screens
 
@@ -17,6 +17,11 @@ password file. The viewer depends on it.
   move, rename, favourites, sort, filter, search, choose many, delete (two steps), removed and
   recently deleted, file information, copies, export as ZIP with progress, share, incoming
   files, On Phone browser.
+- **File manager (N01 to N35):** our own browser of all phone storage and SD card: Folder,
+  Recent and Documents tabs, grid and list, filters, sort, hidden files, choosing many, pickers
+  for import, folder and merge. New over the old app: copy, move, rename, new folder, ZIP and
+  extract, recycle bin. Needs "All files access"; Android keeps `Android/data` closed even then,
+  and Google Play restricts this permission if we ever publish there.
 - **Passwords:** list, add, tags, favourites, history, rename, delete, search; saved passwords
   tried when a locked file opens.
 - **Viewer:** pages, find, go to page, thumbnails and bookmarks, links, saved place, reading
