@@ -1,0 +1,49 @@
+# Builds and tests every pull request and working branch. Releasing is release.yml, started by a tag.
+name: CI
+
+on:
+  push:
+    branches: [main, dev-initial, 'feat/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Is there an app yet?
+        id: app
+        run: |
+          if [ -f gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Gradle project yet (track 00 adds it). Nothing to build."
+          fi
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: steps.app.outputs.present == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Rust for the engine
+        if: steps.app.outputs.present == 'true' && hashFiles('engine/Cargo.toml') != ''
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Test and build
+        if: steps.app.outputs.present == 'true'
+        run: bash ./gradlew --no-daemon test lintDebug assembleDebug

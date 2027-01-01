@@ -14,3 +14,6 @@ build/
 local.properties
 *.apk
 *.aab
+
+# Notes kept on this PC only
+docs/local/

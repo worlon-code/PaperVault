@@ -1,0 +1,45 @@
+package com.worloncode.papervault
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RoutesTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun opens(link: String, placeholder: String) {
+        rule.onNodeWithText(link).performScrollTo().performClick()
+        rule.onNodeWithText(placeholder).assertIsDisplayed()
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun everyLinkOnHomeOpensItsScreen() {
+        opens("Files", "Track 05 builds this.")
+        opens("Reader", "Track 07 builds this.")
+        opens("PDF tools", "Track 08 builds this.")
+        opens("Scan", "Track 09 builds this.")
+        opens("Word, Excel, PowerPoint", "Track 10 builds this.")
+        opens("Notes and more", "Track 11 builds this.")
+        opens("Backup and restore", "Track 01 builds this.")
+        opens("Welcome", "Track 03 builds this.")
+    }
+
+    @Test
+    fun theBottomBarOpensEachTab() {
+        for ((tab, placeholder) in listOf("Library" to "Track 06 builds this.", "Passwords" to "Track 04 builds this.", "Settings" to "Track 03 builds this.")) {
+            rule.onAllNodesWithText(tab).onFirst().performClick()
+            rule.onNodeWithText(placeholder).assertIsDisplayed()
+        }
+    }
+}
