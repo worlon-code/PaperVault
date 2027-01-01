@@ -66,11 +66,22 @@ Reported to the user before any library is added (the decision on record is Rust
 
 | Gap | Seen | Proposed |
 |---|---|---|
-| Lock or open a file for a certificate (`Adobe.PubSec`; screens F20, F21) | `crates/crypt` has the password handler only | Port the Flutter app's own `pdf_pubsec` logic to Kotlin with Bouncy Castle (already in the catalog, free) |
 | XFA forms (E13) | there is a `crates/xfa`; what the phone interface exposes is untested | test it on the Flutter app's XFA test forms, then decide |
 
 Also to be proven by a test before it is claimed: timestamps, trust checking of signatures,
 keeping unknown parts of Office files on save, and `.doc`, `.xls`, `.ppt` editing.
+
+## Certificate locking (F20, F21)
+
+The engine has only the password security handler (`crates/crypt`), not `Adobe.PubSec`. The user
+decided (2027-01-02): do it in Kotlin with Bouncy Castle (`bcprov`, plus `bcpkix` at the same
+version, added to the catalog by a `core:` change); no other PDF library. The Flutter app's
+`lib/services/pdf_pubsec.dart` and `pubsec_envelope.dart` are the guide. `PdfSecurity` gets
+`lockFor(certificates)` and `PdfEngine.open` accepts a `.p12` for a certificate-locked file;
+unlocking yields a plain temporary copy in the cache, which the engine opens and which is deleted
+on close. Done only when a locked file also opens in another PDF reader. Test fixtures: the
+Flutter app's `pubsec` PDFs (made up), with identities that can be committed (none that are keys),
+or made at run time.
 
 ## Tests
 
