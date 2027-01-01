@@ -1,6 +1,6 @@
 # Screen designs (drafts, not yet approved)
 
-289 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
+349 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
 `SCREENS.md` lists every one with its stage and where it comes from.
 
 - See them: open `index.html` in a browser. Tap through the screens, search the list, or show all

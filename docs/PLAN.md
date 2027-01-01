@@ -27,7 +27,7 @@
 
 Details: [stage 1](plans/stage-1-backups.md), [2](plans/stage-2-library-viewer.md),
 [3](plans/stage-3-pdf-tools.md), [4](plans/stage-4-office.md), [5](plans/stage-5-extras.md),
-[not scheduled](plans/later.md). Screen drawings: [design](design/README.md).
+[not scheduled](plans/later.md). Screen drawings: [design](design/README.md). [Behaviour rules](plans/behaviour-rules.md).
 
 ## Source to port from
 

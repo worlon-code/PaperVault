@@ -11,7 +11,7 @@ const links = Object.fromEntries(FLOWS.trim().split('\n').map(line => {
   return [line.slice(0, cut), line.slice(cut + 1).split(';').map(p => { const i = p.lastIndexOf('>'); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; })];
 }));
 
-const TAPPABLE = '.tabs span,.seg span,.crumbs span,.dirs b,.tile2,.tools b,.fab,.sortline span,.sortline b,.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
+const TAPPABLE = '.okline,.notif,.tabs span,.seg span,.crumbs span,.dirs b,.tile2,.tools b,.fab,.sortline span,.sortline b,.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
 const textOf = el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
 // The element a label means: an icon, or the best match among the tappable parts.
 function find(phone, label) {
@@ -131,5 +131,11 @@ if (q.has('s')) {
     // Tap through for real: A01 to A02 to A03.
     view.querySelector('.phone').click(); view.querySelector('[data-go]').click();
     document.body.dataset.walked = current;
+    // Screens whose content does not fit in the phone.
+    all = true; draw();
+    document.body.dataset.over = [...view.querySelectorAll('figure')].filter(f => {
+      const b = f.querySelector('.body'), l = f.querySelector('.sheet,.dialog');
+      return b.scrollHeight > b.clientHeight + 2 || (l && l.scrollHeight > l.clientHeight + 2);
+    }).map(f => f.id.slice(1)).join(' ') || 'none';
   }
 }

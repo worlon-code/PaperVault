@@ -6,6 +6,14 @@ All use AES-256-GCM (12-byte nonce, 16-byte tag) with an Argon2id key from the p
 UTF-8. Argon2 memory is in KiB, output 32 bytes. Read the cost values from the file.
 Base64 is standard, with padding.
 
+## Files, passphrases and restore rules
+
+- Flutter saves both file backups in `<save folder>/Backup` (default `Download/PDF Manager`):
+  passwords as `passwords-<milliseconds>.json`, documents and settings as
+  `docs-settings-backup-<time>.pwdbak`. Tell them apart by `magic`, never by extension.
+- Passphrase length when made: passwords any non-empty, documents 8 or more, Drive 12 or more.
+  **Restoring must accept any length.**
+
 ## 1. Password backup (`lib/services/password_backup_service.dart`)
 
 One JSON object:
@@ -22,6 +30,10 @@ deriving a key. No additional authenticated data (AAD).
 
 Plaintext: `{"entries":[{keyName, secret, favorite, createdAt, tags?}]}`. Every value is a
 string, including `favorite` (`"true"` or `"false"`). `tags` may be missing.
+
+By default new entries and changed ones (`sameNameDiffSecret`, saved as `name (2)`) are
+imported, identical ones skipped, and only `sameSecretDiffName` is shown to the user
+(`password_restore.dart`).
 
 Restore rules: match by name, then by secret (`fresh`, `sameNameSameSecret`,
 `sameNameDiffSecret`, `sameSecretDiffName`). Never overwrite a local row; a taken name
@@ -43,11 +55,14 @@ Plaintext: `{"settings":{}, "documents":[], "recents":[]}`.
   `max_log_count`, `default_screen_index`, `auto_lock_timeout`, `auto_check_updates`,
   `secure_screen_enabled`.
 
+Values: `default_screen_index` 0 On Phone, 1 My Library, 2 Home; `font_size_adjustment` -7 to 0
+(default -4); `auto_lock_timeout` 3 to 30 minutes (default 10); `max_log_count` 50 to 5000.
+
 Only the list and the file locations are saved, not the files. Files in the old app's private
 storage cannot be reached by the new app.
 
-Not checked yet: whether a document's `encryptedTags` is locked to the old phone key. If it
-is, the new app cannot read it.
+A text search found no code that creates a document `encryptedTags` value; it is only copied
+and read. Not tested against real data.
 
 ## 3. Google Drive backup (`lib/services/cloud_backup_file.dart`)
 

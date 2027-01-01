@@ -129,3 +129,10 @@ main button { padding:7px 14px; border-radius:20px; border:1px solid #8886; back
 .pagenum { align-self:flex-end; background:#111c; color:#fff; font-size:10px; padding:4px 10px; border-radius:12px; margin-top:-36px; margin-right:8px; position:relative; }
 .body > .toast, .phone > .toast { position:absolute; left:14px; right:14px; bottom:76px; }
 .player .tile2:active, .player .dirs b:active, .player .tools b:active, .player .fab:active { transform:scale(.97); }
+.row em { gap:8px; }
+.slider small, .slider span { font-size:10px; color:var(--soft); display:block; } .slider div { position:relative; height:6px; border-radius:4px; background:#8884; margin:9px 7px; } .slider i { display:block; height:100%; border-radius:4px; background:#0a84ff; } .slider b { position:absolute; top:-5px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#fff; box-shadow:0 1px 4px #0006; }
+.notif { background:var(--frost); border:1px solid var(--rim); border-radius:22px; padding:10px 14px; } .notif small { display:block; font-size:9px; color:var(--soft); } .notif strong { display:block; font-size:12px; } .notif span { font-size:11px; color:var(--soft); } .notif div { height:5px; border-radius:4px; background:#8884; margin-top:6px; } .notif i { display:block; height:100%; border-radius:4px; background:#0a84ff; }
+/* Long screens scroll, as on a phone. The PIN pad must always fit. */
+.body { overflow-y:auto; scrollbar-width:none; }
+.body:has(.keys) { gap:4px; } .body:has(.keys) .big { padding:0; } .body:has(.keys) .big b { width:40px; height:40px; margin-bottom:4px; } .body:has(.keys) .big b svg { width:20px; height:20px; }
+.body:has(.keys) .dots { margin:6px; } .body:has(.keys) .keys { gap:7px; grid-template-columns:repeat(3,52px); } .body:has(.keys) .keys b { height:52px; } .body:has(.keys) .pill { padding:8px; }

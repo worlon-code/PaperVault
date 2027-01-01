@@ -44,33 +44,42 @@ pin 3
 big lock|Enter PIN|Wrong PIN. 3 attempts left
 pin 0
 btn2 Use fingerprint
-btn2 I forgot my PIN
 @A13|Confirm PIN|Stage 2|approved home-and-lock
 top back|Confirm PIN
 text Enter it once more
 pin 1
 @A09|Security question|Stage 2|security_question_service
 top back|Security question
-text Used only if you forget your PIN
-field Question|What was your first school?
+text Asked before a saved password is shown or copied.
+field Question|What was the name of your first school?  ▾
 field Answer|••••••
-btn Save
+btn Save question
 @A10|Leave the app|Stage 2|main
 top |Home
 dialog Exit app
 text Do you want to close the application?
 btn2 Cancel
 btn Leave
-@A11|Forgot PIN, answer question|Stage 2|security_question_service
-top back|Security verification
-text What was your first school?
-field Answer|
-btn Verify
-btn2 Cancel
+@A14|Choose a question|Stage 2|security_question_service
+top back|Security question
+sheet Select question
+opt First school*|Mother's maiden name|Childhood nickname|City you were born in|First car or bike|First pet|Favourite childhood food|Custom question
+btn OK
+@A15|Too many wrong PINs|Stage 2|proposed, pin_entry_screen
+big lock|Too many attempts|Try again in 30 seconds
+prog 50|15 seconds left
+btn2 Use fingerprint
+@A16|Allow notifications|Stage 2|permission_service
+gap
+big warn|Show progress while you work|Exports, compression and files that already exist
+btn Allow
+btn2 Not now
+gap
 # Home, library and files
 @B01|Home|Stage 2|approved home-and-lock
 h Home
 tools Scan:cam|Import:plus|Merge:copy|Unlock:lock
+tools Files:folder|Notes:pen|Tools:grid|QR:qr
 sec Favourites
 row PDF|Rent agreement.pdf|PDF · Tax|star
 sec Recent
@@ -89,8 +98,7 @@ sheet Add
 row file|Add existing documents|PDF, Word, Excel
 row cam|Scan a document|
 row IMG|Images to PDF|Scan or combine photos
-row folder|New folder|
-row key|New password|
+tools Folder:folder|Password:key|Note:pen|List:check|Voice:mic|Mind map:copy|Scan QR:qr|Text PDF:file
 @B03|Main navigation|Stage 2|approved home-and-lock
 h Home
 text Home, Library, Passwords and Settings. Library switches between My Library and On Phone.
@@ -117,7 +125,7 @@ sort Date ↓|grid
 sec Folders
 dirs Tax:4 items:more|Bills:9 items:undo
 sec Files
-row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec|more
+row PDF|Rent agreement|PDF · 1.2 MB · 24 Dec · ● new|star more
 row PDF|Bank statement|PDF · 220 KB · locked|more
 fab Add
 dock home:Home|folder:Library*|key:Passwords|gear:Settings
@@ -125,22 +133,25 @@ dock home:Home|folder:Library*|key:Passwords|gear:Settings
 top back|My Library
 big folder|No documents yet|Create folders and add documents
 btn Create your first folder
-@B07|Inside a folder|Stage 2|FolderNavigationScreen
-top back|Bank|more
-eye 6 FILES
-row PDF|Statement March.pdf|240 KB|more
-row PDF|Statement April.pdf|251 KB|more
-row DIR|Old years|12 items|more
-dock plus:Add|share:Export|sort:Sort
-@B08|Folder menu|Stage 2|dashboard_list
-top back|My Library|more
+@B07|Inside a folder|Stage 2|dashboard_list
+top back|Bank|check,sort,more
+search Search Bank
+chips Type ▾|Modified ▾|Size ▾
+sort Date ↓|grid
+dirs Old years:12 items:more
+row PDF|Statement April|251 KB · ● new|more
+row PDF|Statement March|240 KB|star more
+row PDF|Old lease|Missing from device|more
+fab Add
+@B08|Synced folder menu|Stage 2|dashboard_list
+top back|Library|more
 row DIR|Downloads (synced)|42 items|more
-menu Sync now:undo|Rename:pen|Export as ZIP:share|File info:eye|Favorite:star|Select:check|Delete:trash
+menu Sync now:undo|Export as ZIP:share|File info:eye|Favorite:star|Select:check|Delete:trash
 @B09|File options|Stage 2|Artefact FileMenu
 top back|My Library
 row PDF|Statement March.pdf|240 KB|more
 quick Open with:share|Share:share|Print:file
-menu Rename:pen|Edit PDF:pen|Read aloud:play|Export as:file|Compress:folder|Set password:lock|Move to folder:folder|File info:file|Copies:copy|Select:check|Delete:trash
+menu Rename:pen|Edit PDF:pen|Read aloud:play|Export as:file|Compress:folder|Set password:lock|Move to folder:folder|File info:file|Copies:copy|Favorite:star|Duplicate:copy|Copy file name:copy|Select:check|Delete:trash
 @B10|Choosing in the library|Stage 2|approved library-and-pdf
 top x|3 selected|check
 sec Folders
@@ -164,14 +175,16 @@ row star|Favorite|
 top |On Phone|check,sort,undo
 search Search this phone
 seg My Library|On Phone*
-chips Type ▾|Modified ▾|Size ▾
+chips PDF ▾|Modified ▾|Size ▾
 chips Folders
+sort Date ↓|grid
 sec Today
-row PDF|Insurance|PDF · 3.4 MB · Download|more
-row PDF|Salary slip|PDF · 96 KB · in library|check
+row PDF|Insurance|PDF · 3.4 MB · Download|plus more
+row PDF|Salary slip|PDF · 96 KB · in library|check more
 sec Yesterday
-row XLS|Expenses|XLSX · 84 KB · Documents|more
+row XLS|Expenses|XLSX · 84 KB · Documents|plus more
 row folder|All files on this phone|Open the file manager
+text Opening a file also adds it to the library.
 dock home:Home|folder:Library*|key:Passwords|gear:Settings
 @B53|Choosing on the phone|Stage 2|approved library-and-pdf
 top x|2 selected|check
@@ -235,9 +248,9 @@ opt Name|Date modified*|Date created|Size
 top back|My Library
 chips PDF*|This week
 menu All types:file|PDF:check|Word:file|Excel:grid|CSV:grid|Favorites:star
-@B20|Move to folder|Stage 2|approved password-conflicts-tools
+@B20|Move to folder|Stage 2|folder_selection_dialog
 top back|Move 2 items
-opt No folder, top of the library|Tax, 4 items*|Bills, 9 items
+opt No folder, top of the library|▾ Tax, 4 items*|    2025, 2 items|▸ Bills, 9 items
 btn2 New folder
 gap
 btn2 Cancel
@@ -248,11 +261,10 @@ dialog New folder
 field Folder name|Taxes 2026
 btn2 Cancel
 btn Create
-@B22|Rename file|Stage 2|dashboard_export
-top back|My Library
+@B22|Rename file|Stage 2|dashboard_actions
+top back|Library
 dialog Rename file
-field New file name|Statement March
-text Extension: .pdf
+field File name|Statement March.pdf
 btn2 Cancel
 btn Rename
 @B23|Files already added|Stage 2|DuplicateFilesDialog
@@ -278,12 +290,13 @@ dialog Cancel resolution?
 text Nothing will be moved or added.
 btn2 Stay
 danger Cancel operations
-@B26|File already exists|Stage 2|approved password-conflicts-tools
+@B26|File already exists|Stage 2|sheets
 top back|Tax
 sheet File already exists
 text "Return 2025.pdf" is already in this folder.
 row copy|Keep both|Rename the new one
 row undo|Overwrite|The old one is deleted
+row x|Skip|Leave this one, carry on with the rest
 btn2 Cancel
 @B54|Rename to move|Stage 2|approved password-conflicts-tools
 top back|Library
@@ -298,10 +311,10 @@ dialog Folder already exists
 field New folder name|Receipts (2)
 btn2 Rename existing folder
 btn Rename and import
-@B28|Import a big folder|Stage 2|dashboard_import
-top back|My Library
+@B28|Import the Download folder|Stage 2|dashboard_import
+top back|Library
 dialog Import Download folder?
-note The Downloads folder is usually very large.
+note Only files directly inside it are taken. Subfolders are skipped.
 btn2 Cancel
 btn2 Pick a specific folder
 btn Import folder
@@ -323,17 +336,18 @@ text They are removed from your library.
 row check|Also delete from this phone|If ticked, the files cannot be brought back|off
 btn2 Cancel
 danger Delete
-@B32|Final confirmation|Stage 2|DeleteConfirmationDialog
+@B32|Delete for good, locked|Stage 2|DeleteConfirmationDialog
 top x|2 selected
 dialog Final confirmation
 note Delete permanently? This cannot be undone.
 btn2 Cancel
-danger Delete permanently
+danger Delete forever (wait a moment)
 @B33|Removed files|Stage 2|RemovedFilesScreen
 top back|Removed files
 text No longer on the phone
 row PDF|Old lease.pdf|Was in Downloads|trash
 row DOC|Draft.docx|Was in Documents|trash
+btn2 Clear all
 @B34|Recently deleted|Stage 2|Artefact RecentlyDeleted
 top back|Recently deleted
 text Kept 30 days, then removed
@@ -352,6 +366,7 @@ btn Open file
 top back|File information
 big lock|Bank statement.pdf|PDF · 220 KB
 row lock|Password protected|Security
+row file|1 Aug 2026, 14:00|Created
 row file|20 Dec 2026, 11:30|Modified
 row folder|Download/Bank statement.pdf|Location
 row copy|Found in 3 places|Copies|›
@@ -360,15 +375,17 @@ btn Open file
 top back|File information
 big warn|Old invoice.pdf|PDF · size not known
 note File not found on this phone
+row file|1 Aug 2026, 14:00|Created
 row file|1 Aug 2026, 14:00|Modified
 row folder|Download/Old invoice.pdf|Last location
 row copy|Only in this location|Copies
-@B36|Copies|Stage 2|FileOccurrencesScreen
+@B36|Copies|Stage 2|approved file-information
 top back|Copies
-text Found in 3 places. Tap one to go to that folder.
-row PDF|This file|Bank
-row PDF|Statement.pdf|Downloads
-row PDF|Statement.pdf|Not in your library
+row lock|Bank statement.pdf|Found in 3 places
+row folder|Tax|Modified today|›
+row folder|Bills|Modified 3 days ago|›
+row folder|Unorganised files|Modified 3 Nov|›
+text Tap one to go to that folder.
 @B37|Same name in many places|Stage 2|main
 top back|Open
 sheet "Statement.pdf" is in 2 places
@@ -383,10 +400,12 @@ row file|Remove password from PDFs||off
 btn2 Cancel
 btn Export
 @B39|Export progress|Stage 2|ExportProgressScreen
-top back|Export progress|trash
-row file|Bank.zip|Done · 4.2 MB|share
-row file|Home.zip|Packing 12 of 40
+top back|Export progress|sort,trash
+chips All 4*|Queued 1|In progress 1|Completed 1|Error 1
+row file|Bank.zip|Done · 4.2 MB|share trash
+row file|Home.zip|Packing 12 of 40|x
 prog 30|30%
+row warn|Tax.zip|Interrupted by app restart|trash
 btn2 Clear finished
 @B40|Compress several|Stage 3|dashboard_export, batch_compress
 top x|4 selected
@@ -430,6 +449,76 @@ sheet PDFVault
 row cam|Scan|
 row plus|Add document|
 row key|Passwords|
+@B57|Cannot open a shared file|Stage 2|IncomingFiles
+top back|Incoming
+big warn|Couldn't open that file|Unreadable, unsafe or a type PDFVault does not handle
+btn2 Close
+@B58|Library menu|Stage 2|document_dashboard_screen
+top back|Library|more
+menu New folder:plus|Import folder:folder|Removed files:trash|Sync all folders:undo|Export progress:share
+@B59|Job running, library header|Stage 2|document_dashboard_screen
+top back|Library|share
+prog 40|Compressing 2 of 5
+row PDF|Rent agreement|PDF · 1.2 MB|more
+toast Export started in background|View
+@B60|Library could not be read|Stage 2|main, document_service
+top |Library
+note Your library could not be read. Changes will not be saved.
+text Or: it was restored from an older copy. Check recent changes.
+btn Restore a backup
+btn2 Continue
+@B61|Rename folder|Stage 2|dashboard_list
+top back|Library
+dialog Rename folder
+field Folder name|Bank
+btn2 Cancel
+btn Rename
+@B62|Delete folders|Stage 2|dashboard_actions
+top x|2 selected
+sheet Delete 2 folders?
+text They leave your library. Files on the phone stay.
+btn2 Cancel
+danger Delete
+@B63|Delete permanently, first warning|Stage 2|DeleteConfirmationDialog
+top x|2 selected
+dialog Delete permanently?
+text The files are removed from this phone.
+btn2 Cancel
+danger Delete
+@B64|Job results|Stage 2|batch_compress, export_queue_service
+top back|Result
+row check|3 files made smaller|38% saved
+row warn|Signed.pdf left out|It has a signature
+row warn|Locked.pdf left out|No saved password
+row lock|Bank.pdf kept its password|In the ZIP
+btn Done
+@B65|Already imported folder|Stage 2|dashboard_import
+top back|Library
+dialog Folder already synced
+text "Receipts" is already imported.
+btn OK
+@B66|Import a folder|Stage 2|dashboard_import
+top back|Library
+dialog Import "Receipts"?
+text All files and subfolders are brought in and kept in step.
+btn2 Cancel
+btn Import folder
+@B67|Clear removed files|Stage 2|RemovedFilesScreen
+top back|Removed files
+dialog Clear all?
+text The entries are removed from this list.
+btn2 Cancel
+danger Clear all
+@B68|Already in your library|Stage 2|main
+top back|Invoice.pdf
+toast Opened your library copy in Bank|Show
+page Invoice
+@B69|On Phone, by folder|Stage 2|all_documents_screen
+top back|On Phone|undo
+chips Folders*
+crumbs Internal storage|Download
+dirs Invoices:4 items|Tax:1 item
+row PDF|Insurance|PDF · 3.4 MB|plus more
 # File manager
 @N01|Storage|Stage 2|new
 top back|Files|search
@@ -662,11 +751,16 @@ text Kept 30 days, then removed
 row PDF|Old draft.pdf|29 days left · Download|undo
 row IMG|Blur.jpg|12 days left · Camera|undo
 danger Empty bin
+@N36|Choose a PDF first|Stage 2|home_screen
+search Search PDFs
+tabs Folder*|Recent|Documents
+row PDF|Rent agreement|PDF · 1.2 MB
+row PDF|Bank statement|PDF · locked
 # Passwords
 @C01|Password list|Stage 2|PasswordManagerScreen
 top back|Passwords|cloud
-search Search passwords
-chips All*|Favorites
+search Search names and tags
+chips All*|Favorites|Banking|Tax|Work
 row key|Bank statement|tags: Banking|star
 row key|Tax portal|tags: Tax|more
 row key|Payslip|no tags|more
@@ -691,8 +785,9 @@ text A password with this key name is already saved.
 btn OK
 @C05|Password details|Stage 2|PasswordManagerScreen
 top back|Bank statement|star
-field Password|••••••••
+field Password|••••••••   (hidden)
 btn Copy password
+btn2 Show password
 sec Tags
 chips Banking|Monthly
 sec Password history (last 5)
@@ -750,6 +845,33 @@ dialog Already saved
 text This password is saved as "Bank statement".
 btn Use "Bank statement"
 btn2 Change what I typed
+@C14|Password backup menu|Stage 2|PasswordManagerScreen
+top back|Passwords|cloud
+row key|Bank statement|tags: Banking|star
+sheet Password backup
+row share|Back up passwords|Locked with a passphrase
+row undo|Restore passwords|You review changes first
+@C15|Confirm it is you|Stage 2|PasswordManagerScreen
+top back|Bank statement
+sheet Confirm it is you
+big finger|Authenticate to access password|
+btn2 Cancel
+@C16|Answer your question|Stage 2|security_question_service
+top back|Bank statement
+dialog Security verification
+text What was the name of your first school?
+field Answer|
+btn2 Cancel
+btn Verify
+@C17|Passwords cannot be read|Stage 2|encryption_service, cloud_backup_screen
+top back|Passwords
+big warn|This phone's key cannot read your passwords|3 passwords are unreadable. Saving is off until you restore a backup
+btn Restore a backup
+@C18|Same password already saved|Stage 2|AddPasswordDialog
+top back|Passwords
+dialog Password exists
+text This password is already saved as "Bank statement".
+btn OK
 # Backup and restore
 @D01|Backup and restore|Stage 1|approved settings
 top back|Backup and restore
@@ -762,11 +884,12 @@ row BAK|20 Dec, 18:42||Restore
 sec File on this phone
 row file|Back up to a file|Documents and settings|›
 row share|Restore from a file|You review changes first|›
-row key|Passwords are backed up separately|Opens saved passwords|›
+row key|Back up passwords|A separate file|›
+row undo|Restore passwords|You review changes first|›
 @D02|Set a passphrase|Stage 1|_PassphraseDialog
 top back|Backup
 dialog Backup passphrase
-text At least 12 characters. It cannot be recovered.
+text Drive: 12 characters or more. Documents file: 8 or more. It cannot be recovered.
 field Passphrase|••••••••••••
 field Confirm passphrase|••••••••••••
 btn2 Cancel
@@ -777,10 +900,11 @@ dialog Backup ready
 text Save it to your device, or share it?
 btn Save to device
 btn2 Share
-@D04|Pick a backup file|Stage 1|password_restore
-top back|Choose file
-row BAK|passwords-2026-12-30.pwdbak|Downloads · 14 KB|
-row BAK|library-2026-12-30.docbak|Downloads · 90 KB|
+@D04|Pick a backup file|Stage 1|password_restore, settings_screen
+search Search in Backup
+crumbs Internal storage|Download|PDF Manager|Backup
+row BAK|passwords-1798612200000.json|14 KB
+row BAK|docs-settings-backup-2026-12-30T09-10-00.pwdbak|90 KB
 @D05|Enter passphrase|Stage 1|_PassphraseDialog
 top back|Restore
 dialog Backup passphrase
@@ -793,11 +917,10 @@ big warn|This backup could not be opened|Wrong passphrase or corrupted backup
 btn Try again
 @D07|Review passwords|Stage 1|restore_conflict_table
 top back|Review restore
+text Only the same password under another name is asked. New and changed ones are imported, changed ones as "name (2)".
 chips Import all|Skip all
-row key|Tax portal|New|Import
-row key|Bank statement|Existing, different|Skip
-row key|Payslip|Already saved|Skipped
-row key|Email|Same password as "Mail"|Rename
+row key|Email|Same password as "Mail"|Skip
+row key|Wi-Fi|Same password as "Router"|Rename
 btn Restore
 @D08|Rename on import|Stage 1|restore_conflict_table
 top back|Review restore
@@ -816,7 +939,9 @@ btn2 Cancel
 @D10|Replace the library|Stage 1|LibraryReviewScreen
 top back|Review restore
 dialog Replace the library?
-text These 4 items will leave the library. Files stay on the phone.
+text These 4 entries leave the library. Files stay on the phone.
+row folder|Old receipts|Folder, 3 files
+row file|Draft.docx|
 btn2 Cancel
 danger Replace
 @D11|Restore done, undo|Stage 1|LibraryReviewScreen
@@ -824,18 +949,19 @@ top back|Restore
 big check|Restored|42 documents, 8 recent, settings
 btn2 Undo
 btn Done
-@D12|Drive, not connected|Stage 1|CloudBackupScreen
+@D12|Drive, not connected|Stage 1|cloud_backup_views
 top back|Google Drive
-big cloud|Keep your data safe|Encrypted with your passphrase, in a hidden app folder
+big cloud|Keep your data safe|Encrypted with your passphrase, in a hidden app folder. PDF files are not included
 btn Connect Google Drive
 @D13|Drive, connected|Stage 1|cloud_backup_views
-top back|Google Drive
+top back|Google Drive|check
 row cloud|Connected|name@example.com
 btn Back up now
 sec Backups
 row BAK|2 Jan 09:10|This phone · 1.2 MB|check
 row BAK|28 Dec 18:00|This phone · 1.1 MB
 row BAK|20 Dec 12:30|Other phone (old app) · 900 KB
+text PDF files are not included.
 btn2 Restore
 btn2 Disconnect
 @D14|Signatures to include|Stage 1|CloudBackupScreen
@@ -864,22 +990,47 @@ row key|Passwords|12 restored
 row folder|Documents|42 added
 row warn|Digital signature|Could not be restored
 btn Done
-@D18|Delete Drive backups|Stage 1|cloud_backup_views
+@D18|Delete Drive backups|Stage 1|cloud_backup_screen
 top back|Google Drive
 dialog Delete selected (2)?
-text They are removed from Google Drive for good.
+note One of these was made by another phone.
+text They are removed from Google Drive for good. No backup will be left.
 btn2 Cancel
 danger Delete
 @D19|No connection|Stage 1|drive_client
 top back|Google Drive
 big warn|Google did not answer|Check the connection
 btn Try again
+@D20|Choose what to restore|Stage 1|library_review_screen
+top back|Choose items|check
+row folder|Bank|6 files|check
+row PDF|Deed.pdf|New|check
+row PDF|Lease.pdf|Different file on this phone
+text Replace is off when parts of the backup cannot be read.
+btn Restore 2 items
+@D21|Confirm before Drive|Stage 1|cloud_backup_screen
+top back|Google Drive
+sheet Confirm it is you
+big finger|Authenticate to use your Drive backups|
+btn2 Cancel
+@D22|Drive passphrase|Stage 1|cloud_backup_screen
+top back|Google Drive
+dialog Backup passphrase
+field Passphrase|••••••••••••
+btn2 Cancel
+btn OK
+@D23|Sign out of Google access|Stage 1|cloud_backup_views
+top back|Google Drive
+dialog Disconnect Google Drive?
+text Removing access in your Google account may delete the backups.
+btn2 Cancel
+danger Disconnect
 # Reader
 @E01|PDF viewer|Stage 2|approved library-and-pdf
 top back|Rent agreement.pdf|search,more
 page Rent agreement
 pagenum 2 / 12
-dock share:Share|file:Save|pen:Sign|copy:Fill|pen:Mark up|grid:Tools
+dock share:Share|file:Save|pen:Sign|copy:Fill|grid:All tools
 @E14|Viewer with your most used tools|Stage 2|approved password-conflicts-tools
 top back|Lease.pdf|search
 page Lease
@@ -899,7 +1050,7 @@ btn2 Choose a saved password
 @E02|Viewer menu|Stage 2|viewer_file_actions
 top back|Statement.pdf|more
 page Account statement
-menu Save:file|Share:share|Print:file|Read aloud:play|Reading mode:eye|File info:file|Open with:share|Remove password:lock
+menu Save:file|Share:share|Print:file|Read aloud:play|Comments:pen|View:eye|Reading mode:eye|File info:file|Open with:share|Remove password:lock
 @E03|Find in document|Stage 2|pdf_viewer_screen
 top back|Find|x
 search balance · 2 of 7
@@ -912,11 +1063,12 @@ dialog Go to page
 field Page (of 12)|4
 btn2 Cancel
 btn Go
-@E05|Pages and bookmarks|Stage 2|pdf_navigation_sheet
+@E05|Pages and bookmarks|Stage 2|pdf_navigation_sheet, Artefact
 top back|Statement.pdf
 sheet Pages
-chips Pages*|Bookmarks
+chips Pages*|Bookmarks|Mine
 thumbs 1|2*|3|4|5|6
+row star|Bookmark this page|Add or remove your own
 @E06|Attachments|Stage 3|pdf_attachments_sheet
 top back|Statement.pdf
 sheet Attached files
@@ -932,7 +1084,8 @@ page Continued
 top back|Statement.pdf
 page Account statement
 mark This sentence is being read
-dock back|play*|x
+chips 0.75x|1x*|1.5x|English ▾
+dock undo:-15 s|play:Pause*|play:+15 s|x:Stop
 @E09|Links and saved place|Stage 2|last_page
 top back|Guide.pdf
 chips Continued at page 7|First page
@@ -949,13 +1102,50 @@ btn2 Back
 top back|Large.pdf
 big file|Loading PDF|
 prog 45|Page 1
-@E13|XFA form|Stage 3|XfaActivity, xfa_form
-top back|Application.pdf|check
-note This is an XFA form
-field Name|
-field Date of birth|
-opt Resident*|Non-resident
-btn Save form
+@E13|XFA form|Stage 3|XfaActivity
+top x|Application.pdf|check
+text Tap a field on the form. Pinch to zoom 1 to 3 times.
+page Application form
+mark Tap to type
+dock pen:Keyboard|search:Zoom|file:Save
+@E17|Selected text|Stage 2|Artefact ViewerOverlays
+top back|Statement.pdf
+page Account statement
+mark closing balance
+dock copy:Copy|share:Translate|play:Read from here|pen:Mark up
+@E18|Comments|Stage 3|Artefact CommentList
+top back|Comments|plus
+row pen|A. Rao|Check this figure|more
+row pen|You|Done, see page 3|more
+field Reply|
+btn Post
+@E19|Voice comment|Stage 3|Artefact VoiceSheet
+top back|Statement.pdf
+sheet Voice comment
+wave 0:08
+btn Add to page
+@E20|View settings|Stage 2|Artefact ViewerSheets
+top back|Statement.pdf
+sheet View
+opt Continuous*|Single page|Two pages
+row lock|Lock brightness||off
+row eye|Keep screen on||on
+@E21|Hold on a page|Stage 3|Artefact PageMenu
+top back|Statement.pdf
+page Account statement
+menu Add comment:pen|Add text:pen|Add picture:eye
+@E22|Export highlights|Stage 3|Artefact ViewerSheets
+top back|Statement.pdf
+dialog Export highlights
+opt Text*|Markdown
+btn2 Cancel
+btn Export
+@E23|XFA, close without saving|Stage 3|XfaActivity
+top x|Application.pdf
+dialog Close without saving?
+text A draft is kept if Android or auto-lock closes the form.
+btn2 Keep editing
+danger Close
 # PDF tools and signing
 @F01|All tools|Stage 3|approved password-conflicts-tools
 top back|Lease.pdf
@@ -967,7 +1157,7 @@ tools Sign:pen|Certificate:key|Fill on page:copy|Form fields:grid|Text, date:pen
 sec Pages
 tools Pages:grid|Go to page:play|Split:copy|Merge:copy|Watermark:cloud|Searchable:search|Shrink:folder|Organise:sort
 sec Security and more
-tools Password:lock|Signatures:check|Files inside:file|Repair:gear|Save:file|Export:share|Dark reading:eye|File info:file
+tools Password:lock|Signatures:check|Files inside:file|Repair:gear|Save:file|Export:share|Share:share|Print:file|Dark reading:eye|File info:file
 @F42|Make searchable|Stage 3|pdf_searchable, approved library-and-pdf
 top back|Scan.pdf
 dialog Make searchable
@@ -978,7 +1168,7 @@ btn Start
 top back|
 h Tools
 chips All*|Read|Create|Edit|Secure
-cards Blush:Edit PDF:Text and pictures|Lavender:Fill and sign|Peach:New scan|Sky:Combine files|Butter:Comment|Sage:Read aloud
+cards Blush:Edit PDF:Text and pictures|Lavender:Fill and sign|Peach:New scan|Sky:Combine files|Butter:Comment|Sage:Read aloud|Orchid:Measure|Paper:Text to PDF
 @F03|Edit text and pictures|Stage 3|Artefact Edit
 top x|Edit|undo,check
 page Agreement
@@ -990,11 +1180,13 @@ page Account statement
 sheet Add highlight and note
 field Note (optional)|Check this amount
 btn Add highlight
-@F05|Draw on page|Stage 3|PenScreen
+@F05|Draw on page|Stage 3|PenScreen, Artefact Tools
 top x|Draw on page 2|undo,check
 page Notes
 mark ~ drawing ~
-dock pen*:Pen|pen:Marker|grid:Ruler|trash:Erase
+chips Black*|Red|Blue|Snap to shape
+slider Thickness and opacity|40|2 pt · 100%
+dock pen:Pen*|pen:Marker|grid:Ruler|trash:Erase
 @F06|Sticky note|Stage 3|viewer_tools
 top back|Statement.pdf
 page Account statement
@@ -1002,19 +1194,21 @@ dialog Sticky note
 field Note|Call the bank
 btn2 Cancel
 btn Place
-@F07|Add to page|Stage 3|add_mark_dialog
+@F07|Add to page|Stage 3|add_mark_dialog, Artefact FillSign
 top back|Form.pdf
 dialog Add to page
 chips Text*|Date|Tick|Cross
+chips Dot|Box|Line|Find fields
 field Text|Sai Kumar
 btn2 Cancel
 btn Place
-@F08|Place on the page|Stage 3|viewer_placement, PdfElementPlacementDialog
+@F08|Place on the page|Stage 3|viewer_placement
 top x|Page 2|check
-text Drag the box to position it
+text Drag to move. Drag the corner to resize.
 page Form
-mark Signature
-chips Top left|Center|Bottom right|Size
+mark Signature ◢
+slider Size|55|
+dock back:Previous page|play:Next page
 @F09|Watermark and page numbers|Stage 3|stamp_dialog
 top back|Statement.pdf
 dialog Watermark and page numbers
@@ -1028,11 +1222,12 @@ sheet Sign with
 row pen|My signature|Drawn
 row key|My certificate|Digital signature
 row file|A certificate file|.p12 or .pfx
-@F11|Draw signature|Stage 3|SignaturePadDialog
+@F11|Draw or choose a signature|Stage 3|SignaturePadDialog, Artefact FillSign
 top back|Form.pdf
-sheet Draw signature
+sheet Signature
+chips Draw*|Type|Picture
 pad Sign here
-sec Saved signatures
+sec Saved signatures (fingerprint to use)
 chips Official|Initials
 row lock|Save encrypted for later||on
 field Signature name|Official
@@ -1053,16 +1248,20 @@ field Signature name|Official
 btn2 Cancel
 btn Rename
 danger Delete signature
-@F15|Create my signature|Stage 3|MySignatureScreen, certificate_maker
+@F15|Create my signature|Stage 3|my_signature_screen
 top back|My certificate
 field Name|Sai Kumar
-field Certificate password|••••••••
+field Email (optional)|
+field Organisation (optional)|
+field Password, 8 or more|••••••••
+field Repeat password|••••••••
+note This does not prove who you are, and is not a DSC.
 btn Create my signature
-btn2 Import from a backup
-@F16|My certificate|Stage 3|MySignatureScreen
+btn2 Import a .p12 or .pfx
+@F16|My certificate|Stage 3|my_signature_screen
 top back|My certificate
 big key|Sai Kumar|Valid until 2 Jan 2029
-btn Back up
+btn Save .p12 and .cer
 btn2 I forgot its password
 danger Delete
 @F17|Certificate password|Stage 3|certificate_dialogs
@@ -1071,10 +1270,12 @@ dialog Certificate password
 field Password|••••••
 btn2 Cancel
 btn OK
-@F18|Where to show it|Stage 3|certificate_dialogs
+@F18|Where to show it|Stage 3|certificate_dialogs, Artefact DigitalSign
 top back|Form.pdf
 sheet Show the signature
 opt In the signature box on page 3*|Show it on the page|Sign without showing anything
+field Reason (optional)|
+field Location (optional)|
 btn Sign
 @F19|Signature check|Stage 3|viewer_certificate, pdf_signature_check
 top back|Signed.pdf
@@ -1097,7 +1298,8 @@ btn Choose certificate
 top back|Form.pdf
 sheet Fill form fields
 field Full name|Sai Kumar
-field City|
+field State|Telangana  ▾
+opt Resident*|Non-resident
 row check|Agree to terms||on
 btn Apply and save copy
 @F23|Tap to fill boxes|Stage 3|viewer_tap_fill, FieldBoxOverlay
@@ -1111,10 +1313,10 @@ dialog Text
 field Value|Hyderabad
 btn2 Cancel
 btn OK
-@F25|Flatten warning|Stage 3|viewer_tools
-top back|Form.pdf
+@F25|Merge warning|Stage 3|viewer_tools
+top back|Combine files
 dialog Flatten interactive content?
-text Fields and comments become part of the page.
+text Merging loses form fields, comments and bookmarks.
 btn2 Cancel
 btn Continue
 @F26|Redact|Stage 3|viewer_redact
@@ -1123,11 +1325,11 @@ page Account statement
 mark ██████████
 note What is under a box is removed for good
 btn Redact
-@F27|Split PDF|Stage 3|SplitPdfDialog
+@F27|Split PDF|Stage 3|SplitPdfDialog, Artefact
 top back|Book.pdf
 dialog Split PDF
 text Total pages: 24
-opt Page range*|Specific pages
+opt Page range*|Specific pages|Every N pages|At each bookmark
 field From page|1
 field To page|8
 btn2 Cancel
@@ -1153,9 +1355,10 @@ row file|Statement.pdf|4.8 MB
 opt Balanced*|Smallest|Under a size you choose|For upload limits
 field Largest size allowed|2 MB
 btn Compress
-@F32|Export|Stage 3|viewer_export, pdf_export
+@F32|Export|Stage 3|viewer_export, Artefact
 top back|Export
-opt Pages as images*|Text|Word (beta)
+opt Pages as images*|Text|Word (beta)|Excel|PowerPoint|RTF
+chips JPEG*|PNG
 chips All pages|Current|Range
 btn Export
 @F33|Protect with password|Stage 3|pdf_lock, pdf_password_service
@@ -1208,12 +1411,95 @@ row file|Underline|
 row file|Strike through|
 row file|Sticky note|
 row trash|Remove annotations|
-@F41|Confirm before continuing|Stage 3|pdf_viewer_screen
-top back|Statement.pdf
+@F41|Warning before a change|Stage 3|pdf_viewer_screen, tool_rules
+top back|Signed.pdf
 dialog Continue?
-text This change makes a new copy of the file.
+note The signature will show as changed or no longer valid.
+text Other warnings here: XFA features are dropped; a file over 100 MB may crash the app.
 btn2 Cancel
 btn Continue
+@F43|Before redacting|Stage 3|viewer_redact
+top x|Redact
+dialog Every page becomes a picture
+text Text search and copy, links, bookmarks, attachments and form fields are lost.
+btn2 Cancel
+danger Redact
+@F44|Import a certificate|Stage 3|my_signature_screen
+top back|My certificate
+dialog Certificate password
+row key|signature.p12|Chosen file
+field Password|••••••
+btn2 Cancel
+btn Import
+@F45|Delete my certificate|Stage 3|my_signature_screen
+top back|My certificate
+dialog Remove this signature?
+text Without its password it cannot be used again.
+field Certificate password|
+btn2 Cancel
+danger Remove
+@F46|Copies lose protection|Stage 3|pdf_viewer_screen, viewer_export
+top back|Locked.pdf
+dialog This copy will not be protected
+text Printing or exporting makes a copy without the password or certificate lock.
+btn2 Cancel
+btn Continue
+@F47|Discard typed boxes|Stage 3|viewer_tap_fill
+top x|Fill
+dialog Discard changes?
+btn2 Keep editing
+danger Discard
+@F48|Compress could not help|Stage 3|viewer_export
+top back|Compress
+big warn|Could not get under 2 MB|The smallest is 2.6 MB
+text Also: already under that size, or cannot be made noticeably smaller (only large colour photos).
+btn Save the 2.6 MB copy
+btn2 Close
+@F49|Signature details|Stage 3|certificate_dialogs, Artefact
+top back|Signed.pdf
+sheet Signed by A. Rao
+row warn|Signer not verified|Self-signed
+row file|Signed|2 Jan 2027, 09:10
+row key|Certificate ends|2 Jan 2029
+row check|More added after signing|Also: could not be checked
+btn Trust this signer
+btn2 Close
+@F50|Signature name taken|Stage 3|signature_pad_dialog
+top back|Signature
+dialog Name already used
+text Choose another signature name.
+btn OK
+@F51|Tools this file cannot use|Stage 3|tool_rules
+top back|Broken.pdf
+sheet All tools
+note Damaged or certificate-locked: other tools are hidden.
+tools Share:share|Save:file|File info:file|Repair:gear
+@F52|Insert pages|Stage 3|Artefact PagesScreen
+top x|Organise pages
+sheet Insert after page 2
+row file|Blank page|
+row folder|Pages from another file|
+row cam|A new scan|
+row copy|Copy this page as a picture|
+@F53|Add a link|Stage 3|Artefact Edit
+top x|Edit|check
+page Agreement
+dialog Add link
+chips Web*|Page
+field Address|https://example.com
+btn2 Cancel
+btn Add
+@F54|Measure|Stage 3|Artefact QuickTools
+top x|Measure|check
+page Floor plan
+mark 3.2 m
+chips Distance*|Perimeter|Area
+field Scale|1 cm = 1 m
+@F55|Text to PDF|Stage 3|Artefact
+top back|Text to PDF
+field Title|Notes
+field Text|Type or paste here
+btn Create PDF
 # Scan and create
 @G01|Scan studio, empty|Stage 3|ImageToPdfStudioScreen
 top back|Images to PDF
@@ -1241,11 +1527,12 @@ chips Auto-detect*|No crop
 @G05|Filters and adjust|Stage 3|image_enhancement_service
 top x|Adjust|check
 photo Preview
-chips Original|Auto*|Grey|Black and white
-field Brightness|+10
-field Contrast|+15
+chips Original|Auto-color*|Vintage|Light text|Crumpled
+chips Warm|Cool|Grayscale|Whiteboard
+slider Brightness|55|+10
+slider Contrast|58|+15
 row check|Apply to all pages||off
-@G06|ID card|Stage 3|id_card
+@G06|ID card, front|Stage 3|image_to_pdf_studio_screen
 top back|ID card
 big cam|Scan the front|Put the front of the card on a plain, dark surface
 btn Scan
@@ -1256,14 +1543,15 @@ dialog Recognise text on
 opt Current page*|All pages|Page range
 btn2 Cancel
 btn Start OCR
-@G08|OCR text|Stage 3|_OcrBottomSheet, ocr_service
+@G08|OCR text|Stage 3|studio_ocr_sheet
 top back|Scan 2 Jan
 sheet Text, page 1 of 3
-chips P1*|P2|P3
-text Recognised text appears here and can be selected and edited.
-btn Copy
-btn2 Save text
-btn2 OCR all
+chips P1*|P2|P3|English ▾
+field You can correct it|Recognised text appears here
+btn Save OCR text
+btn2 Copy
+btn2 Share
+btn2 Re-run page
 @G09|Page and export settings|Stage 3|studio_convert
 top back|Scan 2 Jan
 sheet Page and export settings
@@ -1285,13 +1573,26 @@ dialog Discard changes?
 text 3 pages will be lost.
 btn2 Keep editing
 danger Discard and leave
+@G12|ID card, back|Stage 3|image_to_pdf_studio_screen
+top back|ID card
+big cam|Scan the back|Both sides go on one A4 page, no margin
+btn Scan
+btn2 Cancel
+@G13|Reorder scanned pages|Stage 3|studio_views
+top back|Scan 2 Jan|check
+row file|Page 1|Hold and drag|sort
+row file|Page 2|Hold and drag|sort
+row cam|Retake page 2|
+toast Page 3 deleted|Undo
 # Word, Excel and PowerPoint
 @H01|Word viewer|Stage 4|WordViewerScreen
 top back|Letter.docx|search,more
+chips Print layout*|Reflow|100% ▾
 page Dear Sir
-dock pen:Edit|file:Outline|share:Share
+dock pen:Edit|search:Zoom|file:Outline|share:Share
 @H02|Word editor|Stage 4|WordEditorScreen, word_ribbon_toolbar
 top x|Letter.docx|undo,check
+chips Font ▾|12 ▾|Normal ▾|Spacing ▾
 chips B|I|U|S|Color|Highlight|Clear
 chips Left*|Center|Right|Justify|List|1.
 page Dear Sir
@@ -1322,12 +1623,14 @@ btn Insert
 @H07|Spreadsheet|Stage 4|ExcelViewerScreen, excel_grid_canvas
 top back|Budget.xlsx|search,more
 sheetgrid =SUM(C2:C4)
+text Count 3 · Sum 1270 · Average 423 · Min 150 · Max 900
 chips Sheet1*|Sheet2|+
+slider Zoom 40 to 250%|30|100%
 @H08|Cell formatting|Stage 4|excel_ribbon_toolbar
 top x|Budget.xlsx|undo,check
 sheetgrid 220
 sheet Format
-chips B|I|U|Text|Fill
+chips 11 pt ▾|B|I|U|Text|Fill
 chips Left|Center|Right|Wrap|Merge
 chips Currency|Percent|Number|+.0|-.0
 chips All borders|Outer|Bottom|None
@@ -1335,13 +1638,13 @@ chips All borders|Outer|Bottom|None
 top x|Budget.xlsx
 sheetgrid 4
 menu Insert row above:plus|Insert row below:plus|Delete row:trash|Insert column left:plus|Insert column right:plus|Delete column:trash|Sort A to Z:sort|Sort Z to A:sort
-@H10|Formulas|Stage 4|excel_formula_bar
+@H10|Functions|Stage 4|excel_formula_bar
 top x|Budget.xlsx
-sheetgrid =SU
 sheet Insert function
-row file|SUM|Adds the cells
-row file|AVERAGE|Mean of the cells
-row file|COUNT|How many numbers
+chips SUM|AVERAGE|COUNT|COUNTA
+chips MIN|MAX|IF|IFERROR
+chips VLOOKUP|CONCAT|ROUND|TODAY
+field Go to cell|B12
 @H11|Sheet actions|Stage 4|excel_viewer_screen
 top back|Budget.xlsx
 sheet Sheet1
@@ -1372,11 +1675,38 @@ dock back|play|x
 top back|Export
 big file|Exporting to PDF|
 prog 55|Rendering
+@H17|Text style|Stage 4|word_ribbon_toolbar
+top x|Letter.docx
+sheet Style
+opt Normal*|Title|Subtitle|Heading 1|Heading 2|Heading 3
+chips Font 1 of 6 ▾|Size 8 to 72 ▾|Line spacing ▾
+@H18|Spreadsheet menu|Stage 4|excel_viewer_screen
+top back|Budget.xlsx|more
+sheetgrid 220
+menu Save:check|Save copy:copy|Save to folder:folder|File info:file|Export CSV:file|Share:share|Open externally:eye
+@H19|Selecting cells|Stage 4|excel_grid_canvas
+top x|Budget.xlsx
+sheetgrid B2:C4
+text Hold or drag a handle for a range. Tap a header or the corner for a row, column or all. Drag a header edge to resize.
+text Count 6 · Sum 1086
+@H20|Too big to edit|Stage 4|office_open_router
+top back|Large.xlsx
+big warn|Over 25 MB|It opens in another app
+btn Open with another app
+@H21|More for office files|Stage 4|Artefact SheetViewer
+top back|Budget.xlsx
+sheet More
+row file|Save as another format|
+row grid|Chart from selection|
+row pen|Speaker notes|For presentations
 # Notes, voice, photos, QR and widgets
 @I01|Notes and lists|Stage 5|Artefact notes
 top back||plus
 h Notes
 chips All*|Notes|To-do|Voice
+chips Folders ▾|Pinned|Locked|Photo notes
+row folder|Work notes|4 notes
+row lock|Private note|Locked
 cards Paper:Thought:2 Jan|Sage:Shopping:3 of 5|Butter:Meeting:Yesterday|Lavender:Voice memo:0:42
 @I02|Note editor|Stage 5|Artefact NoteEditor
 top back|Meeting|share,check
@@ -1388,6 +1718,8 @@ row check|Vegetables||on
 row check|Fruit||on
 row check|Milk||off
 field Add item|
+btn2 Clear ticked
+btn2 Archive list
 @I04|Quick to-do tile|Stage 5|Artefact QuickTodo
 gap
 sheet Quick to-do
@@ -1401,14 +1733,19 @@ btn Stop and save
 top back|Voice memo|share
 wave 0:12 of 0:42
 btn Play
+btn2 Repeat
+btn2 Import audio
 @I07|Mind map|Stage 5|Artefact MindMap
 top back|Mind map|share,check
+chips Map*|Outline|Layout ▾|OPML
+search Find an idea
 nodes Trip plan|Tickets|Hotel|Packing|Budget|Places
 dock plus:Node|pen:Edit|trash:Delete
 @I08|Photo editor|Stage 5|Artefact PhotoEditor
 top x|Photo|undo,check
 photo Photo
 chips Crop*|Light|Colour|Markup
+chips Blur|Pixelate|Text|Mirror
 field Straighten|2°
 @I09|Scan a QR code|Stage 5|Artefact QrScanner
 top x|Scan QR
@@ -1423,6 +1760,8 @@ btn2 Copy
 @I11|Make a QR code|Stage 5|Artefact QrEditor
 top back|New QR
 chips Link*|Text|Wi-Fi|Contact
+chips Email|SMS|Location|Event
+chips Colours|Logo|Frame|Size
 field Link|https://example.com
 code Preview
 btn Save
@@ -1436,26 +1775,39 @@ top back|Saved links
 row share|example.com/guide|Saved 2 Jan|more
 @I14|Home-screen widgets|Stage 5|Artefact widget
 gap
+text Choose widgets: Recent, Starred, Note, To-do, Voice, Scan
 cards Paper:Recent:3 files|Sage:Shopping:Milk|Lavender:Voice:Record|Peach:Scan:New
 gap
-@I15|Language|Stage 5|Artefact AppLocale
+@I15|Language|Stage 5|Artefact strings
 top back|Language
-opt System*|English|Hindi|Telugu|Spanish|French|German|Arabic
+opt System*|English|Hindi|Telugu|Arabic|German|Spanish|French|Italian|Portuguese (Brazil)|Portuguese (Portugal)|Russian|Chinese|Turkish|Vietnamese
+@I16|Note folders|Stage 5|Artefact DeskFolders
+top back|Folders|plus
+row folder|Notes|12
+row folder|Pictures|4
+row folder|Mind maps|2
+row folder|Files|9
+@I17|My QR, batch and history|Stage 5|Artefact QrOrganizer, MyQrSheet
+top back|QR tools
+row qr|My QR code|Contact card
+row file|Make many from a CSV|
+row undo|Scan history|
+row file|Put a code into a PDF|
 # Settings, updates and developer
 @J01|Settings|Stage 2|approved settings
 h Settings
 search Search settings
 ok Protected by fingerprint and PIN
-sec General
-row eye|Appearance|System theme, blue|›
+row eye|Appearance|Theme, colour, text, glass, language|›
 row home|Start screen|Home|›
 row folder|Save files to|Download/PDFVault|›
-sec Security and data
+row file|Reading and opening files||›
 row lock|Lock and privacy|Fingerprint, 5 minutes|›
 row key|Saved passwords||›
 row pen|Signatures||›
 row cloud|Backup and restore||›
-row file|About|Version 2.0|›
+row gear|Developer tools|Shown once unlocked|›
+row file|About|Version 2.0 (Dev) ●|›
 dock home:Home|folder:Library|key:Passwords|gear:Settings*
 @J02|Settings search|Stage 2|settings_pages
 top back|Settings
@@ -1468,9 +1820,10 @@ chips System*|Light|Dark
 sec Accent colour
 swatch
 btn2 More colours
-sec Text size
-chips Smaller|Default*
+slider Text size, Smaller to Default|43|-4
 row PDF|Sample: Bank statement.pdf|240 KB
+row eye|Glass and motion||›
+row file|Language|System|›
 @J04|Pick a colour|Stage 2|ColorPickerDialog
 top back|Appearance
 dialog Choose colour
@@ -1498,10 +1851,12 @@ row check|Drive PDF Viewer||off
 @J07|Lock and privacy|Stage 2|approved settings
 top back|Lock and privacy
 sec Unlock with
-row finger|Fingerprint||on
+row finger|Fingerprint or face|A scan is needed to turn on|on
 row key|PIN|Set|Change
+row trash|Remove PIN||›
 sec Lock after
-seg 3 min|5 min*|15 min|30 min
+seg 3 min|5 min|10 min*|15 min|30 min
+btn2 Another time
 sec Privacy
 row eye|Hide from screenshots|Also hides the recent apps preview|on
 row key|Security question|Asked before showing passwords|›
@@ -1522,15 +1877,15 @@ top back|About
 big lock|PDFVault|Version 2.0
 toast 2 taps to unlock developer mode|
 @J08|Auto-lock time|Stage 2|settings_pages
-top back|Security
+top back|Lock and privacy
 sheet Auto-lock timeout
-chips 3 min|5 min|10 min*|30 min
-field Custom minutes|15
+slider 3 to 30 minutes|26|10 minutes
 btn Done
-@J09|Remove PIN|Stage 2|settings_screen
-top back|Security
+@J09|Confirm to remove PIN|Stage 2|settings_screen
+top back|Lock and privacy
 dialog Remove PIN
-text Are you sure you want to remove your PIN?
+text Use your fingerprint, or enter the current PIN.
+field Current PIN|
 btn2 Cancel
 danger Remove
 @J10|About|Stage 2|approved settings
@@ -1620,6 +1975,37 @@ top back|About
 dialog You are up to date
 text This is the latest version.
 btn OK
+@J28|Settings, no lock set|Stage 2|settings_pages
+h Settings
+note No app lock set
+row lock|Lock and privacy|Set one up|›
+@J29|Update you must install|Stage 2|update_dialogs
+top |Home
+dialog Update required
+text This version can no longer be used.
+btn Download and install
+@J30|Wrong developer password|Stage 2|approved developer-unlock
+top back|About
+dialog Enable developer mode
+field Password|••••••
+note Incorrect password
+btn2 Cancel
+btn Unlock
+@J31|Log settings|Stage 2|developer_screen
+top back|Developer tools
+dialog Log settings
+slider Keep 50 to 5000 entries|6|300
+chips Tag ▾|Newest first
+btn2 Cancel
+btn Save
+@J32|Reading and opening files|Stage 2|Artefact SettingsScreen
+top back|Reading and files
+row eye|Keep screen on||off
+row eye|Always night mode||off
+row file|Keep copies of opened files||on
+row eye|Reduce transparency||off
+row share|Opening files|Quick Preview, preferred apps|›
+row share|Export everything as ZIP||›
 # Feedback and states
 @M01|Message after an action|Stage 2|Artefact GlassToast
 top back|My Library
@@ -1656,6 +2042,13 @@ top back|Statement.pdf
 note Not enough space to save the copy
 page Account statement
 btn Try again
+@M08|Notifications|Stage 2|export_queue_service, main
+gap
+notif Exporting Bank.zip|12 of 40 files|30
+notif Export finished|Bank.zip · tap to open the folder
+notif Export failed|Tax.zip · tap to see why
+notif File already exists|Invoice.pdf is in 2 places · tap to choose
+gap
 # Ideas from PDFChef (not decided)
 @K01|Compare two PDFs|Undecided|PDFChef
 top back|Compare
