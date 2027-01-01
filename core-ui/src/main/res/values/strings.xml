@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_file">Save file</string>
+    <string name="save_library">Save to app library</string>
+    <string name="save_library_detail">Organise in app folders</string>
+    <string name="save_phone">Save to phone</string>
+    <string name="save_phone_detail">Pick a folder on this phone</string>
+    <string name="choose_folder">Select destination folder</string>
+    <string name="top_of_library">No folder, top of the library</string>
+    <string name="saved_copy">Saved copy</string>
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+</resources>

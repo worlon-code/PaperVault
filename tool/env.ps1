@@ -25,6 +25,10 @@ $env:LOCALAPPDATA = "$root\appdata\Local"
 foreach ($d in $env:ANDROID_USER_HOME, $env:GRADLE_USER_HOME, $env:RUSTUP_HOME, $env:CARGO_HOME, $env:TEMP, $env:APPDATA, $env:LOCALAPPDATA, "$root\home") {
     New-Item -ItemType Directory -Force $d | Out-Null
 }
+# One debug key for all tracks, so that Google sign-in needs only one debug client.
+if ((Test-Path "$common\debug.keystore") -and -not (Test-Path "$env:ANDROID_USER_HOME\debug.keystore")) {
+    Copy-Item "$common\debug.keystore" "$env:ANDROID_USER_HOME\debug.keystore"
+}
 # Java ignores TEMP for some files, so point it at E: too.
 $env:JAVA_TOOL_OPTIONS = "-Djava.io.tmpdir=$root\tmp -Duser.home=$root\home"
 

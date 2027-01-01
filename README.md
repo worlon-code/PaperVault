@@ -4,3 +4,13 @@ PDF Manager rewritten as a native Android app in Kotlin. It installs beside the 
 (`worlon-code/passwordpdf`) and restores its backups, local and Google Drive.
 
 Work happens on `dev-initial`.
+
+## Contact
+
+papervault@googlegroups.com. See [SUPPORT.md](SUPPORT.md) and [PRIVACY.md](PRIVACY.md).
+
+## Credits
+
+The look follows [Artefact](https://github.com/ArtefactApp/Artefact), and its glass comes from
+[AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by Kyant0. Thank you.
+Every work we use, with its licence, is in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
