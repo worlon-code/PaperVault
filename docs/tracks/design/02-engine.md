@@ -1,106 +1,157 @@
 # Design: track 02, PDF and document engine
 
-Goal: Artefact's Rust engine runs on the phone and answers typed Kotlin contracts that tracks 07,
-08, 09 and 10 can code against without seeing Rust. See `../02-engine.md`. No screens.
+PaperVault is an Android app in Kotlin that replaces the owner's Flutter app (PDF Manager). Its
+screens are built by parallel "tracks" (`../README.md`). They need one engine that reads, changes
+and converts PDF and Office files. The owner chose the Rust engine of Artefact
+(github.com/ArtefactApp/Artefact), which already does most of this, so that we do not write or
+license one.
+
+**Goal.** The engine runs on the phone behind typed Kotlin contracts in `core-model`, so that
+tracks 07 (reader), 08 (tools), 09 (scan) and 10 (office) never see Rust. See `../02-engine.md`.
+
+**Not in this design:** screens; OCR (track 09, Tesseract); locking a file for a certificate
+(a future feature, https://github.com/worlon-code/PaperVault/issues/5); repair, print, compress
+to a target size, measuring and certificate import (added to the contracts when track 08 builds
+their screens).
+
+Two kinds of locked PDF are named apart here: **password-locked** (the engine handles it) and
+**certificate-locked** (`Adobe.PubSec`, which it does not).
 
 ## Source and build
 
 - `engine/` is both the Android library and a Cargo workspace (`Cargo.toml`, `mobile/`,
-  `crates/`, `vendor/`, `assets/`), copied from Artefact commit `811c5516`. Copied rather than a
-  submodule, so a clone builds and fixes can be made here. Not copied: OCR models (scan uses
-  Tesseract). Changes to the copy are listed in `engine/README.md`.
-- Gradle runs `cargo ndk` (arm64-v8a; x86_64 in debug) and then `uniffi-bindgen`. Rust 1.99.0.
-  A missing tool fails the build with what to install.
-- **Prebuilt cache.** Compiling the engine takes much memory and every track has its own cargo
-  folder. The build hashes the engine sources (all of `engine/` but `src/`), the ABI and the NDK
-  version. `<cache>/<hash>/` holds the `.so` files and bindings; on a hit cargo does not run, on a
-  miss the result is stored. The cache is `PAPERVAULT_ENGINE_CACHE`, else `engine` beside
-  `RUSTUP_HOME` (on the user's PC: `common\engine`). With neither set there is no cache. A hit
-  needs no Rust at all.
-- On exFAT (the user's E:) `tool/unpack-crates.ps1` unpacks the crates, and the build calls the
-  toolchain without rustup's proxy.
+  `crates/`, `vendor/`, `assets/`), copied from Artefact commit `811c5516`. Artefact's OCR models
+  are not copied. Changes to the copy are listed in `engine/README.md`. Cargo still fetches some
+  libraries from GitHub at pinned commits.
+- Gradle runs `cargo ndk` (arm64-v8a, and x86_64 in debug) and then `uniffi-bindgen`, with
+  Rust 1.99.0. A missing tool fails the build with what to install.
+- **Build cache.** Compiling the engine takes about 30 minutes on CI and several GB of memory. The
+  two cargo tasks become cacheable Gradle tasks: inputs are the engine sources without `src/`
+  (the Kotlin side), the ABIs, the Rust, NDK and cargo-ndk versions. Tool paths and git-ignored test data
+  are not inputs, and the sources are checked out with LF endings, so every checkout gets the
+  same key. A `core:` change to
+  `settings.gradle.kts` puts the local build cache in one folder for all tracks on the owner's PC
+  (`E:\Repo\PaperVault-build\common\build-cache`). A track that hits the cache neither runs cargo
+  nor needs Rust. Release builds always compile.
+- The owner's E: drive is exFAT: `tool/unpack-crates.ps1` unpacks crates there, and the build
+  calls the Rust toolchain without rustup's proxy.
 
 ## Contracts (`core-model`, package `engine`)
 
-Typed, split by who uses them. No tool names, JSON or engine types cross this line.
+Split by who uses them. No tool names, JSON or types generated from Rust appear in them.
 
 | Interface | Used by | Holds |
 |---|---|---|
-| `PdfEngine` | all | `open`, `combine`, `fromImages`, `fromText`, `createId` |
-| `PdfDocument` | 07 | information (title, signed, locked, permissions, fields, attachments), page sizes, `render` (whole page or a tile), outline, links, attachments, comments, `close` |
-| `PdfText` | 07, 09 | page text, search hits with rectangles, glyph ranges for selection, paragraphs for read aloud, add a hidden OCR text layer |
-| `PdfEditor` | 08, 07 | marks (highlight, underline, strike, ink, note, text, picture), watermark, page numbers, page order, turn, delete, insert, extract, split, crop, text and picture edits, links, undo and redo |
-| `PdfForms` | 08 | list fields, fill, flatten |
+| `PdfEngine` | all | `open` (with a password, or a certificate file and its password), `combine`, `fromImages`, `fromText` |
+| `PdfDocument` | 07 | title, signed, locked, permissions, fields; page sizes; `render` (whole page or a tile); outline, links, attachments, comments; `save`; `close` |
+| `PdfText` | 07, 09 | page text, search hits with rectangles, glyph ranges for selection, paragraphs for read aloud, a hidden OCR text layer |
+| `PdfEditor` | 08, 07 | marks, watermark, page numbers, page order, turn, delete, insert, extract, split, crop, text and picture edits, links, undo, redo |
+| `PdfForms` | 08 | list, fill, flatten |
 | `PdfRedactor` | 08 | mark by rectangle or words, apply |
 | `PdfSecurity` | 08 | set and remove passwords |
-| `PdfSigning` | 08 | sign with a `.p12`, visible or hidden; list and check signatures |
-| `PdfExport` | 08, 10 | Word, Excel, PowerPoint, text, page pictures, smaller copy |
-| `OfficeEngine` | 10 | open Word, workbook or slides; each has its own document interface; export to PDF; save |
+| `PdfSigning` | 08 | create an identity, sign with a `.p12` (visible or hidden), list and check signatures |
+| `PdfExport` | 08, 10 | Word, Excel, PowerPoint, text, page pictures, smaller PDF copy |
+| `OfficeEngine` | 10 | Word and workbook documents: view, edit, save, export to PDF. Slides: view, present, export |
 
-`PdfDocument` exposes the others as properties (`text`, `editor`, `forms`, ...), so a caller holds
-one object per file. `render` changes from `IntArray` to a `PageImage(width, height, pixels)`,
-because a caller cannot know the height the engine chose.
+`PdfDocument` exposes the others as properties, so a caller holds one object per file. `render`
+returns `PageImage(width, height, pixels)` (ARGB, row by row) instead of today's bare `IntArray`,
+because the caller cannot know the height the engine chose.
 
-These files are in `core-model`, which track 00's design gives to this track. They go in a separate
-`core: engine contracts` pull request first, as `docs/tracks/README.md` asks, so the other tracks
-can start. Later additions go the same way. Fakes for them are added with them.
+These files belong to this track (`00-foundation.md`). They land in `core:` pull requests as
+`../README.md` asks, by who needs them: first `PdfEngine`, `PdfDocument` and `PdfText` with fakes
+(tracks 07 and 09 come first), then each other interface together with its implementation.
 
 ## Behaviour
 
-- **One session** for the app, made on first use. Edits and saves run one at a time; renders run
-  on two threads; nothing blocks the main thread. `release_memory` on `onTrimMemory`.
-- **Errors** are `NeedsPassword`, `WrongPassword`, `DamagedFile`, `NotAllowed` (permissions or
-  read-only) and `EngineFailed(message)`. No engine exception leaves the module.
-- **Passwords** are arguments only: never kept, logged or put in an error message.
-- **Saving** writes to a temporary file in the cache, copies it to the caller's stream and deletes
-  it. A signed document is saved as an incremental update (`full: false`), so its signatures stay
-  valid. A protected document stays protected unless the caller removed the password.
-- **Signing** needs the `.p12` as a file: the caller passes a path it owns.
-- **Redaction** is reported done only after `apply` and a full rewrite, never an incremental one,
-  which would keep the removed text in the file.
-- The caller opens `content://` files into its own storage first; the engine takes paths only.
+- **One session** for the app, made on first use. The engine holds one lock, so a long save,
+  export or redaction delays other calls, including the start of a render. Renders themselves run
+  outside the lock, two at a time. Nothing, `close` and `release_memory` included, runs on the
+  main thread, and `close` waits for the file's running renders.
+- **Errors** are `NeedsPassword`, `WrongPassword`, `NeedsCertificate`, `WrongCertificate`,
+  `DamagedFile`, `NotAllowed` (permissions, read-only) and `EngineFailed(message)`.
+- **Passwords** are never stored, logged or put in an error. The engine holds a file's password in
+  memory while the file is open.
+- **Saving** writes a temporary file in the app's cache, copies it to the caller's stream and
+  deletes it. The engine counts the document as saved as soon as the temporary file exists, so
+  `PdfDocument` keeps its own "unsaved" state, cleared only after the copy succeeded. A failed copy
+  can be retried. Temporary files left by a killed process are deleted at start-up. A password-locked file stays locked unless the caller removed the password.
+- **Signed files** are saved as an incremental update (`full: false`; saving to a new path is
+  otherwise a full rewrite), which keeps the signed bytes. Redaction,
+  password changes and other edits that need a full rewrite are refused with `NotAllowed`.
+- **Redaction** is done only after `apply` and a full rewrite, which drops the removed text.
+- The caller copies `content://` files into its own storage first; the engine takes paths.
 
-## What the engine cannot do
+## Opening certificate-locked files (F21)
 
-Reported to the user before any library is added (the decision on record is Rust engine only).
+Decided by the owner: Kotlin with Bouncy Castle (`bcprov`, and `bcpkix` if needed, at the same
+version), no other PDF library. The Flutter app's `lib/services/pdf_pubsec.dart` and
+`pubsec_envelope.dart` are the guide.
 
-| Gap | Seen | Proposed |
+- Opened **read-only**, decrypted in memory and handed to the engine as bytes (a new call in
+  `mobile/`). Opening writes nothing decrypted to disk.
+- The only save is an explicit "save an unprotected copy", after a warning that the certificate
+  lock is removed (and that signatures will no longer verify). It passes through the temporary
+  file of "Saving" below.
+
+Open question for the owner: who decrypts the PDF's contents.
+
+| Choice | Means | Cost |
 |---|---|---|
-| XFA forms (E13) | there is a `crates/xfa`; what the phone interface exposes is untested | test it on the Flutter app's XFA test forms, then decide |
+| A (proposed) | Bouncy Castle opens the certificate envelope in Kotlin; the Rust engine decrypts the PDF with the file key it is given | A small engine change; one PDF parser |
+| B | All in Kotlin, as the Flutter app does | A second PDF reader and writer, about 700 lines to port |
 
-Also to be proven by a test before it is claimed: timestamps, trust checking of signatures,
-keeping unknown parts of Office files on save, and `.doc`, `.xls`, `.ppt` editing.
+Building this part waits for the owner's answer (A or B); it is done before track 08 starts.
 
-## Certificate locking (F20, F21)
+## Engine limits
 
-The engine has only the password security handler (`crates/crypt`), not `Adobe.PubSec`. The user
-decided (2027-01-02): do it in Kotlin with Bouncy Castle (`bcprov`, plus `bcpkix` at the same
-version, added to the catalog by a `core:` change); no other PDF library. The Flutter app's
-`lib/services/pdf_pubsec.dart` and `pubsec_envelope.dart` are the guide. `PdfSecurity` gets
-`lockFor(certificates)` and `PdfEngine.open` accepts a `.p12` for a certificate-locked file;
-unlocking yields a plain temporary copy in the cache, which the engine opens and which is deleted
-on close. Done only when a locked file also opens in another PDF reader. Test fixtures: the
-Flutter app's `pubsec` PDFs (made up), with identities that can be committed (none that are keys),
-or made at run time.
+No library is added without the owner's approval. Known: `Adobe.PubSec` (above). Unproven until
+tested: XFA forms (E13), signature trust and timestamps, keeping unknown parts of Office files on
+save, editing `.doc` and `.xls`.
+
+## Alternatives considered
+
+| Choice made | Instead of | Why |
+|---|---|---|
+| Copy Artefact's source | Git submodule | A clone builds without submodules, and fixes can be made here |
+| Gradle build cache | A published AAR; our own hash cache | No release to publish; Gradle already hashes inputs and stores safely |
+| Typed Kotlin contracts over the engine's tool calls | Passing tool names and JSON to tracks | Errors show at compile time; the engine can change behind them |
+| One session | One per document | Renders already run outside the lock; `combine` and the tools expect one |
+| Temporary file on save | A new in-memory save call | No change to the engine |
+
+## Risks
+
+| Risk | Handling |
+|---|---|
+| A hostile or huge file aborts the app (the engine catches panics, not running out of memory) | Accepted for now; a separate process only if it happens |
+| Long work blocks other calls | Callers show progress and run it as a job (`JobRunner`) |
+| The copied engine falls behind upstream fixes | `engine/README.md` records the commit; compare before each release |
+| APK grows by the engine's size | Reported in step 1 for the owner to accept |
+| Instrumented tests do not run in CI | Run on the owner's phone before each pull request; the result goes in the description |
 
 ## Tests
 
-Instrumented tests in `engine/src/androidTest`, as the engine runs only on Android here. Fixtures
-are made up: generated by `make_fixtures.py`, or the Flutter app's `damaged` and `signatures` PDFs.
-No key files: signing tests create an identity at run time.
+Instrumented tests in `engine/src/androidTest`. Fixtures are made up: the two small PDFs of
+`make_fixtures.py` (one password-locked by that script, not by the engine), and the Flutter app's
+`damaged`, `signatures` and `pubsec` files. Anything with a private key is never committed: such
+fixtures are pushed to the device from the read-only Flutter checkout, and the tests that need
+them are skipped where they are absent.
 
-- Open: plain, password (a file written without the engine), wrong and no password, damaged files.
-- Render: known pixels.
-- Each write: do it, save, open the saved file, check. Redaction: the text is not in the
-  extracted text **or** in the decompressed bytes of the saved file. Protect: the saved file needs
-  the password. Sign: our check passes, a changed byte fails it, and `openssl cms -verify` on a
-  pulled file agrees.
-- Office: open, change one thing, save, open again; the untouched parts of the package are equal.
+- Open: plain; right, wrong and no password; damaged files; certificate-locked with the right,
+  wrong and no certificate.
+- Render: the colour of known pixels.
+- Each write: do it, save, open the saved file, check. A stream that fails leaves the document
+  unsaved. Redaction: the text is gone from the extracted text and from the file's decoded
+  streams. Password: the saved file asks for it. Signing: our check passes, a changed byte fails
+  it, and `openssl cms -verify` on the pulled file agrees.
+- Office: open, change one thing, save, open again; the other parts of the package are equal.
 
 ## Order
 
-1. Proof: both ABIs build, APK size, a page rendered, a locked file opened. **Report.**
-2. Prebuilt cache. `core:` pull request with the contracts and fakes.
-3. PDF: information and text, pages, marks, forms, protect, sign, redact, export.
-4. Office: Word, workbook, slides.
-5. Licence notices (`NOTICE`, `CREDITS.md`), EGM review, pull request.
+1. Proof: both ABIs build; the size per ABI is reported; on a phone, a page renders with the
+   right pixels and a password-locked file opens only with its password. **Report to the owner.**
+2. Build cache. `core:` pull request with the first contracts and fakes.
+3. PDF: reading and text (with outline, links, comments), pages, marks, forms, password, sign,
+   redact, export.
+4. Certificate-locked files.
+5. Office: Word, workbook, slides.
+6. Licence notices (`NOTICE`, `CREDITS.md`), EGM review, pull request.
