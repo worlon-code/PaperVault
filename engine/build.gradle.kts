@@ -49,7 +49,7 @@ abstract class CargoTask : DefaultTask() {
             }
         } catch (e: Exception) {
             throw GradleException(
-                "The document engine needs Rust $rustChannel with the Android targets and cargo-ndk " +
+                "The document engine needs Rust (rust-toolchain.toml), the Android targets and cargo-ndk " +
                     "(see engine/README.md). cargo ${args.first()} failed: ${e.message}",
                 e,
             )
