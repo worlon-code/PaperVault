@@ -3,9 +3,10 @@
 226 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
 `SCREENS.md` lists every one with its stage and where it comes from.
 
-- See them: open `index.html` in a browser (it has light and dark links), or look at the
-  pictures in `preview/`.
-- Change them: edit `screens.js`. The parts are defined in `kit.js`, the look in `style.css`.
+- See them: open `index.html` in a browser. Tap through the screens, search the list, or show all
+  at once. Pictures of each section are in `preview/`.
+- Change them: edit `screens.js` (the screens), `flows.js` (where taps go), `kit.js` (the
+  parts), `app.js` (the viewer) or `style.css`, then run `node build.js` to remake `index.html`.
 - Names, dates and counts are made up.
 
 These are flat drawings. Blur, refraction and motion of the real glass are not shown.

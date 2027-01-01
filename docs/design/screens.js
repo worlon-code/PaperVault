@@ -66,7 +66,7 @@ btn2 Cancel
 top grid||gear
 h Your Vault
 chips All*|PDFs|Word|Sheets
-cards Sky:Recent:8 files,Paper:Bank statement:Opened today|Lavender:Passwords:12 saved|Butter:My Library:4 folders|Peach:Scan:New|Sage:Backup:2 days ago
+cards Sky:Recent:8 files|Paper:Bank statement:Opened today|Lavender:Passwords:12 saved|Butter:My Library:4 folders|Peach:Scan:New|Sage:Backup:2 days ago
 dock home*|plus|search
 @B02|Create menu|Stage 2|Artefact CreateDock
 top grid||gear

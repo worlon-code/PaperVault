@@ -11,14 +11,14 @@ const P = {
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10', finger: 'M7 20c1-3 1-5 1-8a4 4 0 018 0c0 3 0 6-1 9M12 12c0 4 0 7-2 10M4 15c1-6-1-12 8-12 6 0 8 4 8 9',
   warn: 'M12 3l10 18H2zM12 10v5M12 18h.01', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2',
 };
-const ic = n => `<svg viewBox="0 0 24 24"><path d="${P[n] || P.file}"/></svg>`;
+const ic = n => `<svg data-i="${n}" viewBox="0 0 24 24"><path d="${P[n] || P.file}"/></svg>`;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const list = s => s.split('|').map(x => x.trim());
 const on = s => s.endsWith('*') ? [s.slice(0, -1), ' on'] : [s, ''];
 const TYPE = { PDF: '#ff5b4f', DOC: '#0a84ff', XLS: '#34c759', PPT: '#ff9f0a', CSV: '#00bfb3', DIR: '#5e5ce6', IMG: '#ff4f8b', BAK: '#5e5ce6', KEY: '#ff9f0a', TXT: '#8a93a6' };
 
 const PART = {
-  top: a => { const [l, t, r] = list(a); return `<div class="top">${l ? `<b class="round">${ic(l)}</b>` : '<i></i>'}<span>${esc(t || '')}</span>${r ? r.split(',').map(i => `<b class="round">${ic(i)}</b>`).join('') : '<i></i>'}</div>`; },
+  top: a => { const [l, t, r] = list(a); return `<div class="top">${l ? `<b class="round" data-i="${l}">${ic(l)}</b>` : '<i></i>'}<span>${esc(t || '')}</span>${r ? r.split(',').map(i => `<b class="round" data-i="${i}">${ic(i)}</b>`).join('') : '<i></i>'}</div>`; },
   eye: a => `<div class="eyebrow">${esc(a)}</div>`,
   h: a => `<h2>${esc(a)}</h2>`,
   sec: a => `<h4>${esc(a)}</h4>`,
@@ -67,14 +67,3 @@ function screen(block) {
   if (layer) float += `<div class="scrim"></div><div class="${layer.k}">${layer.k === 'sheet' ? '<s></s>' : ''}<h3>${esc(layer.a)}</h3>${inner}</div>`;
   return `<figure id="${id}"><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="body">${body}</div>${float}</div><figcaption><b>${id.slice(1)}</b> ${esc(name)} <em>${esc(stage)}</em></figcaption></figure>`;
 }
-
-const q = new URLSearchParams(location.search);
-const sections = SCREENS.trim().split(/\n(?=# )/);
-const only = q.get('s');
-document.documentElement.dataset.theme = q.get('theme') || 'light';
-document.getElementById('app').innerHTML = sections.map((sec, n) => {
-  if (only !== null && +only !== n) return '';
-  const [title, ...rest] = sec.split(/\n(?=@)/);
-  return `<section><h1>${esc(title.replace('# ', '').trim())} <small>${rest.length} screens</small></h1><div class="grid">${rest.map(screen).join('')}</div></section>`;
-}).join('');
-if (only !== null) document.body.classList.add('shot');
