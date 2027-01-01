@@ -1314,7 +1314,7 @@ top back|Lock with certificate
 row key|recipient.cer|Only this person can open it|x
 btn2 Choose certificate
 btn Save locked copy
-@F21|Open a certificate-locked file|Parked|certificate_unlock
+@F21|Open a certificate-locked file|Stage 3|certificate_unlock
 top back|Locked.pdf
 big lock|Locked to a certificate|Open it with your certificate
 btn Choose certificate

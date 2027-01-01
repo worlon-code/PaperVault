@@ -20,7 +20,7 @@ the screens and files involved, the options, what must be settled and what count
 repo is public, so put nothing private in it. Then mark the screens `Parked` in
 `docs/design/screens.js`, run `node tool/make_tracks.js`, and do not build them.
 
-Parked now: certificate-locked PDFs, lock and open (F20, F21):
+Parked now: locking a PDF for a certificate (F20):
 [issue 5](https://github.com/worlon-code/PaperVault/issues/5); local AI (L01 to L11):
 [issue 6](https://github.com/worlon-code/PaperVault/issues/6).
 

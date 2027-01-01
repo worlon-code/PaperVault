@@ -9,7 +9,7 @@
 | Wave | 4 |
 | Start after | 02, 05 and 07 |
 | You may change | `feature-tools` |
-| Screens | 52 |
+| Screens | 53 |
 
 Read [README.md](README.md) first: setup, rules and how to finish.
 
@@ -56,6 +56,7 @@ Open `docs/design/index.html#<id>` to see one and where its taps go.
 | F17 | Certificate password | certificate_dialogs |
 | F18 | Where to show it | certificate_dialogs, Artefact DigitalSign |
 | F19 | Signature check | viewer_certificate, pdf_signature_check |
+| F21 | Open a certificate-locked file | certificate_unlock |
 | F22 | Fill form fields | PdfFormFillDialog |
 | F23 | Tap to fill boxes | viewer_tap_fill, FieldBoxOverlay |
 | F24 | Type in a box | _FieldTextDialog |
