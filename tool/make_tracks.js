@@ -128,6 +128,7 @@ fs.writeFileSync(path.join(out, 'PROMPTS.md'), `# Start prompts
 
 Give one block to one agent (Claude Code, Codex or another that can run commands), on this PC or in the cloud.
 Start a wave only when the pull requests it waits for are merged into \`dev-initial\`.
+Track 00 is done: its block is kept for reference and does not need to be given to anyone.
 
 ${T.map(t => `## ${t.n} ${t.title} (wave ${t.wave})
 
@@ -138,6 +139,12 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 1. Read, in this order: AGENTS.md, docs/tracks/README.md, docs/tracks/${name(t)}.md and every file they point to (on my PC the repo is D:\\Repo\\PaperVault).
 2. Do the setup in the README: EGM installed, your own branch feat/${name(t)} (on my PC also your own worktree D:\\Repo\\PaperVault-${name(t)}, build folders and emulator).
 3. Check "Start after" (${t.after}). If that work is not merged into dev-initial, stop and tell me.
+Know this before you start:
+- The app is Kotlin; the PDF and document engine is Artefact's Rust engine. ${t.n === '02' ? 'You own it and its contracts; you are the only track writing Rust.' : 'Write Kotlin only, reach the engine through the contracts in core-model, and add no PDF library without asking me.'}
+- Track 00 (the foundation) is built and merged. Use what core-model, core-ui and core-design already give; read docs/tracks/design/00-foundation.md.
+- Fetch and rebase on origin/dev-initial before you start and again before your pull request.
+- Other agents work on this PC at the same time. Never touch their folders or branches, check free memory before a build or an emulator, and never stop a program you did not start.
+
 4. Ask me, in one message, for anything listed under "Ask the user" before you need it.
 5. Write your design in docs\\tracks\\design\\${name(t)}.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
