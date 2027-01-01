@@ -139,9 +139,21 @@ internal fun PasswordReview(state: BackupState) {
 }
 
 @Composable
-private fun Option(label: String, on: Boolean, radio: Boolean = false, click: () -> Unit) {
+private fun Option(label: String, on: Boolean, radio: Boolean = false, icon: Int? = null, click: () -> Unit) {
     GlassSurface(Panel, Modifier.fillMaxWidth().pressable(onClick = click)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (icon != null) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(icon),
+                    null,
+                    Modifier.size(20.dp),
+                    tint = Vault.colors.ink,
+                )
+            }
             Text(label, Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
             if (radio) androidx.compose.material3.RadioButton(selected = on, onClick = null)
             else androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
@@ -216,13 +228,22 @@ private fun DriveList(state: BackupState) {
     for (backup in state.files) {
         val device = if (backup.here) "This phone" else backup.device ?: "Unknown device"
         val size = android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, backup.file.size)
-        BackupRow(formatter.format(backup.time), "$device · $size", R.drawable.backup_file) {
-            state.selected = backup
-            state.authorize(Screen.DrivePhrase)
-        }
-        if (state.screen == Screen.Drive && backup.device != null) {
-            Chip("Delete", backup in state.removing) {
-                state.removing = if (backup in state.removing) state.removing - backup else state.removing + backup
+        val selectable = state.screen == Screen.Drive && backup.device != null
+        val selected = backup in state.removing
+        BackupRow(
+            title = formatter.format(backup.time),
+            detail = "$device · $size",
+            icon = R.drawable.backup_file,
+            trailing = if (selected) "✓" else "",
+            onTrailingClick = if (selectable) ({
+                state.removing = if (selected) state.removing - backup else state.removing + backup
+            }) else null,
+        ) {
+            if (selectable && state.removing.isNotEmpty()) {
+                state.removing = if (selected) state.removing - backup else state.removing + backup
+            } else {
+                state.selected = backup
+                state.authorize(Screen.DrivePhrase)
             }
         }
     }
@@ -244,7 +265,7 @@ internal fun DriveScreens(state: BackupState) {
             if (state.error != null) PrimaryButton("Authenticate", onClick = state::connect)
         }
         Screen.Drive -> {
-            VaultRow("Connected", state.account) { state.authorize(Screen.Disconnect) }
+            BackupRow("Connected", state.account, R.drawable.backup_cloud, trailing = "") { state.authorize(Screen.Disconnect) }
             PrimaryButton("Back up now") { state.authorize(Screen.Signatures) }
             Section("Backups")
             DriveList(state)
@@ -259,9 +280,9 @@ internal fun DriveScreens(state: BackupState) {
             SecondaryButton("Disconnect") { state.authorize(Screen.Disconnect) }
         }
         Screen.Signatures -> {
-            Section("Signatures to back up")
-            Option("My digital signature", state.includeOwn) { state.includeOwn = !state.includeOwn }
-            Option("Official signature", state.includeDrawn) { state.includeDrawn = !state.includeDrawn }
+            DialogTitle("Signatures to back up")
+            Option("My digital signature", state.includeOwn, icon = R.drawable.backup_pen) { state.includeOwn = !state.includeOwn }
+            Option("Official signature", state.includeDrawn, icon = R.drawable.backup_pen) { state.includeDrawn = !state.includeDrawn }
             SecondaryButton("Cancel", onClick = state::back)
             PrimaryButton("Next") { state.show(Screen.DrivePhrase) }
         }

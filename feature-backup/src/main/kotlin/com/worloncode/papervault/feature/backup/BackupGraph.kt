@@ -18,6 +18,7 @@ import com.worloncode.papervault.core.design.GlassSurface
 import com.worloncode.papervault.core.design.Panel
 import com.worloncode.papervault.core.design.Vault
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
@@ -113,7 +114,25 @@ internal fun BackupScaffold(
     onShare: () -> Unit,
     onStartFresh: () -> Unit,
 ) {
-    Page(state.screen.title, onBack = onBack) {
+    Page(
+        state.screen.title,
+        onBack = onBack,
+        actions = {
+            if (state.screen == Screen.Drive && state.files.any { it.device != null }) {
+                com.worloncode.papervault.core.design.GlassCircle(
+                    painterResource(R.drawable.backup_check),
+                    "Select backups to delete",
+                ) {
+                    if (state.removing.isNotEmpty()) {
+                        state.authorize(Screen.Delete)
+                    } else {
+                        val first = state.files.firstOrNull { it.device != null }
+                        if (first != null) state.removing = setOf(first)
+                    }
+                }
+            }
+        },
+    ) {
         val content: @Composable () -> Unit = {
             state.error?.let { Warning(it) }
             when (state.screen) {
@@ -134,6 +153,7 @@ internal fun BackupScaffold(
                 Screen.Passwords, Screen.Rename -> PasswordReview(state)
                 Screen.Documents, Screen.Choose, Screen.Replace, Screen.Restored -> LibraryReview(state)
                 Screen.Working -> {
+                    StatusIcon(R.drawable.backup_cloud)
                     MessageState(state.workTitle, "Do not close the app")
                     LoadingState(progress?.current.orEmpty(), progress?.takeIf { it.total > 0 }?.let { it.done.toFloat() / it.total })
                     SecondaryButton("Cancel", onClick = state::back)
