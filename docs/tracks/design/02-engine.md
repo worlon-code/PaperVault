@@ -154,3 +154,15 @@ them are skipped where they are absent.
 4. Certificate-locked files.
 5. Office: Word, workbook, slides.
 6. Licence notices (`NOTICE`, `CREDITS.md`), EGM review, pull request.
+
+## Proof results (2027-01-02)
+
+| Check | Result |
+|---|---|
+| Build | arm64-v8a and x86_64 build on CI; arm64-v8a also on the owner's PC (66 minutes with 2 jobs) |
+| Size, arm64 | `libartefact.so` 87.9 MB stripped, 41.3 MB compressed |
+| Phone (Samsung SM-G990E) | a page renders with the right pixels; a saved copy opens again; a password-locked file opens only with its password |
+
+An APK stores native libraries uncompressed unless `useLegacyPackaging` is set in `app` (a `core:`
+change), so the release APK grows by about 88 MB as it stands, or about 41 MB compressed.
+
