@@ -9,6 +9,10 @@
 | Signing key | `E:\Repo\secrets\PDFVault` |
 | JDK 17, Android SDK 36 (shared, read only) | `E:\Repo\flutter` |
 
+The engine also needs Rust, `cargo-ndk` and an Android NDK. None is installed for this project
+yet. `tool/env.ps1` keeps Rust and Cargo under `E:\Repo\PDFVault-build`. The NDK must go there
+too, not into the shared SDK.
+
 There is no Gradle project yet; it comes with stage 1. Then:
 
 ```powershell

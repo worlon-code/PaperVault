@@ -5,7 +5,7 @@ file list; nothing was built or run.
 
 | Project | Local path | Upstream | Licence | We take | Notes |
 |---|---|---|---|---|---|
-| Artefact | `D:\Repo\Artefact` | github.com/ArtefactApp/Artefact | MIT or Apache-2.0 | The design; possibly the engine | [ARTEFACT.md](references/ARTEFACT.md) |
+| Artefact | `D:\Repo\Artefact` | github.com/ArtefactApp/Artefact | MIT or Apache-2.0 | The design and the Rust engine | [ARTEFACT.md](references/ARTEFACT.md) |
 | PDFChef | `D:\Repo\PDFChef` | github.com/DhananjayBhosale/PDFChef | MIT | Tool list, Android PDF libraries | [PDFCHEF.md](references/PDFCHEF.md) |
 
 Feature comparison: [FEATURES.md](references/FEATURES.md).

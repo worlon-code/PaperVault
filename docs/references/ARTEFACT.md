@@ -54,8 +54,8 @@ appear to get less of the effect.
 ## The engine
 
 `engine/mobile` builds `libartefact.so` with Kotlin bindings (UniFFI). It could replace
-Syncfusion in our app, including signing, redaction, forms, XFA, Word and Excel. This is a
-candidate, not a decision. To check before choosing it:
+Syncfusion in our app, including signing, redaction, forms, XFA, Word and Excel. **Chosen
+on 2027-01-01.** Still to prove:
 
 - build it for arm64 on this PC (needs Rust, `cargo-ndk` and an NDK, all on E:);
 - APK size;
