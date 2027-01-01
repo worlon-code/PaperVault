@@ -47,6 +47,10 @@ const PART = {
   wave: a => `<div class="wave">${Array.from({ length: 28 }, (_, i) => `<i style="height:${8 + (i * 37) % 34}px"></i>`).join('')}<small>${esc(a)}</small></div>`,
   nodes: a => { const [c, ...r] = list(a); return `<div class="mind"><b>${esc(c)}</b>${r.map(x => `<span>${esc(x)}</span>`).join('')}</div>`; },
   code: a => `<div class="qr">${ic('qr')}<small>${esc(a)}</small></div>`,
+  quick: a => `<div class="quick">${list(a).map(c => { const [t, i] = c.split(':'); return `<b>${ic(i)}<small>${esc(t)}</small></b>`; }).join('')}</div>`,
+  preview: a => { const [t, m] = list(a); return `<div class="preview"><s></s><header><div><strong>${esc(t)}</strong><small>${esc(m)}</small></div><b class="round" data-i="more">${ic('more')}</b><b class="round" data-i="x">${ic('x')}</b></header><div class="doc">${'<i></i>'.repeat(9)}</div></div>`; },
+  toast: a => { const [t, act] = list(a); return `<div class="toast"><span>${esc(t)}</span>${act ? `<b>${esc(act)}</b>` : ''}</div>`; },
+  skeleton: a => '<div class="skel"><b></b><div><i></i><i></i></div></div>'.repeat(+a),
   gap: () => '<div class="gap"></div>',
   dock: a => `<nav>${list(a).map(c => { const [t, o] = on(c); const [i, l] = t.split(':'); return `<span class="${o.trim()}">${ic(i)}${l ? `<small>${esc(l)}</small>` : ''}</span>`; }).join('')}</nav>`,
 };
@@ -58,6 +62,7 @@ function screen(block) {
   for (const line of lines) {
     const cut = line.indexOf(' '), k = cut < 0 ? line : line.slice(0, cut), a = cut < 0 ? '' : line.slice(cut + 1);
     if (k === 'sheet' || k === 'dialog') layer = { k, a };
+    else if (k === 'quick') float += PART[k](a);
     else if (k === 'menu') float += `<div class="menu">${list(a).map(c => { const [t, i] = c.split(':'); return `<div><span>${esc(t)}</span>${ic(i || 'check')}</div>`; }).join('')}</div>`;
     else if (!PART[k]) throw new Error(`Unknown part "${k}" in ${id}`);
     else if (layer) inner += PART[k](a);

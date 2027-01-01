@@ -88,3 +88,27 @@ main button { padding:7px 14px; border-radius:20px; border:1px solid #8886; back
 [data-go] { cursor:pointer; } [data-go]:hover, .hints [data-go], .flash [data-go] { outline:2px dashed #ff4f8b; outline-offset:1px; }
 #view .grid figure { cursor:pointer; }
 @media (max-width:700px) { body:not(.shot) #app { display:block; height:auto; } aside { width:auto; max-height:40vh; border-right:0; } }
+/* options, preview, messages */
+.quick { position:absolute; right:12px; top:128px; width:200px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; z-index:2; }
+.quick b { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 2px; border-radius:18px; background:var(--frost); border:1px solid var(--rim); box-shadow:0 8px 20px #0003; } .quick small { font-size:8.5px; font-weight:600; }
+.quick ~ .menu { top:188px; max-height:395px; overflow:hidden; } .quick ~ .menu div { padding:5px 0; }
+.preview { background:var(--frost); border:1px solid var(--rim); border-radius:28px; padding:8px 12px 12px; margin-top:24px; box-shadow:0 16px 40px #0005; }
+.preview > s { display:block; width:34px; height:4px; border-radius:3px; background:var(--soft); margin:0 auto 6px; }
+.preview header { display:flex; align-items:center; gap:6px; margin-bottom:8px; } .preview header div { flex:1; } .preview header small { display:block; font-size:10px; color:var(--soft); }
+.preview .doc { min-height:330px; }
+.toast { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:11px 16px; border-radius:24px; background:var(--frost); border:1px solid var(--rim); box-shadow:0 8px 24px #0003; } .toast b { color:#0a84ff; }
+.skel { display:flex; gap:10px; padding:9px; border-radius:18px; background:var(--glass); } .skel b { width:32px; height:36px; border-radius:9px; background:#8884; } .skel div { flex:1; } .skel i { display:block; height:7px; border-radius:4px; background:#8884; margin:6px 0; width:70%; } .skel i + i { width:40%; }
+/* motion, after docs/design/MOTION.md */
+.push .body { animation:push .42s cubic-bezier(.32,.72,0,1); } .pop .body { animation:pop .36s cubic-bezier(.32,.72,0,1); }
+@keyframes push { from { transform:translateX(100%); opacity:.4; } } @keyframes pop { from { transform:translateX(-30%); opacity:.4; } }
+.layer .scrim { animation:fade .2s ease; } @keyframes fade { from { opacity:0; } }
+.layer .sheet, .layer .preview { animation:rise .4s cubic-bezier(.32,.72,0,1); } @keyframes rise { from { transform:translateY(105%); } }
+.layer .dialog { animation:morph .45s cubic-bezier(.34,1.45,.64,1); } @keyframes morph { from { transform:translateY(-50%) scale(.82); opacity:0; } }
+.layer .menu, .layer .quick { transform-origin:top right; animation:unfold .45s cubic-bezier(.34,1.35,.64,1); } @keyframes unfold { from { transform:scale(.15,.08); opacity:0; border-radius:50%; } }
+.push .toast, .pop .toast { animation:morph-toast .45s cubic-bezier(.34,1.45,.64,1); } @keyframes morph-toast { from { transform:translateY(40px) scale(.9); opacity:0; } }
+.skel b, .skel i { animation:pulse 1.2s ease-in-out infinite alternate; } @keyframes pulse { to { opacity:.35; } }
+.player .row, .player .card, .player .pill, .player .chip, .player .f, .player .opt { transition:transform .18s cubic-bezier(.32,.72,0,1); }
+.player .row:active, .player .card:active, .player .pill:active, .player .chip:active, .player .f:active { transform:scale(.97); }
+.player .round, .player nav span, .player .keys b, .player .quick b { transition:transform .25s cubic-bezier(.34,1.8,.64,1); }
+.player .round:active, .player nav span:active, .player .keys b:active, .player .quick b:active { transform:scale(1.12); }
+.tg::after { transition:left .25s cubic-bezier(.34,1.6,.64,1); }

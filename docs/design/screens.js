@@ -114,25 +114,37 @@ dock plus:Add|share:Export|sort:Sort
 top back|My Library|more
 row DIR|Downloads (synced)|42 items|more
 menu Sync now:undo|Rename:pen|Export as ZIP:share|File info:eye|Favorite:star|Select:check|Delete:trash
-@B09|File long-press menu|Stage 2|Artefact FileMenu
+@B09|File options|Stage 2|Artefact FileMenu
 top back|My Library
 row PDF|Statement March.pdf|240 KB|more
-menu Open:eye|Open with:share|Rename:pen|Move:folder|Favorite:star|File info:file|Copies:copy|Delete:trash
-@B10|Choosing files|Stage 2|dashboard_actions
+quick Open with:share|Share:share|Print:file
+menu Rename:pen|Edit PDF:pen|Read aloud:play|Export as:file|Compress:folder|Set password:lock|Move to folder:folder|File info:file|Copies:copy|Select:check|Delete:trash
+@B10|Several files chosen|Stage 2|dashboard_actions
 top x|3 selected|check
 row PDF|Statement March.pdf|240 KB|check
 row PDF|Statement April.pdf|251 KB|check
 row DOC|Letter.docx|32 KB|check
-dock folder:Move|share:Share|copy:ZIP|file:Compress|trash:Delete
+dock eye:Open|share:Share|folder:Move|trash:Delete|more:More
+@B45|More for several files|Stage 2|dashboard_actions
+top x|3 selected|check
+row PDF|Statement March.pdf|240 KB|check
+sheet 3 files
+row eye|Open in tabs|All three, in PDFVault
+row share|Share|Send to another app
+row copy|Export as ZIP|
+row file|Compress|
+row folder|Combine into one PDF|
+row star|Favorite|
 @B11|On Phone|Stage 2|AllDocumentsScreen
 top back|On Phone|more
 search Search this phone
 chips PDF*|Word|Excel|All
 sec Downloads
-row PDF|Invoice 0412.pdf|Downloads · 120 KB|plus
-row PDF|Ticket.pdf|Downloads · 88 KB · in library|check
+row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
+row PDF|Ticket.pdf|Downloads · 88 KB · in library|more
 sec WhatsApp
-row DOC|Notes.docx|WhatsApp · 20 KB|plus
+row DOC|Notes.docx|WhatsApp · 20 KB|more
+text Tap to open. Hold or tap ⋮ for options.
 @B12|Files menu|Stage 2|Artefact FilesScreen
 top back|On Phone|more
 row PDF|Invoice 0412.pdf|120 KB|more
@@ -145,12 +157,25 @@ row DIR|Receipts|14 items|check
 row PDF|Form 16.pdf|300 KB|check
 row PDF|Deed.pdf|2.1 MB
 btn Add 2 items
-@B14|Open or import|Stage 2|AllDocumentsScreen
+@B14|File options on the phone|Stage 2|Artefact FileMenu, AllDocumentsScreen
 top back|On Phone
-sheet Statement.pdf
-row eye|Open in app|
-row share|Open with system|
-row plus|Import to app|
+row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
+quick Open with:share|Share:share|Print:file
+menu Add to library:plus|Rename:pen|Edit PDF:pen|Compress:folder|Set password:lock|File info:file|Select:check|Delete:trash
+@B46|Open with another app|Stage 2|Android chooser
+top back|On Phone
+sheet Open with
+row file|Drive PDF Viewer|
+row file|WPS Office|
+row file|Adobe Acrobat|
+row lock|PDFVault|
+btn Just once
+btn2 Always
+@B51|Share|Stage 2|Android share sheet
+top back|My Library
+sheet Share
+row file|Statement March.pdf|240 KB
+chips WhatsApp|Gmail|Drive|Bluetooth|More
 @B15|Recent|Stage 2|RecentDocumentsScreen
 top back|Recent documents|trash
 sec Today
@@ -321,11 +346,25 @@ top x|3 open|plus
 thumbs Statement*|Letter|Budget
 btn2 Close all
 @B43|Quick Preview|Stage 2|Artefact QuickPreview
-text (over another app)
-gap
-sheet Invoice.pdf
-page Invoice 0412
-btn Open in PDFVault
+text Chat app behind, dimmed and blurred
+preview Invoice 0412|PDF · 2 pages · 120 KB
+btn Open
+@B47|Preview menu|Stage 2|Artefact QuickPreview
+preview Invoice 0412|PDF · 2 pages · 120 KB
+menu Share:share|Save to Downloads:file|Open with:eye
+btn Open
+@B48|Preview, locked file|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+big lock|Enter the password|This file is locked
+field Password|
+btn Unlock
+@B49|Preview, cannot open|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+big warn|Cannot show this file|It may be damaged
+btn Close
+@B50|Preview, loading|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+skeleton 4
 @B44|Launcher shortcuts|Stage 2|launch_shortcuts
 gap
 sheet PDFVault
@@ -1125,6 +1164,14 @@ row star|Haptics||on
 @J06|Start screen|Stage 2|settings_pages
 top back|Start screen
 opt Home*|My Library|On Phone
+@J24|Opening files|Stage 2|Artefact PreferredApps
+top back|Opening files
+row eye|Quick Preview|A card over the other app|on
+row share|Preferred apps|For the Open button
+sec Preferred apps
+row check|PDFVault||on
+row check|WPS Office||off
+row check|Drive PDF Viewer||off
 @J07|Security|Stage 2|settings_pages
 top back|Security
 row key|PIN|Set
@@ -1226,6 +1273,43 @@ top back|About
 dialog You are up to date
 text This is the latest version.
 btn OK
+# Feedback and states
+@M01|Message after an action|Stage 2|Artefact GlassToast
+top back|My Library
+row PDF|Statement March.pdf|240 KB|more
+gap
+toast Saved to Downloads|Open
+@M02|Undo after removing|Stage 2|Artefact GlassToast
+top back|My Library
+row PDF|Statement April.pdf|251 KB|more
+gap
+toast Moved to Recently deleted|Undo
+@M03|Loading a list|Stage 2|new
+top back|My Library
+search Search my library
+skeleton 6
+@M04|Refreshing folders|Stage 2|document_dashboard_screen
+top back|My Library
+prog 45|Syncing...
+row DIR|Downloads (synced)|42 items|more
+toast Sync completed|
+@M05|Nothing matches|Stage 2|dashboard_list
+top back|My Library
+search zzz
+chips PDF*|This week
+big search|No files match these filters|
+btn2 Clear filters
+@M06|Password copied|Stage 2|PasswordManagerScreen
+top back|Passwords
+row key|Bank statement|tags: Banking|copy
+gap
+toast Password copied to clipboard|
+@M07|Could not save|Stage 2|new
+top back|Statement.pdf
+note Not enough space to save the copy
+page Account statement
+btn Try again
+
 # Ideas from PDFChef (not decided)
 @K01|Compare two PDFs|Undecided|PDFChef
 top back|Compare

@@ -95,6 +95,30 @@ main button { padding:7px 14px; border-radius:20px; border:1px solid #8886; back
 [data-go] { cursor:pointer; } [data-go]:hover, .hints [data-go], .flash [data-go] { outline:2px dashed #ff4f8b; outline-offset:1px; }
 #view .grid figure { cursor:pointer; }
 @media (max-width:700px) { body:not(.shot) #app { display:block; height:auto; } aside { width:auto; max-height:40vh; border-right:0; } }
+/* options, preview, messages */
+.quick { position:absolute; right:12px; top:128px; width:200px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; z-index:2; }
+.quick b { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 2px; border-radius:18px; background:var(--frost); border:1px solid var(--rim); box-shadow:0 8px 20px #0003; } .quick small { font-size:8.5px; font-weight:600; }
+.quick ~ .menu { top:188px; max-height:395px; overflow:hidden; } .quick ~ .menu div { padding:5px 0; }
+.preview { background:var(--frost); border:1px solid var(--rim); border-radius:28px; padding:8px 12px 12px; margin-top:24px; box-shadow:0 16px 40px #0005; }
+.preview > s { display:block; width:34px; height:4px; border-radius:3px; background:var(--soft); margin:0 auto 6px; }
+.preview header { display:flex; align-items:center; gap:6px; margin-bottom:8px; } .preview header div { flex:1; } .preview header small { display:block; font-size:10px; color:var(--soft); }
+.preview .doc { min-height:330px; }
+.toast { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:11px 16px; border-radius:24px; background:var(--frost); border:1px solid var(--rim); box-shadow:0 8px 24px #0003; } .toast b { color:#0a84ff; }
+.skel { display:flex; gap:10px; padding:9px; border-radius:18px; background:var(--glass); } .skel b { width:32px; height:36px; border-radius:9px; background:#8884; } .skel div { flex:1; } .skel i { display:block; height:7px; border-radius:4px; background:#8884; margin:6px 0; width:70%; } .skel i + i { width:40%; }
+/* motion, after docs/design/MOTION.md */
+.push .body { animation:push .42s cubic-bezier(.32,.72,0,1); } .pop .body { animation:pop .36s cubic-bezier(.32,.72,0,1); }
+@keyframes push { from { transform:translateX(100%); opacity:.4; } } @keyframes pop { from { transform:translateX(-30%); opacity:.4; } }
+.layer .scrim { animation:fade .2s ease; } @keyframes fade { from { opacity:0; } }
+.layer .sheet, .layer .preview { animation:rise .4s cubic-bezier(.32,.72,0,1); } @keyframes rise { from { transform:translateY(105%); } }
+.layer .dialog { animation:morph .45s cubic-bezier(.34,1.45,.64,1); } @keyframes morph { from { transform:translateY(-50%) scale(.82); opacity:0; } }
+.layer .menu, .layer .quick { transform-origin:top right; animation:unfold .45s cubic-bezier(.34,1.35,.64,1); } @keyframes unfold { from { transform:scale(.15,.08); opacity:0; border-radius:50%; } }
+.push .toast, .pop .toast { animation:morph-toast .45s cubic-bezier(.34,1.45,.64,1); } @keyframes morph-toast { from { transform:translateY(40px) scale(.9); opacity:0; } }
+.skel b, .skel i { animation:pulse 1.2s ease-in-out infinite alternate; } @keyframes pulse { to { opacity:.35; } }
+.player .row, .player .card, .player .pill, .player .chip, .player .f, .player .opt { transition:transform .18s cubic-bezier(.32,.72,0,1); }
+.player .row:active, .player .card:active, .player .pill:active, .player .chip:active, .player .f:active { transform:scale(.97); }
+.player .round, .player nav span, .player .keys b, .player .quick b { transition:transform .25s cubic-bezier(.34,1.8,.64,1); }
+.player .round:active, .player nav span:active, .player .keys b:active, .player .quick b:active { transform:scale(1.12); }
+.tg::after { transition:left .25s cubic-bezier(.34,1.6,.64,1); }
 
 </style>
 <div id="app"></div>
@@ -215,25 +239,37 @@ dock plus:Add|share:Export|sort:Sort
 top back|My Library|more
 row DIR|Downloads (synced)|42 items|more
 menu Sync now:undo|Rename:pen|Export as ZIP:share|File info:eye|Favorite:star|Select:check|Delete:trash
-@B09|File long-press menu|Stage 2|Artefact FileMenu
+@B09|File options|Stage 2|Artefact FileMenu
 top back|My Library
 row PDF|Statement March.pdf|240 KB|more
-menu Open:eye|Open with:share|Rename:pen|Move:folder|Favorite:star|File info:file|Copies:copy|Delete:trash
-@B10|Choosing files|Stage 2|dashboard_actions
+quick Open with:share|Share:share|Print:file
+menu Rename:pen|Edit PDF:pen|Read aloud:play|Export as:file|Compress:folder|Set password:lock|Move to folder:folder|File info:file|Copies:copy|Select:check|Delete:trash
+@B10|Several files chosen|Stage 2|dashboard_actions
 top x|3 selected|check
 row PDF|Statement March.pdf|240 KB|check
 row PDF|Statement April.pdf|251 KB|check
 row DOC|Letter.docx|32 KB|check
-dock folder:Move|share:Share|copy:ZIP|file:Compress|trash:Delete
+dock eye:Open|share:Share|folder:Move|trash:Delete|more:More
+@B45|More for several files|Stage 2|dashboard_actions
+top x|3 selected|check
+row PDF|Statement March.pdf|240 KB|check
+sheet 3 files
+row eye|Open in tabs|All three, in PDFVault
+row share|Share|Send to another app
+row copy|Export as ZIP|
+row file|Compress|
+row folder|Combine into one PDF|
+row star|Favorite|
 @B11|On Phone|Stage 2|AllDocumentsScreen
 top back|On Phone|more
 search Search this phone
 chips PDF*|Word|Excel|All
 sec Downloads
-row PDF|Invoice 0412.pdf|Downloads · 120 KB|plus
-row PDF|Ticket.pdf|Downloads · 88 KB · in library|check
+row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
+row PDF|Ticket.pdf|Downloads · 88 KB · in library|more
 sec WhatsApp
-row DOC|Notes.docx|WhatsApp · 20 KB|plus
+row DOC|Notes.docx|WhatsApp · 20 KB|more
+text Tap to open. Hold or tap ⋮ for options.
 @B12|Files menu|Stage 2|Artefact FilesScreen
 top back|On Phone|more
 row PDF|Invoice 0412.pdf|120 KB|more
@@ -246,12 +282,25 @@ row DIR|Receipts|14 items|check
 row PDF|Form 16.pdf|300 KB|check
 row PDF|Deed.pdf|2.1 MB
 btn Add 2 items
-@B14|Open or import|Stage 2|AllDocumentsScreen
+@B14|File options on the phone|Stage 2|Artefact FileMenu, AllDocumentsScreen
 top back|On Phone
-sheet Statement.pdf
-row eye|Open in app|
-row share|Open with system|
-row plus|Import to app|
+row PDF|Invoice 0412.pdf|Downloads · 120 KB|more
+quick Open with:share|Share:share|Print:file
+menu Add to library:plus|Rename:pen|Edit PDF:pen|Compress:folder|Set password:lock|File info:file|Select:check|Delete:trash
+@B46|Open with another app|Stage 2|Android chooser
+top back|On Phone
+sheet Open with
+row file|Drive PDF Viewer|
+row file|WPS Office|
+row file|Adobe Acrobat|
+row lock|PDFVault|
+btn Just once
+btn2 Always
+@B51|Share|Stage 2|Android share sheet
+top back|My Library
+sheet Share
+row file|Statement March.pdf|240 KB
+chips WhatsApp|Gmail|Drive|Bluetooth|More
 @B15|Recent|Stage 2|RecentDocumentsScreen
 top back|Recent documents|trash
 sec Today
@@ -422,11 +471,25 @@ top x|3 open|plus
 thumbs Statement*|Letter|Budget
 btn2 Close all
 @B43|Quick Preview|Stage 2|Artefact QuickPreview
-text (over another app)
-gap
-sheet Invoice.pdf
-page Invoice 0412
-btn Open in PDFVault
+text Chat app behind, dimmed and blurred
+preview Invoice 0412|PDF · 2 pages · 120 KB
+btn Open
+@B47|Preview menu|Stage 2|Artefact QuickPreview
+preview Invoice 0412|PDF · 2 pages · 120 KB
+menu Share:share|Save to Downloads:file|Open with:eye
+btn Open
+@B48|Preview, locked file|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+big lock|Enter the password|This file is locked
+field Password|
+btn Unlock
+@B49|Preview, cannot open|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+big warn|Cannot show this file|It may be damaged
+btn Close
+@B50|Preview, loading|Stage 2|Artefact QuickPreview
+sheet Quick Preview
+skeleton 4
 @B44|Launcher shortcuts|Stage 2|launch_shortcuts
 gap
 sheet PDFVault
@@ -1226,6 +1289,14 @@ row star|Haptics||on
 @J06|Start screen|Stage 2|settings_pages
 top back|Start screen
 opt Home*|My Library|On Phone
+@J24|Opening files|Stage 2|Artefact PreferredApps
+top back|Opening files
+row eye|Quick Preview|A card over the other app|on
+row share|Preferred apps|For the Open button
+sec Preferred apps
+row check|PDFVault||on
+row check|WPS Office||off
+row check|Drive PDF Viewer||off
 @J07|Security|Stage 2|settings_pages
 top back|Security
 row key|PIN|Set
@@ -1327,6 +1398,43 @@ top back|About
 dialog You are up to date
 text This is the latest version.
 btn OK
+# Feedback and states
+@M01|Message after an action|Stage 2|Artefact GlassToast
+top back|My Library
+row PDF|Statement March.pdf|240 KB|more
+gap
+toast Saved to Downloads|Open
+@M02|Undo after removing|Stage 2|Artefact GlassToast
+top back|My Library
+row PDF|Statement April.pdf|251 KB|more
+gap
+toast Moved to Recently deleted|Undo
+@M03|Loading a list|Stage 2|new
+top back|My Library
+search Search my library
+skeleton 6
+@M04|Refreshing folders|Stage 2|document_dashboard_screen
+top back|My Library
+prog 45|Syncing...
+row DIR|Downloads (synced)|42 items|more
+toast Sync completed|
+@M05|Nothing matches|Stage 2|dashboard_list
+top back|My Library
+search zzz
+chips PDF*|This week
+big search|No files match these filters|
+btn2 Clear filters
+@M06|Password copied|Stage 2|PasswordManagerScreen
+top back|Passwords
+row key|Bank statement|tags: Banking|copy
+gap
+toast Password copied to clipboard|
+@M07|Could not save|Stage 2|new
+top back|Statement.pdf
+note Not enough space to save the copy
+page Account statement
+btn Try again
+
 # Ideas from PDFChef (not decided)
 @K01|Compare two PDFs|Undecided|PDFChef
 top back|Compare
@@ -1460,16 +1568,16 @@ B01 Recent>B15; Bank statement>E01; Passwords>C01; My Library>B04; Scan>G01; Bac
 B02 Add existing>B13; Scan a document>G02; Images to PDF>G01; New folder>B21; New password>C03
 B03 Home>B01; Library>B04; Passwords>C01; Recent>B15; Settings>J01
 B04 Bank>B07; Statement>E01; Letter>H01; Budget>H07; Export>A10; Search>B17; PDF>B19; Name>B18; @grid>B05; @more>B08; Library>B11; Add>B02; Sort>B18
-B05 Bank>B07; Statement>B09; Letter>H01; Budget>H07; @grid>B04; @more>B08; Search>B17; Library>B06; Add>B02; Sort>B18
+B05 Bank>B07; Statement>E01; ~Statement>B09; Letter>H01; Budget>H07; @grid>B04; @more>B08; Search>B17; Library>B06; Add>B02; Sort>B18
 B06 Create your first folder>B21
 B07 Statement March>E01; Statement April>B09; Old years>B37; @more>B08; Add>B02; Export>B38; Sort>B18
 B08 Sync now>B29; Rename>B27; Export as ZIP>B38; File info>B35; Favorite>B05; Select>B10; Delete>B30
-B09 Open>E01; Open with>B14; Rename>B22; Move>B20; Favorite>B05; File info>B35; Copies>B36; Delete>B31
-B10 @check>B40; Move>B20; Share>B26; ZIP>B38; Compress>B40; Delete>B31
-B11 Invoice>B14; Ticket>B23; Notes>H01; @more>B12; Search>B17
+B09 Open with>B46; Share>B51; Print>F39; Rename>B22; Edit PDF>F03; Read aloud>E08; Export as>F32; Compress>F31; Set password>F33; Move to folder>B20; File info>B35; Copies>B36; Select>B10; Delete>B31
+B10 Open>B42; Share>B51; Move>B20; Delete>B31; More>B45
+B11 Invoice>E01; ~Invoice>B14; Ticket>E01; Notes>H01; @more>B12; Search>B17
 B12 Add a folder>B28; PDFs>B11; Word>H01; Spreadsheets>H07; Sort by name>B18
 B13 Add 2 items>B24; Receipts>B28; Deed>B23
-B14 Open in app>E01; Open with system>B43; Import to app>B24
+B14 Open with>B46; Share>B51; Print>F39; Add to library>B20; Rename>B22; Edit PDF>F03; Compress>F31; Set password>F33; File info>B35; Select>B10; Delete>B31
 B15 Statement>E01; Budget>H07; Letter>H01; @trash>B16
 B16 Clear>B15; Cancel>B15
 B17 Statement March>E01; Statements old>B07
@@ -1498,7 +1606,7 @@ B39 Bank.zip>B26; Home.zip>B39
 B40 Compress>B39
 B41 Open>B42; Add to library>B24
 B42 Statement>E01; Letter>H01; Budget>H07; Close all>B01; @plus>B11
-B43 Open in PDFVault>E01
+B43 Open>E01; @more>B47; @x>B41
 B44 Scan>G02; Add document>B13; Passwords>C01
 C01 Bank statement>C05; Tax portal>C06; Payslip>C05; @cloud>D01; Add>C03; Backup>D01; All>C02
 C02 Add password>C03
@@ -1633,7 +1741,7 @@ J02 Auto-lock>J08; Hide>J07
 J03 More colours>J04; System>J05; Smaller>I15; Sample>I15
 J04 Apply>J03
 J05 Default>J03
-J06 Home>B01; My Library>B04; On Phone>B11
+J06 Home>B01; My Library>B04; On Phone>J24
 J07 PIN>A08; Fingerprint>A06; Security question>A09; Auto-lock>J08; Hide>J09
 J08 Done>J07
 J09 Remove>J07
@@ -1651,9 +1759,24 @@ J20 Update>J19; Delete>J19
 J21 Export>B39
 J22 *>A01
 J23 OK>J10
+B45 Open in tabs>B42; Share>B51; Export as ZIP>B38; Compress>B40; Combine>F29; Favorite>B05
+B46 PDFVault>E01; Just once>E01; Always>J24
+B47 Share>B51; Save to Downloads>M01; Open with>B46; Open>E01; @x>B43
+B48 Unlock>B43
+B49 Close>B41
+B50 *>B43
+J24 Quick Preview>B43; Preferred apps>B46
+M01 Open>E01
+M02 Undo>B05
+M03 *>B05
+M04 Downloads>B07
+M05 Clear filters>B04
+M06 Bank statement>C05
+M07 Try again>M01
+B51 WhatsApp>B42
 `;
 // Screens reached from outside the app or from the "More" list, not by a tap in it.
-const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing' };
+const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing', B48: 'Quick Preview of a locked file', B49: 'Quick Preview of a damaged file', B50: 'Quick Preview opening', M02: 'after removing a file', M03: 'while a list loads', M04: 'pulling down in the library', M05: 'filters that match nothing', M06: 'copying a password', M07: 'a save that failed' };
 // Not in the first release.
 const MORE = { K: 'PDFChef ideas', L: 'Local AI (parked)' };
 
@@ -1706,6 +1829,10 @@ const PART = {
   wave: a => `<div class="wave">${Array.from({ length: 28 }, (_, i) => `<i style="height:${8 + (i * 37) % 34}px"></i>`).join('')}<small>${esc(a)}</small></div>`,
   nodes: a => { const [c, ...r] = list(a); return `<div class="mind"><b>${esc(c)}</b>${r.map(x => `<span>${esc(x)}</span>`).join('')}</div>`; },
   code: a => `<div class="qr">${ic('qr')}<small>${esc(a)}</small></div>`,
+  quick: a => `<div class="quick">${list(a).map(c => { const [t, i] = c.split(':'); return `<b>${ic(i)}<small>${esc(t)}</small></b>`; }).join('')}</div>`,
+  preview: a => { const [t, m] = list(a); return `<div class="preview"><s></s><header><div><strong>${esc(t)}</strong><small>${esc(m)}</small></div><b class="round" data-i="more">${ic('more')}</b><b class="round" data-i="x">${ic('x')}</b></header><div class="doc">${'<i></i>'.repeat(9)}</div></div>`; },
+  toast: a => { const [t, act] = list(a); return `<div class="toast"><span>${esc(t)}</span>${act ? `<b>${esc(act)}</b>` : ''}</div>`; },
+  skeleton: a => '<div class="skel"><b></b><div><i></i><i></i></div></div>'.repeat(+a),
   gap: () => '<div class="gap"></div>',
   dock: a => `<nav>${list(a).map(c => { const [t, o] = on(c); const [i, l] = t.split(':'); return `<span class="${o.trim()}">${ic(i)}${l ? `<small>${esc(l)}</small>` : ''}</span>`; }).join('')}</nav>`,
 };
@@ -1717,6 +1844,7 @@ function screen(block) {
   for (const line of lines) {
     const cut = line.indexOf(' '), k = cut < 0 ? line : line.slice(0, cut), a = cut < 0 ? '' : line.slice(cut + 1);
     if (k === 'sheet' || k === 'dialog') layer = { k, a };
+    else if (k === 'quick') float += PART[k](a);
     else if (k === 'menu') float += `<div class="menu">${list(a).map(c => { const [t, i] = c.split(':'); return `<div><span>${esc(t)}</span>${ic(i || 'check')}</div>`; }).join('')}</div>`;
     else if (!PART[k]) throw new Error(`Unknown part "${k}" in ${id}`);
     else if (layer) inner += PART[k](a);
@@ -1740,10 +1868,12 @@ const links = Object.fromEntries(FLOWS.trim().split('\n').map(line => {
   return [line.slice(0, cut), line.slice(cut + 1).split(';').map(p => { const i = p.lastIndexOf('>'); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; })];
 }));
 
-const TAPPABLE = '.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
+const TAPPABLE = '.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
 const textOf = el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
 // The element a label means: an icon, or the best match among the tappable parts.
 function find(phone, label) {
+  // ~name is the ⋮ of that row.
+  if (label.startsWith('~')) return find(phone, label.slice(1))?.querySelector('em');
   if (label.startsWith('@')) return phone.querySelector(`[data-i="${label.slice(1)}"]`);
   const want = label.toLowerCase();
   const all = [...phone.querySelectorAll(TAPPABLE)].reverse();
@@ -1761,9 +1891,9 @@ if (q.has('s')) {
   document.body.classList.add('shot');
   app.innerHTML = `<section><h1>${g.title} <small>${g.ids.length} screens</small></h1><div class="grid">${g.ids.map(id => screen(byId[id].src)).join('')}</div></section>`;
 } else {
-  let current = 'A01', history = [], all = false;
+  let current = 'A01', history = [], all = false, how = 'push', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   app.innerHTML = `<aside><h2>PDFVault</h2><input id="find" placeholder="Find a screen (${order.length})"><div id="list"></div></aside>
-    <main><header><button id="mode">All screens</button><button id="theme">Light / dark</button><button id="hints">Show taps</button></header><div id="view"></div></main>`;
+    <main><header><button id="mode">All screens</button><button id="theme">Light / dark</button><button id="hints">Show taps</button><button id="motion">Motion</button></header><div id="view"></div></main>`;
   const view = document.getElementById('view'), listEl = document.getElementById('list');
 
   function drawList(filter = '') {
@@ -1774,7 +1904,7 @@ if (q.has('s')) {
     }).join('');
   }
 
-  const go = (id, back) => { if (!byId[id]) return; if (!back && id !== current) history.push(current); current = id; all = false; location.hash = id; draw(); };
+  const go = (id, back) => { if (!byId[id]) return; if (!back && id !== current) history.push(current); how = back ? 'pop' : 'push'; current = id; all = false; location.hash = id; draw(); };
   const goBack = () => { const id = history.pop(); if (id) go(id, true); else go(order[Math.max(order.indexOf(current) - 1, 0)], true); };
   const step = n => go(order[(order.indexOf(current) + n + order.length) % order.length]);
 
@@ -1794,6 +1924,8 @@ if (q.has('s')) {
       <h4>Tap on the phone, or go to</h4>${out.length ? out.map(([l, t]) => chip(t, l === '*' ? 'anywhere' : l.replace('@', '') )).join('') : '<p>Nothing further from here. Use Back.</p>'}
       <h4>Comes from</h4>${from.length ? from.map(id => chip(id)).join('') : `<p>${ENTRIES[b.id] || MORE[b.id[0]] || 'Start of the app'}</p>`}</div></div>`;
     const phone = view.querySelector('.phone');
+    // A sheet, dialog or menu moves by itself over a still screen; a new screen slides.
+    if (!still) phone.classList.add(phone.querySelector('.sheet,.dialog,.menu,.preview') ? 'layer' : how);
     for (const [label, target] of out) {
       if (label === '*') continue;
       const el = find(phone, label);
@@ -1801,7 +1933,16 @@ if (q.has('s')) {
     }
   }
 
+  // Holding a row is the same as its ⋮.
+  let holding, held = false;
+  view.addEventListener('pointerdown', e => {
+    held = false;
+    const dots = e.target.closest('.row')?.querySelector('em[data-go]');
+    if (dots) holding = setTimeout(() => { held = true; go(dots.dataset.go); }, 450);
+  });
+  for (const end of ['pointerup', 'pointerleave', 'pointercancel']) view.addEventListener(end, () => clearTimeout(holding));
   view.addEventListener('click', e => {
+    if (held) { held = false; return; }
     if (e.target.id === 'prev') return step(-1);
     if (e.target.id === 'next') return step(1);
     if (e.target.id === 'back') return goBack();
@@ -1820,6 +1961,10 @@ if (q.has('s')) {
   document.getElementById('mode').onclick = () => { all = !all; draw(); };
   document.getElementById('theme').onclick = () => { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; };
   document.getElementById('hints').onclick = () => view.classList.toggle('hints');
+  const motion = document.getElementById('motion');
+  const label = () => { motion.textContent = still ? 'Motion: off' : 'Motion: on'; };
+  motion.onclick = () => { still = !still; label(); };
+  label();
   document.getElementById('find').oninput = e => drawList(e.target.value);
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Backspace') goBack(); });
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (byId[id] && (id !== current || all)) go(id); });

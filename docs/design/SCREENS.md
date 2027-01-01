@@ -1,4 +1,4 @@
-﻿# Screen list
+# Screen list
 
 Made from `screens.js`. "From" is the Flutter screen or the project the idea comes from.
 
@@ -30,12 +30,15 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | B06 | Empty library | Stage 2 | dashboard_list |
 | B07 | Inside a folder | Stage 2 | FolderNavigationScreen |
 | B08 | Folder menu | Stage 2 | dashboard_list |
-| B09 | File long-press menu | Stage 2 | Artefact FileMenu |
-| B10 | Choosing files | Stage 2 | dashboard_actions |
+| B09 | File options | Stage 2 | Artefact FileMenu |
+| B10 | Several files chosen | Stage 2 | dashboard_actions |
+| B45 | More for several files | Stage 2 | dashboard_actions |
 | B11 | On Phone | Stage 2 | AllDocumentsScreen |
 | B12 | Files menu | Stage 2 | Artefact FilesScreen |
 | B13 | Choose from phone | Stage 2 | file_system_browser |
-| B14 | Open or import | Stage 2 | AllDocumentsScreen |
+| B14 | File options on the phone | Stage 2 | Artefact FileMenu, AllDocumentsScreen |
+| B46 | Open with another app | Stage 2 | Android chooser |
+| B51 | Share | Stage 2 | Android share sheet |
 | B15 | Recent | Stage 2 | RecentDocumentsScreen |
 | B16 | Clear history | Stage 2 | RecentDocumentsScreen |
 | B17 | Search | Stage 2 | DocumentSearchDelegate |
@@ -65,6 +68,10 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | B41 | File shared to the app | Stage 2 | incoming_file |
 | B42 | Open tabs | Stage 2 | Artefact tabs |
 | B43 | Quick Preview | Stage 2 | Artefact QuickPreview |
+| B47 | Preview menu | Stage 2 | Artefact QuickPreview |
+| B48 | Preview, locked file | Stage 2 | Artefact QuickPreview |
+| B49 | Preview, cannot open | Stage 2 | Artefact QuickPreview |
+| B50 | Preview, loading | Stage 2 | Artefact QuickPreview |
 | B44 | Launcher shortcuts | Stage 2 | launch_shortcuts |
 
 ## Passwords
@@ -240,6 +247,7 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | J04 | Pick a colour | Stage 2 | ColorPickerDialog |
 | J05 | Glass and motion | Stage 2 | Artefact GlassMotionSettings |
 | J06 | Start screen | Stage 2 | settings_pages |
+| J24 | Opening files | Stage 2 | Artefact PreferredApps |
 | J07 | Security | Stage 2 | settings_pages |
 | J08 | Auto-lock time | Stage 2 | settings_pages |
 | J09 | Remove PIN | Stage 2 | settings_screen |
@@ -257,6 +265,18 @@ Made from `screens.js`. "From" is the Flutter screen or the project the idea com
 | J21 | Export database | Stage 2 | developer_export |
 | J22 | Installing update | Stage 2 | InvocationDialog |
 | J23 | Already up to date | Stage 2 | settings_screen |
+
+## Feedback and states
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| M01 | Message after an action | Stage 2 | Artefact GlassToast |
+| M02 | Undo after removing | Stage 2 | Artefact GlassToast |
+| M03 | Loading a list | Stage 2 | new |
+| M04 | Refreshing folders | Stage 2 | document_dashboard_screen |
+| M05 | Nothing matches | Stage 2 | dashboard_list |
+| M06 | Password copied | Stage 2 | PasswordManagerScreen |
+| M07 | Could not save | Stage 2 | new |
 
 ## Ideas from PDFChef (not decided)
 

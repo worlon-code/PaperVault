@@ -11,10 +11,12 @@ const links = Object.fromEntries(FLOWS.trim().split('\n').map(line => {
   return [line.slice(0, cut), line.slice(cut + 1).split(';').map(p => { const i = p.lastIndexOf('>'); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; })];
 }));
 
-const TAPPABLE = '.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
+const TAPPABLE = '.quick b,.toast b,.mark,.round,.row,.pill,.card,nav span,.chip,.menu div,.opt,.f,.th,.keys b,.search,.field,.doc,.photo,.big';
 const textOf = el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
 // The element a label means: an icon, or the best match among the tappable parts.
 function find(phone, label) {
+  // ~name is the ⋮ of that row.
+  if (label.startsWith('~')) return find(phone, label.slice(1))?.querySelector('em');
   if (label.startsWith('@')) return phone.querySelector(`[data-i="${label.slice(1)}"]`);
   const want = label.toLowerCase();
   const all = [...phone.querySelectorAll(TAPPABLE)].reverse();
@@ -32,9 +34,9 @@ if (q.has('s')) {
   document.body.classList.add('shot');
   app.innerHTML = `<section><h1>${g.title} <small>${g.ids.length} screens</small></h1><div class="grid">${g.ids.map(id => screen(byId[id].src)).join('')}</div></section>`;
 } else {
-  let current = 'A01', history = [], all = false;
+  let current = 'A01', history = [], all = false, how = 'push', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   app.innerHTML = `<aside><h2>PDFVault</h2><input id="find" placeholder="Find a screen (${order.length})"><div id="list"></div></aside>
-    <main><header><button id="mode">All screens</button><button id="theme">Light / dark</button><button id="hints">Show taps</button></header><div id="view"></div></main>`;
+    <main><header><button id="mode">All screens</button><button id="theme">Light / dark</button><button id="hints">Show taps</button><button id="motion">Motion</button></header><div id="view"></div></main>`;
   const view = document.getElementById('view'), listEl = document.getElementById('list');
 
   function drawList(filter = '') {
@@ -45,7 +47,7 @@ if (q.has('s')) {
     }).join('');
   }
 
-  const go = (id, back) => { if (!byId[id]) return; if (!back && id !== current) history.push(current); current = id; all = false; location.hash = id; draw(); };
+  const go = (id, back) => { if (!byId[id]) return; if (!back && id !== current) history.push(current); how = back ? 'pop' : 'push'; current = id; all = false; location.hash = id; draw(); };
   const goBack = () => { const id = history.pop(); if (id) go(id, true); else go(order[Math.max(order.indexOf(current) - 1, 0)], true); };
   const step = n => go(order[(order.indexOf(current) + n + order.length) % order.length]);
 
@@ -65,6 +67,8 @@ if (q.has('s')) {
       <h4>Tap on the phone, or go to</h4>${out.length ? out.map(([l, t]) => chip(t, l === '*' ? 'anywhere' : l.replace('@', '') )).join('') : '<p>Nothing further from here. Use Back.</p>'}
       <h4>Comes from</h4>${from.length ? from.map(id => chip(id)).join('') : `<p>${ENTRIES[b.id] || MORE[b.id[0]] || 'Start of the app'}</p>`}</div></div>`;
     const phone = view.querySelector('.phone');
+    // A sheet, dialog or menu moves by itself over a still screen; a new screen slides.
+    if (!still) phone.classList.add(phone.querySelector('.sheet,.dialog,.menu,.preview') ? 'layer' : how);
     for (const [label, target] of out) {
       if (label === '*') continue;
       const el = find(phone, label);
@@ -72,7 +76,16 @@ if (q.has('s')) {
     }
   }
 
+  // Holding a row is the same as its ⋮.
+  let holding, held = false;
+  view.addEventListener('pointerdown', e => {
+    held = false;
+    const dots = e.target.closest('.row')?.querySelector('em[data-go]');
+    if (dots) holding = setTimeout(() => { held = true; go(dots.dataset.go); }, 450);
+  });
+  for (const end of ['pointerup', 'pointerleave', 'pointercancel']) view.addEventListener(end, () => clearTimeout(holding));
   view.addEventListener('click', e => {
+    if (held) { held = false; return; }
     if (e.target.id === 'prev') return step(-1);
     if (e.target.id === 'next') return step(1);
     if (e.target.id === 'back') return goBack();
@@ -91,6 +104,10 @@ if (q.has('s')) {
   document.getElementById('mode').onclick = () => { all = !all; draw(); };
   document.getElementById('theme').onclick = () => { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; };
   document.getElementById('hints').onclick = () => view.classList.toggle('hints');
+  const motion = document.getElementById('motion');
+  const label = () => { motion.textContent = still ? 'Motion: off' : 'Motion: on'; };
+  motion.onclick = () => { still = !still; label(); };
+  label();
   document.getElementById('find').oninput = e => drawList(e.target.value);
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Backspace') goBack(); });
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (byId[id] && (id !== current || all)) go(id); });

@@ -16,16 +16,16 @@ B01 Recent>B15; Bank statement>E01; Passwords>C01; My Library>B04; Scan>G01; Bac
 B02 Add existing>B13; Scan a document>G02; Images to PDF>G01; New folder>B21; New password>C03
 B03 Home>B01; Library>B04; Passwords>C01; Recent>B15; Settings>J01
 B04 Bank>B07; Statement>E01; Letter>H01; Budget>H07; Export>A10; Search>B17; PDF>B19; Name>B18; @grid>B05; @more>B08; Library>B11; Add>B02; Sort>B18
-B05 Bank>B07; Statement>B09; Letter>H01; Budget>H07; @grid>B04; @more>B08; Search>B17; Library>B06; Add>B02; Sort>B18
+B05 Bank>B07; Statement>E01; ~Statement>B09; Letter>H01; Budget>H07; @grid>B04; @more>B08; Search>B17; Library>B06; Add>B02; Sort>B18
 B06 Create your first folder>B21
 B07 Statement March>E01; Statement April>B09; Old years>B37; @more>B08; Add>B02; Export>B38; Sort>B18
 B08 Sync now>B29; Rename>B27; Export as ZIP>B38; File info>B35; Favorite>B05; Select>B10; Delete>B30
-B09 Open>E01; Open with>B14; Rename>B22; Move>B20; Favorite>B05; File info>B35; Copies>B36; Delete>B31
-B10 @check>B40; Move>B20; Share>B26; ZIP>B38; Compress>B40; Delete>B31
-B11 Invoice>B14; Ticket>B23; Notes>H01; @more>B12; Search>B17
+B09 Open with>B46; Share>B51; Print>F39; Rename>B22; Edit PDF>F03; Read aloud>E08; Export as>F32; Compress>F31; Set password>F33; Move to folder>B20; File info>B35; Copies>B36; Select>B10; Delete>B31
+B10 Open>B42; Share>B51; Move>B20; Delete>B31; More>B45
+B11 Invoice>E01; ~Invoice>B14; Ticket>E01; Notes>H01; @more>B12; Search>B17
 B12 Add a folder>B28; PDFs>B11; Word>H01; Spreadsheets>H07; Sort by name>B18
 B13 Add 2 items>B24; Receipts>B28; Deed>B23
-B14 Open in app>E01; Open with system>B43; Import to app>B24
+B14 Open with>B46; Share>B51; Print>F39; Add to library>B20; Rename>B22; Edit PDF>F03; Compress>F31; Set password>F33; File info>B35; Select>B10; Delete>B31
 B15 Statement>E01; Budget>H07; Letter>H01; @trash>B16
 B16 Clear>B15; Cancel>B15
 B17 Statement March>E01; Statements old>B07
@@ -54,7 +54,7 @@ B39 Bank.zip>B26; Home.zip>B39
 B40 Compress>B39
 B41 Open>B42; Add to library>B24
 B42 Statement>E01; Letter>H01; Budget>H07; Close all>B01; @plus>B11
-B43 Open in PDFVault>E01
+B43 Open>E01; @more>B47; @x>B41
 B44 Scan>G02; Add document>B13; Passwords>C01
 C01 Bank statement>C05; Tax portal>C06; Payslip>C05; @cloud>D01; Add>C03; Backup>D01; All>C02
 C02 Add password>C03
@@ -189,7 +189,7 @@ J02 Auto-lock>J08; Hide>J07
 J03 More colours>J04; System>J05; Smaller>I15; Sample>I15
 J04 Apply>J03
 J05 Default>J03
-J06 Home>B01; My Library>B04; On Phone>B11
+J06 Home>B01; My Library>B04; On Phone>J24
 J07 PIN>A08; Fingerprint>A06; Security question>A09; Auto-lock>J08; Hide>J09
 J08 Done>J07
 J09 Remove>J07
@@ -207,8 +207,23 @@ J20 Update>J19; Delete>J19
 J21 Export>B39
 J22 *>A01
 J23 OK>J10
+B45 Open in tabs>B42; Share>B51; Export as ZIP>B38; Compress>B40; Combine>F29; Favorite>B05
+B46 PDFVault>E01; Just once>E01; Always>J24
+B47 Share>B51; Save to Downloads>M01; Open with>B46; Open>E01; @x>B43
+B48 Unlock>B43
+B49 Close>B41
+B50 *>B43
+J24 Quick Preview>B43; Preferred apps>B46
+M01 Open>E01
+M02 Undo>B05
+M03 *>B05
+M04 Downloads>B07
+M05 Clear filters>B04
+M06 Bank statement>C05
+M07 Try again>M01
+B51 WhatsApp>B42
 `;
 // Screens reached from outside the app or from the "More" list, not by a tap in it.
-const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing' };
+const ENTRIES = { A05: 'after an update', A06: 'opening a locked app', A10: 'pressing Back on Home', B41: 'a file shared to the app', B43: 'opening a file from another app', B44: 'long-pressing the app icon', C11: 'opening a locked PDF', E13: 'opening an XFA form', F02: 'the Tools entry', H14: 'opening a presentation', I01: 'Home, Notes', I14: 'the phone home screen', J22: 'installing', B48: 'Quick Preview of a locked file', B49: 'Quick Preview of a damaged file', B50: 'Quick Preview opening', M02: 'after removing a file', M03: 'while a list loads', M04: 'pulling down in the library', M05: 'filters that match nothing', M06: 'copying a password', M07: 'a save that failed' };
 // Not in the first release.
 const MORE = { K: 'PDFChef ideas', L: 'Local AI (parked)' };

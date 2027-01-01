@@ -21,6 +21,9 @@ password file. The viewer depends on it.
   tried when a locked file opens.
 - **Viewer:** pages, find, go to page, thumbnails and bookmarks, links, saved place, reading
   mode, read aloud, tabs, Quick Preview over other apps.
+- **Opening files:** tap opens; hold or ⋮ gives options with Open with, Share and Print; several
+  chosen files open as tabs or are shared. Screens B09 to B14, B43 to B51, J24; behaviour and
+  timing in [design/MOTION.md](../design/MOTION.md).
 - **Settings:** appearance, accent colour, text size, glass and motion, security, backup,
   updates, licences, developer tools (logs, database, export).
 

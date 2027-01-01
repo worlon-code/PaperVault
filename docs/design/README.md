@@ -1,6 +1,6 @@
 # Screen designs (drafts, not yet approved)
 
-226 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
+241 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
 `SCREENS.md` lists every one with its stage and where it comes from.
 
 - See them: open `index.html` in a browser. Tap through the screens, search the list, or show all
@@ -9,7 +9,8 @@
   parts), `app.js` (the viewer) or `style.css`, then run `node build.js` to remake `index.html`.
 - Names, dates and counts are made up.
 
-These are flat drawings. Blur, refraction and motion of the real glass are not shown.
+Taps, holds and transitions move as described in `MOTION.md`, approximated in the browser. The
+real glass (blur of what is behind, refraction, jelly stretch) is not reproduced.
 
 ## Approval
 
