@@ -3,7 +3,7 @@ const SCREENS = `
 # Opening and lock
 @A01|Opening|Stage 2|animated_splash_logo
 gap
-big lock|PDFVault|Your papers and passwords, on your phone
+big lock|PaperVault|Your papers and passwords, on your phone
 gap
 @A02|Welcome|Stage 2|Artefact onboarding
 gap
@@ -29,7 +29,7 @@ row cloud|Drive backup|Restores your old backups
 btn Awesome!
 @A06|Fingerprint lock|Stage 2|BiometricLockScreen
 gap
-big finger|PDFVault is locked|Touch the sensor to open
+big finger|PaperVault is locked|Touch the sensor to open
 btn2 Use PIN
 gap
 @A07|Enter PIN|Stage 2|PinEntryScreen, approved home-and-lock
@@ -165,7 +165,7 @@ dock eye:Open|share:Share|folder:Move 3|trash:Delete|more:More
 top x|3 selected|check
 row PDF|Statement March.pdf|240 KB|check
 sheet 3 files
-row eye|Open in tabs|All three, in PDFVault
+row eye|Open in tabs|All three, in PaperVault
 row share|Share|Send to another app
 row copy|Export as ZIP|
 row file|Compress|
@@ -208,7 +208,7 @@ sheet Open with
 row file|Drive PDF Viewer|
 row file|WPS Office|
 row file|Adobe Acrobat|
-row lock|PDFVault|
+row lock|PaperVault|
 btn Just once
 btn2 Always
 @B51|Share|Stage 2|Android share sheet
@@ -447,13 +447,13 @@ sheet Quick Preview
 skeleton 4
 @B44|Launcher shortcuts|Stage 2|launch_shortcuts
 gap
-sheet PDFVault
+sheet PaperVault
 row cam|Scan|
 row plus|Add document|
 row key|Passwords|
 @B57|Cannot open a shared file|Stage 2|IncomingFiles
 top back|Incoming
-big warn|Couldn't open that file|Unreadable, unsafe or a type PDFVault does not handle
+big warn|Couldn't open that file|Unreadable, unsafe or a type PaperVault does not handle
 btn2 Close
 @B58|Library menu|Stage 2|document_dashboard_screen
 top back|Library|more
@@ -683,7 +683,7 @@ big folder|Invoices|4 items · 2.3 MB
 row folder|Location|Internal storage/Download
 row file|Modified|24 Dec 2026, 18:05
 row eye|Hidden|No
-@N23|A file PDFVault cannot open|Stage 2|AllDocumentsScreen
+@N23|A file PaperVault cannot open|Stage 2|AllDocumentsScreen
 top back|Download
 sheet Photos.zip
 row folder|Extract here|
@@ -1839,7 +1839,7 @@ search Search settings
 ok Protected by fingerprint and PIN
 row eye|Appearance|Theme, colour, text, glass, language|›
 row home|Start screen|Home|›
-row folder|Save files to|Download/PDFVault|›
+row folder|Save files to|Download/PaperVault|›
 row file|Reading and opening files||›
 row lock|Lock and privacy|Fingerprint, 5 minutes|›
 row key|Saved passwords||›
@@ -1884,7 +1884,7 @@ top back|Opening files
 row eye|Quick Preview|A card over the other app|on
 row share|Preferred apps|For the Open button
 sec Preferred apps
-row check|PDFVault||on
+row check|PaperVault||on
 row check|WPS Office||off
 row check|Drive PDF Viewer||off
 @J07|Lock and privacy|Stage 2|approved settings
@@ -1901,7 +1901,7 @@ row eye|Hide from screenshots|Also hides the recent apps preview|on
 row key|Security question|Asked before showing passwords|›
 @J25|Save files to|Stage 2|approved settings
 top back|Save files to
-row folder|Download/PDFVault|Where new copies are saved
+row folder|Download/PaperVault|Where new copies are saved
 btn Choose another folder
 @J26|Signatures|Stage 3|approved settings
 top back|Signatures
@@ -1913,7 +1913,7 @@ row pen|Initials||more
 btn Add signature
 @J27|Developer mode, taps left|Stage 2|approved developer-unlock
 top back|About
-big lock|PDFVault|Version 2.0
+big lock|PaperVault|Version 2.0
 toast 2 taps to unlock developer mode|
 @J08|Auto-lock time|Stage 2|settings_pages
 top back|Lock and privacy
@@ -1929,7 +1929,7 @@ btn2 Cancel
 danger Remove
 @J10|About|Stage 2|approved settings
 top back|About
-big lock|PDFVault|Version 2.0, tap 5 times for developer mode
+big lock|PaperVault|Version 2.0, tap 5 times for developer mode
 row undo|Check for updates||›
 row play|Check on startup||on
 row file|Open-source licences||›

@@ -191,7 +191,7 @@ J06 Home>B01; My Library>B04; On Phone>J24
 J07 Fingerprint>A06; Change>A08; Remove PIN>J09; Security question>J33; Another time>J08
 J08 Done>J07
 J09 Remove>J07
-J10 PDFVault>J27; Check for>J12; Check on>J23; Open-source>J11
+J10 PaperVault>J27; Check for>J12; Check on>J23; Open-source>J11
 J11 Artefact>I01
 J12 Download>J13; Later>B01
 J13 *>J22; Cancel>J14
@@ -206,7 +206,7 @@ J21 Export>B39
 J22 *>A01
 J23 OK>J10
 B45 Open in tabs>B42; Share>B51; Export as ZIP>B38; Compress>B40; Combine>F29; Favorite>B05
-B46 PDFVault>E01; Just once>E01; Always>J24
+B46 PaperVault>E01; Just once>E01; Always>J24
 B47 Share>B51; Save a copy>F35; Open with>B46; Open>E01; @x>B43
 B48 Unlock>B43; Saved passwords>C11
 B49 Close>B41
@@ -233,7 +233,7 @@ E16 Open>E25; Choose a saved>C11
 F42 Start>F37
 J25 Choose another>N27
 J26 My certificate>F16; Signature 1>F14; Add signature>F11
-J27 PDFVault>J15
+J27 PaperVault>J15
 N01 Internal storage>N02; SD card>N32; Downloads>N02; Documents>N05; Images>N03; Recent>N04; Recycle>N35; @search>N06
 N02 Recent>N04; Documents>N05; Invoices>N27; Tax>N30; Rent>E01; Bank>E24; Photos>N23; Type>N07; Modified>N08; Size>N08; Name>N09; @sort>N03; Back>N01; New>N16; More>N10; Search>N06; Internal storage>N01
 N03 Recent>N04; Rent agreement>E01; ~Rent agreement>N14; ~Invoices>N15; Invoices>N30; Photos>N23; @grid>N02; Internal storage>N01; Search>N06

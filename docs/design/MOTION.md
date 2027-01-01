@@ -37,13 +37,13 @@ Calm, Normal, Bouncy (default) and Jelly scale bounce, speed, press and wobble. 
 
 | From | What happens |
 |---|---|
-| Tap in PDFVault | Opens in the viewer; the card grows into the page |
+| Tap in PaperVault | Opens in the viewer; the card grows into the page |
 | Hold, or ⋮ | Options unfold from that spot: Open with, Share, Print on top, then the list |
 | Several chosen | Open (in tabs), Share, Move, Delete, More |
 | Another app ("Open with") | Quick Preview: a card 84% of the screen high, over that app, dimmed and blurred (Android 12+). Needs no overlay permission |
 | Quick Preview | Drag the header down 110 dp to close, up to open fully, with a tick at the threshold. Turning Quick Preview off opens the viewer directly |
 
-Android's "Open with" takes one file. For several files PDFVault offers tabs, or Share.
+Android's "Open with" takes one file. For several files PaperVault offers tabs, or Share.
 
 ## Haptics
 

@@ -121,7 +121,7 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | N20 | Same name while copying | Stage 2 | new |
 | N21 | Delete from the phone | Stage 2 | new |
 | N22 | Details | Stage 2 | new |
-| N23 | A file PDFVault cannot open | Stage 2 | AllDocumentsScreen |
+| N23 | A file PaperVault cannot open | Stage 2 | AllDocumentsScreen |
 | N24 | Inside a ZIP | Stage 2 | new |
 | N25 | Extract to | Stage 2 | new |
 | N26 | Choose files to add | Stage 2 | FileSystemBrowser |

@@ -8,7 +8,7 @@ fs.writeFileSync(`${__dirname}/index.html`, `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDFVault screens</title>
+<title>PaperVault screens</title>
 <!-- Made by build.js. Edit screens.js, flows.js, kit.js, app.js or style.css instead. -->
 <style>
 ${css}

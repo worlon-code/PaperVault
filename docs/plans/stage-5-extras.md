@@ -15,5 +15,5 @@
 ## Watch
 
 - Notes, voice memos, mind maps and QR codes are new data that no old backup holds. Add them to
-  PDFVault's backups with a new format version, keeping old files readable.
+  PaperVault's backups with a new format version, keeping old files readable.
 - A scanned link is shown first and opened only when the user taps.

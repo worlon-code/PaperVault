@@ -5,7 +5,7 @@
 | Subject | Choice |
 |---|---|
 | Install | A separate app beside the Flutter one. Data moves by restoring a backup. |
-| Application ID | `com.worloncode.pdfvault` (fix it before the Google OAuth client is made) |
+| Application ID | `com.worloncode.papervault` (fix it before the Google OAuth client is made) |
 | Signing | The same key as the Flutter releases |
 | Libraries | Free and open source only |
 | Design | New, following Artefact (`references/ARTEFACT.md`) |

@@ -35,7 +35,7 @@ if (q.has('s')) {
   app.innerHTML = `<section><h1>${g.title} <small>${g.ids.length} screens</small></h1><div class="grid">${g.ids.map(id => screen(byId[id].src)).join('')}</div></section>`;
 } else {
   let current = 'A01', history = [], all = false, how = 'push', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  app.innerHTML = `<aside><h2>PDFVault</h2><input id="find" placeholder="Find a screen (${order.length})"><div id="list"></div></aside>
+  app.innerHTML = `<aside><h2>PaperVault</h2><input id="find" placeholder="Find a screen (${order.length})"><div id="list"></div></aside>
     <main><header><button id="mode">All screens</button><button id="theme">Light / dark</button><button id="hints">Show taps</button><button id="motion">Motion</button></header><div id="view"></div></main>`;
   const view = document.getElementById('view'), listEl = document.getElementById('list');
 

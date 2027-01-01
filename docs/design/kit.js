@@ -62,7 +62,7 @@ const PART = {
   ok: a => `<div class="okline">${ic('check')}<span>${esc(a)}</span></div>`,
   pagenum: a => `<div class="pagenum">${esc(a)}</div>`,
   slider: a => { const [l, v, t] = list(a); return `<div class="slider"><small>${esc(l)}</small><div><i style="width:${v}%"></i><b style="left:${v}%"></b></div><span>${esc(t || '')}</span></div>`; },
-  notif: a => { const [t, m, p] = list(a); return `<div class="notif"><small>PDFVault · now</small><strong>${esc(t)}</strong><span>${esc(m)}</span>${p ? `<div><i style="width:${p}%"></i></div>` : ''}</div>`; },
+  notif: a => { const [t, m, p] = list(a); return `<div class="notif"><small>PaperVault · now</small><strong>${esc(t)}</strong><span>${esc(m)}</span>${p ? `<div><i style="width:${p}%"></i></div>` : ''}</div>`; },
   gap: () => '<div class="gap"></div>',
   dock: a => `<nav>${list(a).map(c => { const [t, o] = on(c); const [i, l] = t.split(':'); return `<span class="${o.trim()}">${ic(i)}${l ? `<small>${esc(l)}</small>` : ''}</span>`; }).join('')}</nav>`,
 };

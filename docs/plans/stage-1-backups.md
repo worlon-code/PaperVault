@@ -14,7 +14,7 @@
 
 ## Steps, in order
 
-1. **Project.** Gradle with Kotlin and Compose, app ID `com.worloncode.pdfvault`, modules
+1. **Project.** Gradle with Kotlin and Compose, app ID `com.worloncode.papervault`, modules
    `app` and `core-backup` (plain Kotlin, no Android, so it tests fast).
    `android.builder.sdkDownload=false`. Builds on E: (`../BUILD.md`).
 2. **Test files.** Write backups with the Flutter app's own code from made-up data. Include a
@@ -35,8 +35,8 @@
 ## Done when
 
 - All test files open, and each bad file is refused, in automated tests.
-- On the emulator: a Drive backup made by the old app restores in PDFVault.
-- A backup made by PDFVault restores in PDFVault and in the old app.
+- On the emulator: a Drive backup made by the old app restores in PaperVault.
+- A backup made by PaperVault restores in PaperVault and in the old app.
 
 ## Risks
 

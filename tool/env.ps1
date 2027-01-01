@@ -1,6 +1,6 @@
-# Build environment. Dot-source in PowerShell: . D:\Repo\PDFVault\tool\env.ps1
+# Build environment. Dot-source in PowerShell: . D:\Repo\PaperVault\tool\env.ps1
 # The JDK and Android SDK are shared with another project and only read.
-$root = 'E:\Repo\PDFVault-build'
+$root = 'E:\Repo\PaperVault-build'
 $shared = 'E:\Repo\flutter'
 
 $env:JAVA_HOME = "$shared\jdk"
@@ -20,5 +20,5 @@ foreach ($d in $env:ANDROID_USER_HOME, $env:GRADLE_USER_HOME, $env:TEMP, $env:AP
 $env:JAVA_TOOL_OPTIONS = "-Djava.io.tmpdir=$root\tmp -Duser.home=$root\home"
 New-Item -ItemType Directory -Force "$root\home" | Out-Null
 
-$env:PPDF_KEY_PROPERTIES = 'E:\Repo\secrets\PDFVault\key.properties'
+$env:PPDF_KEY_PROPERTIES = 'E:\Repo\secrets\PaperVault\key.properties'
 $env:Path = "$shared\jdk\bin;$shared\android\platform-tools;$env:Path"
