@@ -228,20 +228,18 @@ private fun DriveList(state: BackupState) {
     for (backup in state.files) {
         val device = if (backup.here) "This phone" else backup.device ?: "Unknown device"
         val size = android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, backup.file.size)
-        val selectable = state.screen == Screen.Drive && backup.device != null
+        val selectable = state.choosing && backup.device != null
         val selected = backup in state.removing
         BackupRow(
             title = formatter.format(backup.time),
             detail = "$device · $size",
             icon = R.drawable.backup_file,
-            trailing = if (selected) "✓" else "",
-            onTrailingClick = if (selectable) ({
-                state.removing = if (selected) state.removing - backup else state.removing + backup
-            }) else null,
+            trailing = if (!selectable) "" else if (selected) "✓" else "○",
+            selected = if (selectable) selected else null,
         ) {
-            if (selectable && state.removing.isNotEmpty()) {
+            if (selectable) {
                 state.removing = if (selected) state.removing - backup else state.removing + backup
-            } else {
+            } else if (!state.choosing) {
                 state.selected = backup
                 state.authorize(Screen.DrivePhrase)
             }

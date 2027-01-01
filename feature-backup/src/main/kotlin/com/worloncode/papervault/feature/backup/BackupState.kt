@@ -42,6 +42,8 @@ internal class BackupState(private val services: AppServices, application: Appli
     var files by mutableStateOf(emptyList<DriveBackup>())
     var selected by mutableStateOf<DriveBackup?>(null)
     var removing by mutableStateOf(emptySet<DriveBackup>())
+    /** True while the user is ticking Drive backups to delete. Nothing is ticked for them. */
+    var choosing by mutableStateOf(false)
     var kind by mutableStateOf(BackupKind.Documents)
     var output by mutableStateOf<ByteArray?>(null)
     var filename by mutableStateOf("")
@@ -85,6 +87,7 @@ internal class BackupState(private val services: AppServices, application: Appli
         summary = emptyList()
         selected = null
         removing = emptySet()
+        choosing = false
         parts = setOf("Documents and settings", "Passwords", "Digital signature")
         show(next)
     }
@@ -103,6 +106,7 @@ internal class BackupState(private val services: AppServices, application: Appli
                 show(previous)
             }
             Screen.Working -> services.jobs.cancel(operation)
+            Screen.Drive -> if (choosing) toggleChoosing() else reset(if (selected != null) Screen.Drive else Screen.Home)
             else -> reset(if (selected != null || screen == Screen.Summary && account != null) Screen.Drive else Screen.Home)
         }
     }
@@ -327,10 +331,18 @@ internal class BackupState(private val services: AppServices, application: Appli
         } else reset()
     }
 
+    fun toggleChoosing() {
+        choosing = !choosing
+        removing = emptySet()
+    }
+
     fun authorize(action: Screen) {
         previous = screen
         if (action != Screen.DrivePhrase) selected = null
-        if (action != Screen.Delete) removing = emptySet()
+        if (action != Screen.Delete) {
+            removing = emptySet()
+            choosing = false
+        }
         driveAction = action
         show(Screen.Confirm)
     }

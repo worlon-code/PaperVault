@@ -40,7 +40,7 @@ class BackupPreviewActivity : ComponentActivity() {
                     BackupScaffold(
                         state = state,
                         progress = progress,
-                        onBack = {},
+                        onBack = state::back,
                         onPick = {},
                         onSave = {},
                         onShare = {},
@@ -80,6 +80,7 @@ class BackupPreviewActivity : ComponentActivity() {
             "D13" -> {
                 state.account = "name@example.com"
                 state.files = sampleFiles
+                state.choosing = true
                 state.removing = setOf(sampleFiles.first())
                 state.show(Screen.Drive)
             }

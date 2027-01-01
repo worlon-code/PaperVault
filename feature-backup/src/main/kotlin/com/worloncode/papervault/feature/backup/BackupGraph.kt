@@ -121,15 +121,8 @@ internal fun BackupScaffold(
             if (state.screen == Screen.Drive && state.files.any { it.device != null }) {
                 com.worloncode.papervault.core.design.GlassCircle(
                     painterResource(R.drawable.backup_check),
-                    "Select backups to delete",
-                ) {
-                    if (state.removing.isNotEmpty()) {
-                        state.authorize(Screen.Delete)
-                    } else {
-                        val first = state.files.firstOrNull { it.device != null }
-                        if (first != null) state.removing = setOf(first)
-                    }
-                }
+                    if (state.choosing) "Stop choosing backups" else "Choose backups to delete",
+                ) { state.toggleChoosing() }
             }
         },
     ) {
