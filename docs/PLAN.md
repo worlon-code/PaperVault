@@ -4,7 +4,9 @@
 
 | Subject | Choice |
 |---|---|
-| Install | A separate app beside the Flutter one. Data moves by restoring a backup. |
+| Install | A separate app beside the Flutter one. |
+| Moving data | By hand: export backup files from the old app and restore them here. |
+| Google project | Its own, `papervault-app` |
 | Application ID | `com.worloncode.papervault` (fix it before the Google OAuth client is made) |
 | Signing | The same key as the Flutter releases |
 | Libraries | Free and open source only |

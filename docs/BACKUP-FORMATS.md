@@ -93,6 +93,13 @@ same passphrase. `signature` is a `.p12` still locked with its own password. `dr
 
 ### Google Cloud setup
 
+**Decided 2027-01-02:** PaperVault has its own project, `papervault-app`. Drive's hidden folder
+belongs to the project that wrote it, so the old app's Drive backups cannot be seen: data moves
+by exporting the local backup files (passwords; documents and settings) and the certificate from
+the old app. Drawn signatures are only in Drive backups, so they do not move. PaperVault's own
+Drive backup keeps this format and lists only its own files. Ignore the old package name below
+and "the same project".
+
 Make an Android OAuth client in the **same Google Cloud project** as the Flutter app, with
 the new application ID and SHA-1
 `2C:69:F0:BA:8B:93:06:C5:1D:0F:0E:2A:66:DE:33:8F:E7:3C:83:17`. Confirm with a real restore

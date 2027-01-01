@@ -2093,57 +2093,6 @@ notif Export finished|Bank.zip · tap to open the folder
 notif Export failed|Tax.zip · tap to see why
 notif File already exists|Invoice.pdf is in 2 places · tap to choose
 gap
-# Ideas from PDFChef
-@K01|Compare two PDFs|Parked|PDFChef
-top back|Compare
-row PDF|Contract v1.pdf|
-row PDF|Contract v2.pdf|
-note 14 words changed on 2 pages
-btn Show differences
-@K02|Clean hidden information|Parked|PDFChef
-top back|Clean up
-row file|Author and dates||on
-row file|Comments||on
-row file|Attachments||off
-row file|Scripts||on
-btn Save clean copy
-@K03|Remove blank pages|Undecided|PDFChef
-top back|Blank pages
-thumbs 2*|7*|9*
-btn Remove 3 pages
-@K04|Document info|Undecided|PDFChef
-top back|Document info
-field Title|Annual report
-field Author|
-field Keywords|
-btn Save copy
-@K05|Header and footer|Undecided|PDFChef
-top back|Header and footer
-field Header|Confidential
-field Footer|Page {n} of {total}
-page Preview
-btn Apply
-@K06|Make fillable|Undecided|PDFChef
-top x|Make fillable|check
-page Form
-mark New text field
-dock pen*:Text|check:Box|file:Date
-@K07|Extract images|Parked|PDFChef
-top back|Images
-files IMG:1|IMG:2|IMG:3|IMG:4
-btn Save all
-@K08|Batch processing|Parked|PDFChef
-top back|Batch
-opt Compress*|Protect|Watermark|Rotate
-row PDF|8 files chosen|
-btn Run
-@K09|Invoice, receipt, quote|Undecided|PDFChef
-top back|Create
-chips Invoice*|Receipt|Quote
-field Bill to|
-field Item|
-field Amount|
-btn Create PDF
 # Local AI (switched off today, parked)
 @L01|AI studio|Parked|AiStudioScreen
 top back|AI (beta)|gear

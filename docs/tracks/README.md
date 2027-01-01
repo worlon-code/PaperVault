@@ -114,6 +114,12 @@ Build in `E:\Repo\PaperVault-build\NN-name\src`, never on D:. Start your emulato
 7. **Pull request** into `dev-initial`: what is done, what is not, how you tested it. Do not
    merge it.
 
+## Merging
+
+Tracks merge into `dev-initial`. After the foundation is merged, the user wants it brought to
+`main` as one squashed commit and the development branch started afresh; ask before doing it.
+Credits and licence notices stay in the files whatever happens to the history.
+
 ## Rules
 
 - Change only your modules and your own `docs/tracks/design/` file. A change to `core-*`,
@@ -129,5 +135,4 @@ Build in `E:\Repo\PaperVault-build\NN-name\src`, never on D:. Start your emulato
 - Delete only inside your own worktree and build folder.
 - Copying Artefact or PDFChef code: keep the licence notice and add it to `NOTICE`.
 - A screen you think should differ from its picture: ask the user first.
-- Parked screens (K01, K02, K07, K08, L01 to L11) and undecided ones (K03 to K06, K09) are
-  not built.
+- Parked screens (L01 to L11, local AI) are not built.

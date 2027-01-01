@@ -13,7 +13,7 @@ const OVERRIDE = {
   B42: '07', B43: '07', B47: '07', B48: '07', B49: '07', B50: '07', J24: '07', J26: '08',
 };
 const SECTION = { A: '03', B: '06', C: '04', D: '01', E: '07', F: '08', G: '09', H: '10', I: '11', J: '03', M: '00', N: '05' };
-const notBuilt = screens.filter(s => s.stage === 'Parked' || s.stage === 'Undecided');
+const notBuilt = screens.filter(s => s.stage === 'Parked');
 const owner = s => OVERRIDE[s.id] || SECTION[s.id[0]];
 const built = screens.filter(s => !notBuilt.includes(s));
 

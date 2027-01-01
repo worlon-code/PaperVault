@@ -397,20 +397,6 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | M07 | Could not save | Stage 2 | new |
 | M08 | Notifications | Stage 2 | export_queue_service, main |
 
-## Ideas from PDFChef
-
-| Id | Screen | Stage | From |
-|---|---|---|---|
-| K01 | Compare two PDFs | Parked | PDFChef |
-| K02 | Clean hidden information | Parked | PDFChef |
-| K03 | Remove blank pages | Undecided | PDFChef |
-| K04 | Document info | Undecided | PDFChef |
-| K05 | Header and footer | Undecided | PDFChef |
-| K06 | Make fillable | Undecided | PDFChef |
-| K07 | Extract images | Parked | PDFChef |
-| K08 | Batch processing | Parked | PDFChef |
-| K09 | Invoice, receipt, quote | Undecided | PDFChef |
-
 ## Local AI (switched off today, parked)
 
 | Id | Screen | Stage | From |
