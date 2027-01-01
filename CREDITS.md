@@ -1,6 +1,12 @@
 # Credits
 
-PaperVault stands on other people's open work. Thank you.
+PaperVault comes from our own earlier app and stands on other people's open work. Thank you.
+
+## Where PaperVault comes from
+
+**PDF Manager**, our own Flutter app, is the start of PaperVault: its features and the way they
+behave, its password vault and automatic unlocking, its file manager, its backup formats and the
+screens approved for it.
 
 ## In the app today
 

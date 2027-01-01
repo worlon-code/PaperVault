@@ -1,4 +1,6 @@
-PaperVault includes work from other projects.
+PaperVault is the Kotlin successor of PDF Manager, the Flutter app by the same author.
+
+It includes work from other projects.
 
 Artefact (github.com/ArtefactApp/Artefact), Copyright (c) 2026 Chethan616, MIT OR Apache-2.0:
 the colours, type, motion values and design language in core-design.

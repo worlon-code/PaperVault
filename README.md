@@ -11,6 +11,9 @@ papervault@googlegroups.com. See [SUPPORT.md](SUPPORT.md) and [PRIVACY.md](PRIVA
 
 ## Credits
 
+PaperVault is the Kotlin successor of PDF Manager, our own Flutter app: the features, their
+behaviour and the backup formats come from there.
+
 The look follows [Artefact](https://github.com/ArtefactApp/Artefact), and its glass comes from
 [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by Kyant0. Thank you.
 Every work we use, with its licence, is in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
