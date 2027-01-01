@@ -142,7 +142,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\\tracks\\design\\${name(t)}.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 \`\`\`
 `).join('\n')}`);
 

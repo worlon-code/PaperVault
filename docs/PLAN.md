@@ -45,5 +45,4 @@ document edges). Check `git status` there and treat those as part of the app.
 
 - Engine proof, before stage 2 builds on it: arm64 build on this PC, APK size, and opening,
   encrypting and signing the Flutter app's test files.
-- Which PDFChef-only features to add (`references/FEATURES.md`).
 - `minSdk`: Artefact uses 29.

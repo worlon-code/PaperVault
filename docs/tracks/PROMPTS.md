@@ -16,7 +16,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\00-foundation.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 01 Backups and restore (wave 1)
@@ -32,7 +32,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\01-backup.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 02 PDF and document engine (wave 1)
@@ -48,7 +48,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\02-engine.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 03 Opening, lock, settings, updates, developer (wave 1)
@@ -64,7 +64,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\03-lock-settings.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 04 Passwords and locked PDFs (wave 2)
@@ -80,7 +80,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\04-passwords.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 05 File manager (wave 2)
@@ -96,7 +96,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\05-files.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 06 Home, library, opening files, notifications (wave 2)
@@ -112,7 +112,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\06-library.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 07 Reader and Quick Preview (wave 3)
@@ -128,7 +128,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\07-reader.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 08 PDF tools and signing (wave 4)
@@ -144,7 +144,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\08-tools.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 09 Scan and create (wave 3)
@@ -160,7 +160,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\09-scan.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 10 Word, Excel, PowerPoint (wave 4)
@@ -176,7 +176,7 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\10-office.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```
 
 ## 11 Notes, voice, photos, QR, widgets, languages (wave 3)
@@ -192,5 +192,5 @@ If you work on my Windows PC, keep builds, tools and temporary files on E: only.
 5. Write your design in docs\tracks\design\11-extras.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-The old app (passwordpdf), Artefact and PDFChef are read only.
+The old app (passwordpdf) and Artefact are read only.
 ```

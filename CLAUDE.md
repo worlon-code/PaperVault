@@ -34,11 +34,11 @@ A cloud agent sets up its own machine; the rules in this section do not apply th
 
 The work is split in `docs/tracks/`. An agent with a track works on `feat/NN-name` in its own
 worktree, may commit and push that branch, and opens a pull request into `dev-initial` without
-merging it. `D:\Repo\passwordpdf`, `Artefact` and `PDFChef` are read only.
+merging it. `D:\Repo\passwordpdf` and `D:\Repo\Artefact` are read only.
 
 ## Design
 
 - The screens were approved on 2027-01-02 (`docs/design/approved/`): build to match them. They
   follow Artefact (`docs/references/ARTEFACT.md`). A change needs the user's approval.
 - A screen must hold what the approved Flutter drawing holds (`docs/design/APPROVED-CHECK.md`).
-- Read `docs/REFERENCES.md` before copying anything from a reference project.
+- Copying third-party code or assets: keep its licence notice and add it to `NOTICE` and `CREDITS.md`.

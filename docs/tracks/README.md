@@ -24,7 +24,7 @@ or D:. This is not optional.
 
 **In the cloud:** set up the machine as you like. The E: paths and `tool/*.ps1` do not apply.
 You need JDK 17, Android SDK 36 and an NDK (Rust for the engine). The reference code comes from
-`github.com/ArtefactApp/Artefact` and `github.com/DhananjayBhosale/PDFChef`; the old app
+`github.com/ArtefactApp/Artefact`; the old app
 `worlon-code/passwordpdf` is private, so ask the user for access if your track needs it. Without
 an emulator, say which screens you could not compare, and do not claim them done. Branches,
 rules, EGM and pull requests are the same.
@@ -40,7 +40,7 @@ The table below is for this PC.
 | JDK 17, Android SDK 36, NDK 28.2 | set by `tool/env.ps1` | Shared with another project: read only |
 | Emulator | `tool/emu.ps1` | Your own, on your track's port. Never the physical phone |
 | EGM plugin | below | Required |
-| Read access | | `D:\Repo\passwordpdf` (the old app), `D:\Repo\Artefact`, `D:\Repo\PDFChef` |
+| Read access | | `D:\Repo\passwordpdf` (the old app), `D:\Repo\Artefact` |
 
 Track 02 also installs Rust. No track needs the release signing key.
 
@@ -133,6 +133,6 @@ Credits and licence notices stay in the files whatever happens to the history.
 - Before any command that edits many files, name the folder with an absolute path or
   `git -C`, and check it. A `cd` that failed once damaged the old app's repo.
 - Delete only inside your own worktree and build folder.
-- Copying Artefact or PDFChef code: keep the licence notice and add it to `NOTICE`.
+- Copying third-party code: keep the licence notice and add it to `NOTICE` and `CREDITS.md`.
 - A screen you think should differ from its picture: ask the user first.
 - Parked screens (L01 to L11, local AI) are not built.
