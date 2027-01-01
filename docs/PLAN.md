@@ -11,6 +11,7 @@
 | Signing | The same key as the Flutter releases |
 | Libraries | Free and open source only |
 | Design | New, following Artefact (`references/ARTEFACT.md`) |
+| Language | Kotlin app with a Rust engine (confirmed 2027-01-02; not all-Kotlin) |
 | PDF and document engine | Artefact's Rust engine, called from Kotlin through UniFFI |
 | AI feature | Proposed to leave out: it is switched off in the Flutter app |
 

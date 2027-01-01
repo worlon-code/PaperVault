@@ -3,6 +3,13 @@
 The app is split into 12 tracks. One agent takes one track. The screens are approved
 (2027-01-02); their pictures are in `../design/approved/`.
 
+## Kotlin and Rust
+
+Decided: Kotlin for the app, Artefact's Rust engine for PDF and office work. Track 02 owns the
+engine and the engine contracts (`core-model/.../engine/`). Other tracks code against those
+contracts and do not need Rust. Anything the engine cannot do, track 02 reports to the user
+before a library is added.
+
 ## Order
 
 | Wave | Tracks, at the same time | Starts when |
