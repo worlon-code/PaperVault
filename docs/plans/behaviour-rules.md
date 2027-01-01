@@ -16,6 +16,24 @@ the others there when you build them.**
 - Android backup and device transfer of app data are off (`data_extraction_rules.xml`).
 - Logs strip PINs, passwords, secrets and tokens before saving.
 
+## Locked PDFs (stage 2 and 3)
+
+- Try the password saved for the file, then the one it was opened with, then every other saved
+  password, before asking anyone (`password_candidates.dart`). Keep this everywhere a locked PDF
+  is opened: viewer, Quick Preview, merge, compress, ZIP and other batch work.
+- A typed password can be saved only after it opens the file. A name already used, or a password
+  already saved, is said so.
+
+## Saving and moving (all stages)
+
+- Saving a new or changed document offers two places: **app library** or **phone**. Backup files
+  still offer "Save to device" or "Share".
+
+## Security question (flutter issue 7)
+
+- Changing or resetting the question needs the fingerprint or phone PIN first (J33). The Flutter
+  app sets a new one without any check (`settings_pages.dart`, "Security question" row).
+
 ## Files and passwords (stage 2)
 
 - A password that opened a file is remembered for it (path, content hash, name) and tried first,

@@ -250,6 +250,7 @@ chips PDF*|This week
 menu All types:file|PDF:check|Word:file|Excel:grid|CSV:grid|Favorites:star
 @B20|Move to folder|Stage 2|folder_selection_dialog
 top back|Move 2 items
+seg App library*|Phone
 opt No folder, top of the library|▾ Tax, 4 items*|    2025, 2 items|▸ Bills, 9 items
 btn2 New folder
 gap
@@ -429,13 +430,14 @@ preview Invoice 0412|PDF · 2 pages · 120 KB
 btn Open
 @B47|Preview menu|Stage 2|Artefact QuickPreview
 preview Invoice 0412|PDF · 2 pages · 120 KB
-menu Share:share|Save to Downloads:file|Open with:eye
+menu Share:share|Save a copy:file|Open with:eye
 btn Open
 @B48|Preview, locked file|Stage 2|Artefact QuickPreview
 sheet Quick Preview
-big lock|Enter the password|This file is locked
+big lock|Enter the password|Your saved passwords did not open it
 field Password|
 btn Unlock
+btn2 Saved passwords
 @B49|Preview, cannot open|Stage 2|Artefact QuickPreview
 sheet Quick Preview
 big warn|Cannot show this file|It may be damaged
@@ -648,6 +650,7 @@ btn2 Cancel
 btn Rename
 @N18|Choose where to copy or move|Stage 2|new
 top x|Copy 2 files|plus
+seg App library|Phone*
 crumbs Internal storage|Documents
 row DIR|Work|12 items
 row DIR|Personal|3 items
@@ -694,6 +697,7 @@ row PDF|Tickets.pdf|90 KB
 btn Extract all
 @N25|Extract to|Stage 2|new
 top x|Extract to|plus
+seg App library|Phone*
 crumbs Internal storage|Download
 row DIR|Photos|Will be created
 btn Extract here
@@ -837,6 +841,7 @@ sheet Password required
 field Password|••••••
 row key|Save this password||on
 field Name it|Work documents
+text Saved only if it opens the file.
 btn Open
 btn2 Back to saved passwords
 @C13|Already saved|Stage 2|PasswordSelectionDialog
@@ -1041,10 +1046,12 @@ top back|Lease.pdf|search,more
 photo White pages shown dark, text light
 pagenum 1 / 4
 dock share:Share|file:Save|eye:Light pages|grid:Tools
-@E16|File needs a password|Stage 2|approved library-and-pdf
+@E16|No saved password opens it|Stage 2|approved library-and-pdf
 top back|Bank statement.pdf
-big lock|This file needs a password|
+big lock|This file needs a password|Your saved passwords did not open it
 field Password|••••••  (tap the eye to show)
+row key|Save this password||on
+field Name it|Bank statement
 btn Open
 btn2 Choose a saved password
 @E02|Viewer menu|Stage 2|viewer_file_actions
@@ -1146,6 +1153,23 @@ dialog Close without saving?
 text A draft is kept if Android or auto-lock closes the form.
 btn2 Keep editing
 danger Close
+@E24|Unlocking by itself|Stage 2|pdf_viewer_screen, password_candidates
+top back|Bank statement.pdf
+big lock|Opening|Trying your saved passwords
+prog 60|3 of 5
+@E25|Opened with a saved password|Stage 2|pdf_viewer_screen
+top back|Bank statement.pdf|search,more
+page Account statement
+toast Unlocked with "Bank statement"|
+dock share:Share|file:Save|pen:Sign|copy:Fill|grid:All tools
+@E26|Wrong password|Stage 2|password_selection_dialog
+top back|Bank statement.pdf
+sheet Password required
+field Password|••••
+note That password does not open this file
+row key|Save this password||off
+btn Open
+btn2 Back to saved passwords
 # PDF tools and signing
 @F01|All tools|Stage 3|approved password-conflicts-tools
 top back|Lease.pdf
@@ -1376,8 +1400,9 @@ btn Save copy
 @F35|Save a copy|Stage 3|viewer_file_actions
 top back|Statement.pdf
 sheet Save file
-row folder|Save to app library|Organise and sync
-row share|Save to device storage|Pick a folder
+row folder|Save to app library|Organise in app folders
+row share|Save to phone|Pick a folder on this phone
+btn2 Cancel
 @F36|Remove annotations|Stage 3|markup_sheets, _Picker
 top back|Statement.pdf
 dialog Remove annotations
@@ -1395,7 +1420,7 @@ btn2 Cancel
 top back|Statement.pdf
 page Account statement
 sheet Saved copy
-row PDF|Statement_filled.pdf|Downloads
+row PDF|Statement_filled.pdf|App library · Bank
 btn Open
 btn2 Share
 @F39|Print|Stage 3|pdf_print
@@ -1500,6 +1525,20 @@ top back|Text to PDF
 field Title|Notes
 field Text|Type or paste here
 btn Create PDF
+@F56|Save to app library|Stage 3|viewer_file_actions
+top back|Statement.pdf
+sheet Select destination folder
+field File name|Statement_filled.pdf
+opt No folder, top of the library|Bank*|Home
+btn2 New folder
+btn Save here
+@F57|Save to phone|Stage 3|viewer_file_actions
+top x|Save to phone|plus
+field File name|Statement_filled.pdf
+crumbs Internal storage|Download
+row DIR|Invoices|4 items
+row DIR|Tax|1 item
+btn Save here
 # Scan and create
 @G01|Scan studio, empty|Stage 3|ImageToPdfStudioScreen
 top back|Images to PDF
@@ -1563,7 +1602,7 @@ row lock|Password protection||off
 btn Create PDF
 @G10|PDF created|Stage 3|studio_convert
 top back|Done
-big check|PDF created|Saved in PDF Manager folder
+big check|PDF created|Saved to app library, or the folder you picked
 btn Open PDF
 btn2 Share
 btn2 Done
@@ -2006,12 +2045,17 @@ row file|Keep copies of opened files||on
 row eye|Reduce transparency||off
 row share|Opening files|Quick Preview, preferred apps|›
 row share|Export everything as ZIP||›
+@J33|Confirm before changing the question|Stage 2|passwordpdf issue 7
+top back|Lock and privacy
+sheet Confirm it is you
+big finger|Use your fingerprint or phone PIN|Needed to change or reset the security question
+btn2 Cancel
 # Feedback and states
 @M01|Message after an action|Stage 2|Artefact GlassToast
 top back|My Library
 row PDF|Statement March.pdf|240 KB|more
 gap
-toast Saved to Downloads|Open
+toast Saved to app library|Open
 @M02|Undo after removing|Stage 2|Artefact GlassToast
 top back|My Library
 row PDF|Statement April.pdf|251 KB|more
@@ -2049,14 +2093,14 @@ notif Export finished|Bank.zip · tap to open the folder
 notif Export failed|Tax.zip · tap to see why
 notif File already exists|Invoice.pdf is in 2 places · tap to choose
 gap
-# Ideas from PDFChef (not decided)
-@K01|Compare two PDFs|Undecided|PDFChef
+# Ideas from PDFChef
+@K01|Compare two PDFs|Parked|PDFChef
 top back|Compare
 row PDF|Contract v1.pdf|
 row PDF|Contract v2.pdf|
 note 14 words changed on 2 pages
 btn Show differences
-@K02|Clean hidden information|Undecided|PDFChef
+@K02|Clean hidden information|Parked|PDFChef
 top back|Clean up
 row file|Author and dates||on
 row file|Comments||on
@@ -2084,11 +2128,11 @@ top x|Make fillable|check
 page Form
 mark New text field
 dock pen*:Text|check:Box|file:Date
-@K07|Extract images|Undecided|PDFChef
+@K07|Extract images|Parked|PDFChef
 top back|Images
 files IMG:1|IMG:2|IMG:3|IMG:4
 btn Save all
-@K08|Batch processing|Undecided|PDFChef
+@K08|Batch processing|Parked|PDFChef
 top back|Batch
 opt Compress*|Protect|Watermark|Rotate
 row PDF|8 files chosen|

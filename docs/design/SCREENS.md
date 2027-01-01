@@ -194,7 +194,7 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | E01 | PDF viewer | Stage 2 | approved library-and-pdf |
 | E14 | Viewer with your most used tools | Stage 2 | approved password-conflicts-tools |
 | E15 | Dark reading | Stage 2 | approved library-and-pdf |
-| E16 | File needs a password | Stage 2 | approved library-and-pdf |
+| E16 | No saved password opens it | Stage 2 | approved library-and-pdf |
 | E02 | Viewer menu | Stage 2 | viewer_file_actions |
 | E03 | Find in document | Stage 2 | pdf_viewer_screen |
 | E04 | Go to page | Stage 2 | PageNavigationDialog |
@@ -214,6 +214,9 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | E21 | Hold on a page | Stage 3 | Artefact PageMenu |
 | E22 | Export highlights | Stage 3 | Artefact ViewerSheets |
 | E23 | XFA, close without saving | Stage 3 | XfaActivity |
+| E24 | Unlocking by itself | Stage 2 | pdf_viewer_screen, password_candidates |
+| E25 | Opened with a saved password | Stage 2 | pdf_viewer_screen |
+| E26 | Wrong password | Stage 2 | password_selection_dialog |
 
 ## PDF tools and signing
 
@@ -274,6 +277,8 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | F53 | Add a link | Stage 3 | Artefact Edit |
 | F54 | Measure | Stage 3 | Artefact QuickTools |
 | F55 | Text to PDF | Stage 3 | Artefact |
+| F56 | Save to app library | Stage 3 | viewer_file_actions |
+| F57 | Save to phone | Stage 3 | viewer_file_actions |
 
 ## Scan and create
 
@@ -377,6 +382,7 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | J30 | Wrong developer password | Stage 2 | approved developer-unlock |
 | J31 | Log settings | Stage 2 | developer_screen |
 | J32 | Reading and opening files | Stage 2 | Artefact SettingsScreen |
+| J33 | Confirm before changing the question | Stage 2 | passwordpdf issue 7 |
 
 ## Feedback and states
 
@@ -391,18 +397,18 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | M07 | Could not save | Stage 2 | new |
 | M08 | Notifications | Stage 2 | export_queue_service, main |
 
-## Ideas from PDFChef (not decided)
+## Ideas from PDFChef
 
 | Id | Screen | Stage | From |
 |---|---|---|---|
-| K01 | Compare two PDFs | Undecided | PDFChef |
-| K02 | Clean hidden information | Undecided | PDFChef |
+| K01 | Compare two PDFs | Parked | PDFChef |
+| K02 | Clean hidden information | Parked | PDFChef |
 | K03 | Remove blank pages | Undecided | PDFChef |
 | K04 | Document info | Undecided | PDFChef |
 | K05 | Header and footer | Undecided | PDFChef |
 | K06 | Make fillable | Undecided | PDFChef |
-| K07 | Extract images | Undecided | PDFChef |
-| K08 | Batch processing | Undecided | PDFChef |
+| K07 | Extract images | Parked | PDFChef |
+| K08 | Batch processing | Parked | PDFChef |
 | K09 | Invoice, receipt, quote | Undecided | PDFChef |
 
 ## Local AI (switched off today, parked)
