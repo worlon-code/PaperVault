@@ -7,7 +7,7 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 - D: holds source code only. No builds, downloads, caches or temporary files on C: or D:.
 - Dot-source `tool/env.ps1`, copy the source with `tool/sync.ps1`, and build in
-  `E:\Repo\PaperVault-build\src`. See `docs/BUILD.md`.
+  `E:\Repo\PaperVault-build\<track>\src` (`main` for the main checkout). See `docs/BUILD.md`.
 - The JDK and Android SDK in `E:\Repo\flutter` are shared with another project. Read them,
   never change them.
 - Do not run `gradlew --stop` against a shared Gradle home.
@@ -24,14 +24,19 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 ## Git
 
-- Never push or commit to `main`. Work on `dev-initial` or another branch; `main` changes only
+- Never push or commit to `main`. Without a track, work on `dev-initial`; `main` changes only
   through a pull request, and only when the user asks for one. GitHub enforces this.
 - No `Co-Authored-By` or other Claude attribution in commits or pull requests.
 
+## Parallel tracks
+
+The work is split in `docs/tracks/`. An agent with a track works on `feat/NN-name` in its own
+worktree, may commit and push that branch, and opens a pull request into `dev-initial` without
+merging it. `D:\Repo\passwordpdf`, `Artefact` and `PDFChef` are read only.
+
 ## Design
 
+- The screens were approved on 2027-01-02 (`docs/design/approved/`): build to match them. They
+  follow Artefact (`docs/references/ARTEFACT.md`). A change needs the user's approval.
 - A screen must hold what the approved Flutter drawing holds (`docs/design/APPROVED-CHECK.md`).
-
-- The app gets a new design that follows Artefact (`docs/references/ARTEFACT.md`). Drawings are in
-  `docs/design/`; get approval before building them.
 - Read `docs/REFERENCES.md` before copying anything from a reference project.

@@ -5,13 +5,14 @@
 | What | Where |
 |---|---|
 | Source | `D:\Repo\PaperVault` |
-| Build copy, Gradle home, temp | `E:\Repo\PaperVault-build` |
+| Build copy, Gradle home, temp | `E:\Repo\PaperVault-build\<track>` |
+| Rust and Cargo, shared by tracks | `E:\Repo\PaperVault-build\common` |
 | Signing key | `E:\Repo\secrets\PaperVault` |
 | JDK 17, Android SDK 36 (shared, read only) | `E:\Repo\flutter` |
 
-The engine also needs Rust, `cargo-ndk` and an Android NDK. None is installed for this project
-yet. `tool/env.ps1` keeps Rust and Cargo under `E:\Repo\PaperVault-build`. The NDK must go there
-too, not into the shared SDK.
+The engine also needs Rust and `cargo-ndk`, installed by track 02 where `tool/env.ps1` points
+(`common`). NDK 28.2 is used from the shared SDK, read only. Each checkout has its own build
+folders, named after the checkout (`PaperVault-NN-name`). `tool/emu.ps1` starts its emulator.
 
 There is no Gradle project yet; it comes with stage 1. Then:
 
@@ -23,7 +24,7 @@ There is no Gradle project yet; it comes with stage 1. Then:
 D:\Repo\PaperVault\tool\sync.ps1
 ```
 
-and run Gradle in `E:\Repo\PaperVault-build\src`.
+and run Gradle in `E:\Repo\PaperVault-build\<track>\src` (`main` for the main checkout).
 
 The Gradle project must set `android.builder.sdkDownload=false`, so that a build never adds
 components to the shared SDK.

@@ -1,6 +1,6 @@
-# Screen designs (drafts, not yet approved)
+# Screen designs
 
-355 screens, dialogs and sheets in the style of Artefact (`../references/ARTEFACT.md`).
+355 screens, dialogs and sheets, approved on 2027-01-02, in the style of Artefact (`../references/ARTEFACT.md`).
 `SCREENS.md` lists every one with its stage and where it comes from.
 
 - See them: open `index.html` in a browser. Tap through the screens, search the list, or show all
@@ -14,7 +14,6 @@ real glass (blur of what is behind, refraction, jelly stretch) is not reproduced
 
 ## Approval
 
-Nothing here is approved yet. When the user approves a section, save its picture under
-`approved/`, build from it, then compare app and drawing until they match.
-
-Still to decide: the screens in the "Ideas from PDFChef" section, and the parked AI screens.
+The user approved the screens on 2027-01-02. `approved/` holds their pictures as approved: build
+to match them. A change to a screen needs the user's approval again; then update the picture.
+K01, K02, K07, K08 and L01 to L11 are kept as designs only. K03 to K06 and K09 are undecided.
