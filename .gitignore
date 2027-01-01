@@ -1,0 +1,16 @@
+# Never commit keys
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Build output and IDE files
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+*.apk
+*.aab
