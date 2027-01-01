@@ -11,7 +11,9 @@ PDF library without the user's approval.
 On the user's PC, builds, tools and temporary files go on E: only. A cloud agent sets up its own
 machine.
 
-**Put off for later means a GitHub issue.** When the user moves a feature, a screen or a fix to
+**Anything for later must be a GitHub issue.** This covers future features, bugs you find and do
+not fix now, and checks that were not done. A note in a pull request, a document or a chat is
+not enough. When the user moves a feature, a screen or a fix to
 later, open an issue in `worlon-code/PaperVault` with the `enhancement` or `bug` label, or extend
 one that already covers it. Write it so that a new agent can start from it alone: why it waits,
 the screens and files involved, the options, what must be settled and what counts as done. The
@@ -19,7 +21,8 @@ repo is public, so put nothing private in it. Then mark the screens `Parked` in
 `docs/design/screens.js`, run `node tool/make_tracks.js`, and do not build them.
 
 Parked now: certificate-locked PDFs, lock and open (F20, F21):
-[issue 5](https://github.com/worlon-code/PaperVault/issues/5).
+[issue 5](https://github.com/worlon-code/PaperVault/issues/5); local AI (L01 to L11):
+[issue 6](https://github.com/worlon-code/PaperVault/issues/6).
 
 Use the EGM plugin to review your design before coding and your work before a pull request.
 If it is not installed, the README there says how to install it.
