@@ -10,22 +10,28 @@ library and folders, recent files, PDF viewer, forms (including XFA), redaction,
 certificate signing and certificate locking, drawn signatures, compress, repair, page tools,
 print, OCR, scanner and image to PDF, ID card layout, Word and Excel editing, in-app update.
 
-## Candidates to add (not decided)
+## From Artefact: all wanted (decided 2027-01-01)
 
-| Feature | Artefact | PDFChef |
-|---|---|---|
-| Edit existing PDF text and pictures | yes | text, beta |
-| PowerPoint view and export | yes | export, beta |
-| Read aloud, reading mode | yes | |
-| Quick Preview over other apps | yes | |
-| Tabs for open documents | yes | |
-| Notes, to-do, voice memos, mind maps, photo editor | yes | |
-| QR read and make | yes | |
-| Home-screen widgets | yes | |
-| Compare two PDFs | | yes |
-| Remove hidden info or comments, sanitize | | yes |
-| Remove blank pages | | yes |
-| Invoice, receipt, quote | | yes |
-| Make a PDF fillable | | yes |
+| Feature | Stage |
+|---|---|
+| Tabs for open documents | 2 |
+| Read aloud, reading mode | 2 |
+| Quick Preview over other apps | 2 |
+| Edit existing PDF text and pictures | 3 |
+| PowerPoint view, present and export | 4 |
+| Notes, to-do and shopping lists | 5 |
+| Voice memos | 5 |
+| Mind maps | 5 |
+| Photo editor | 5 |
+| QR read and make | 5 |
+| Home-screen widgets | 5 |
+| More languages (Artefact has twelve) | 5 |
 
-To decide with the user which of these are wanted, and in which stage.
+The parts of Artefact we already have (viewer, markup, forms, signing, page tools, Word, Excel,
+scanner, OCR, app lock) follow our own stages. Artefact has no internet permission; we need it
+for Google Drive and updates.
+
+## From PDFChef only (not decided)
+
+Compare two PDFs; remove hidden info or comments, sanitize; remove blank pages; invoice,
+receipt and quote; make a PDF fillable.

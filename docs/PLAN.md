@@ -5,7 +5,7 @@
 | Subject | Choice |
 |---|---|
 | Install | A separate app beside the Flutter one. Data moves by restoring a backup. |
-| Application ID | `com.passwordpdf.app` (proposed; fix it before the Google OAuth client is made) |
+| Application ID | `com.worloncode.papervault` (fix it before the Google OAuth client is made) |
 | Signing | The same key as the Flutter releases |
 | Libraries | Free and open source only |
 | Design | New, following Artefact (`references/ARTEFACT.md`) |
@@ -16,9 +16,13 @@
 1. **Backups.** Read and write all three formats, restore passwords, and Google Drive.
    - First proof: files made by the Flutter code from fake data open in Kotlin, and a wrong
      passphrase or a changed byte is refused.
-2. **Passwords, library, viewer.** Includes app lock (PIN, biometrics).
-3. **PDF tools and signing.** Needs a free replacement for Syncfusion PDF.
-4. **Word and Excel.**
+2. **Passwords, library, viewer.** Includes app lock (PIN, biometrics), tabs, reading mode,
+   read aloud and Quick Preview.
+3. **PDF tools and signing.** Needs a free replacement for Syncfusion PDF. Includes editing
+   existing PDF text and pictures.
+4. **Word, Excel and PowerPoint.**
+5. **Artefact's extras.** Notes, lists, voice memos, mind maps, photo editor, QR, widgets,
+   languages.
 
 ## Source to port from
 
@@ -29,6 +33,6 @@ document edges). Check `git status` there and treat those as part of the app.
 ## Open
 
 - PDF engine: Artefact's Rust engine or PdfBox-Android (`references/`). Try both in stage 3.
-- Which extra features to add (`references/FEATURES.md`).
-- The GitHub repo name (it will be public), and where releases are published.
+- Which PDFChef-only features to add (`references/FEATURES.md`).
+- Where releases are published.
 - `minSdk`: Artefact uses 29.

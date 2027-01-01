@@ -1,8 +1,8 @@
 # Checks that the password in key.properties opens the keystore and that it holds the release
 # certificate. Prints the fingerprint, never the password.
 param(
-    [string]$KeyProperties = 'E:\Repo\secrets\passwordpdf-kotlin\key.properties',
-    [string]$Keystore = 'E:\Repo\secrets\passwordpdf-kotlin\upload-keystore.jks',
+    [string]$KeyProperties = 'E:\Repo\secrets\PaperVault\key.properties',
+    [string]$Keystore = 'E:\Repo\secrets\PaperVault\upload-keystore.jks',
     [string]$Sha1 = '2C:69:F0:BA:8B:93:06:C5:1D:0F:0E:2A:66:DE:33:8F:E7:3C:83:17',
     [string]$Keytool = 'E:\Repo\flutter\jdk\bin\keytool.exe'
 )
