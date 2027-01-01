@@ -93,12 +93,17 @@ internal fun Ready(onSave: () -> Unit, onShare: () -> Unit) {
 }
 
 @Composable
+private fun DialogTitle(text: String) {
+    Text(text, style = Vault.type.title, color = Vault.colors.ink)
+}
+
+@Composable
 internal fun PasswordReview(state: BackupState) {
     val plan = state.passwordPlan ?: return
     if (state.screen == Screen.Rename) {
         val index = state.renameIndex
         var name by remember { mutableStateOf(state.choices[index] ?: plan.rows[index].entry.name) }
-        Section("Rename on import")
+        DialogTitle("Rename on import")
         Field("New key name", name) { name = it }
         SecondaryButton("Cancel", onClick = state::back)
         PrimaryButton("OK", enabled = name.isNotBlank()) {
@@ -119,11 +124,16 @@ internal fun PasswordReview(state: BackupState) {
     for ((index, local) in plan.conflicts) {
         val name = plan.rows[index].entry.name
         val action = state.choices[index]?.let { if (it == name) "Import" else "Rename to $it" } ?: "Skip"
-        BackupRow(name, "Same password as \"$local\" · $action", R.drawable.backup_key) {
+        BackupRow(
+            title = name,
+            detail = "Same password as \"$local\"",
+            icon = R.drawable.backup_key,
+            trailing = action,
+            onTrailingClick = if (index in state.choices) ({ state.choices.remove(index) }) else null,
+        ) {
             state.renameIndex = index
             state.show(Screen.Rename)
         }
-        if (index in state.choices) Chip("Skip", false) { state.choices.remove(index) }
     }
     PrimaryButton("Restore", onClick = state::restorePasswords)
 }

@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.worloncode.papervault.core.model.AppServices
+import com.worloncode.papervault.core.model.Progress
 import com.worloncode.papervault.core.ui.*
 import com.worloncode.papervault.core.design.PrimaryButton
 import com.worloncode.papervault.core.design.SecondaryButton
@@ -67,7 +68,52 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
         }
     }
     BackHandler(onBack = back)
-    Page(state.screen.title, onBack = back) {
+    val progress = jobs.firstOrNull { it.id == state.operation }?.progress
+    BackupScaffold(
+        state = state,
+        progress = progress,
+        onBack = back,
+        onPick = {
+            services.lock.exemptNextPause()
+            pick.launch(arrayOf("*/*"))
+        },
+        onSave = {
+            services.lock.exemptNextPause()
+            save.launch(state.filename)
+        },
+        onShare = {
+            try {
+                val folder = File(context.cacheDir, "backup").apply { mkdirs() }
+                val file = File(folder, state.filename)
+                file.writeBytes(checkNotNull(state.output))
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.backup", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/octet-stream"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newRawUri(state.filename, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                services.lock.exemptNextPause()
+                context.startActivity(Intent.createChooser(send, "Share backup"))
+            } catch (_: Exception) {
+                state.error = "Could not share the backup"
+            }
+        },
+        onStartFresh = { navigator.back() },
+    )
+}
+
+@Composable
+internal fun BackupScaffold(
+    state: BackupState,
+    progress: Progress?,
+    onBack: () -> Unit,
+    onPick: () -> Unit,
+    onSave: () -> Unit,
+    onShare: () -> Unit,
+    onStartFresh: () -> Unit,
+) {
+    Page(state.screen.title, onBack = onBack) {
         val content: @Composable () -> Unit = {
             state.error?.let { Warning(it) }
             when (state.screen) {
@@ -75,35 +121,12 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
                     MessageState("Coming from PDF Manager?", "Restore your backup from Google Drive or a file")
                     PrimaryButton("Restore from Google Drive") { state.show(Screen.Connect) }
                     SecondaryButton("Restore from a file") { state.show(Screen.Pick) }
-                    SecondaryButton("Start fresh") { navigator.back() }
+                    SecondaryButton("Start fresh", onClick = onStartFresh)
                 }
                 Screen.Home -> Home(state)
-                Screen.Pick -> Picker(state) {
-                    services.lock.exemptNextPause()
-                    pick.launch(arrayOf("*/*"))
-                }
+                Screen.Pick -> Picker(state, onPick)
                 Screen.Create, Screen.Open, Screen.DrivePhrase -> Passphrase(state)
-                Screen.Ready -> Ready(onSave = {
-                    services.lock.exemptNextPause()
-                    save.launch(state.filename)
-                }, onShare = {
-                    try {
-                        val folder = File(context.cacheDir, "backup").apply { mkdirs() }
-                        val file = File(folder, state.filename)
-                        file.writeBytes(checkNotNull(state.output))
-                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.backup", file)
-                        val send = Intent(Intent.ACTION_SEND).apply {
-                            type = "application/octet-stream"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            clipData = ClipData.newRawUri(state.filename, uri)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        services.lock.exemptNextPause()
-                        context.startActivity(Intent.createChooser(send, "Share backup"))
-                    } catch (_: Exception) {
-                        state.error = "Could not share the backup"
-                    }
-                })
+                Screen.Ready -> Ready(onSave = onSave, onShare = onShare)
                 Screen.Damaged -> {
                     StatusIcon(R.drawable.backup_warning)
                     MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", state::back)
@@ -111,7 +134,6 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
                 Screen.Passwords, Screen.Rename -> PasswordReview(state)
                 Screen.Documents, Screen.Choose, Screen.Replace, Screen.Restored -> LibraryReview(state)
                 Screen.Working -> {
-                    val progress = jobs.firstOrNull { it.id == state.operation }?.progress
                     MessageState(state.workTitle, "Do not close the app")
                     LoadingState(progress?.current.orEmpty(), progress?.takeIf { it.total > 0 }?.let { it.done.toFloat() / it.total })
                     SecondaryButton("Cancel", onClick = state::back)
@@ -128,7 +150,7 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
         when (state.screen) {
             Screen.Create, Screen.Ready, Screen.Open, Screen.Rename, Screen.Replace,
             Screen.Signatures, Screen.Delete, Screen.DrivePhrase, Screen.Disconnect -> {
-                Dialog(onDismissRequest = back) {
+                Dialog(onDismissRequest = onBack) {
                     GlassSurface(Panel, Modifier.fillMaxWidth(), fill = Vault.colors.frost) {
                         Column(
                             Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
@@ -138,7 +160,7 @@ private fun BackupFlow(navigator: Navigator, services: AppServices, welcome: Boo
                 }
             }
             Screen.Parts, Screen.Confirm -> VaultSheet(
-                if (state.screen == Screen.Parts) "What to restore" else "Confirm it is you", back,
+                if (state.screen == Screen.Parts) "What to restore" else "Confirm it is you", onBack,
             ) { content() }
             else -> content()
         }

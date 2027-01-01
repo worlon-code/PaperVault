@@ -13,7 +13,14 @@ import androidx.compose.ui.unit.dp
 import com.worloncode.papervault.core.design.*
 
 @Composable
-internal fun BackupRow(title: String, detail: String?, icon: Int, onClick: () -> Unit) {
+internal fun BackupRow(
+    title: String,
+    detail: String?,
+    icon: Int,
+    trailing: String = "›",
+    onTrailingClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     GlassSurface(Panel, Modifier.fillMaxWidth().pressable(onClick = onClick)) {
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -27,7 +34,8 @@ internal fun BackupRow(title: String, detail: String?, icon: Int, onClick: () ->
                 Text(title, style = Vault.type.bodyStrong, color = Vault.colors.ink)
                 if (detail != null) Text(detail, style = Vault.type.caption, color = Vault.colors.inkSoft)
             }
-            Text("›", style = Vault.type.body, color = Vault.colors.inkSoft)
+            val trailingMod = if (onTrailingClick != null) Modifier.pressable(onClick = onTrailingClick).padding(horizontal = 4.dp, vertical = 2.dp) else Modifier
+            Text(trailing, trailingMod, style = if (trailing == "›") Vault.type.body else Vault.type.caption, color = Vault.colors.inkSoft)
         }
     }
 }
