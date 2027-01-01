@@ -27,7 +27,7 @@ const T = [
       'Navigation: one route per screen group, each opening a placeholder, so tracks only replace their own.',
       'Room database with the tables in `docs/BACKUP-FORMATS.md`, and the Keystore key that locks passwords.',
       'Shared pieces in `core-ui`: messages with Undo, loading, empty and error states, the save sheets, file options menu.',
-      'CI: build and test every pull request.'],
+      'Make the Gradle project meet `docs/RELEASE.md`, so that the CI and release workflows pass.'],
     done: ['The app opens on the emulator and reaches every placeholder.', 'Another track can add a screen without editing a shared file.'] },
   { n: '01', slug: 'backup', title: 'Backups and restore', wave: 1, after: '00 first pull request (the skeleton); contracts before the screens', modules: '`core-backup` (plain Kotlin), `feature-backup`',
     goal: 'Everything in the old app\'s local and Google Drive backups comes back.', spec: 'docs/plans/stage-1-backups.md',
@@ -40,7 +40,7 @@ const T = [
     done: ['Other tracks can use `PdfEngine` from a built artifact without installing Rust, or the build says exactly what to install.'] },
   { n: '03', slug: 'lock-settings', title: 'Opening, lock, settings, updates, developer', wave: 1, after: '00', modules: '`feature-lock`, `feature-settings`',
     goal: 'The app opens, locks and is set up as the old one, in the new look.', spec: 'docs/plans/behaviour-rules.md (Lock and privacy, Updates, Security question)',
-    needs: ['**Ask the user** how the developer password check is provided (a build secret; the repo is public, so never commit it or its hash) and where releases are published.'],
+    needs: ['**Ask the user** how the developer password check is provided (a build secret; the repo is public, so never commit it or its hash).', 'Releases are GitHub Releases on this repo (`docs/RELEASE.md`): the update check reads them.'],
     done: ['PIN, fingerprint, auto-lock and the security question behave as the rules say, with tests.'] },
   { n: '04', slug: 'passwords', title: 'Passwords and locked PDFs', wave: 2, after: '00; 01 for backup and restore buttons', modules: '`feature-passwords`',
     goal: 'The password vault, and saved passwords opening locked PDFs by themselves.', spec: 'docs/plans/behaviour-rules.md (Locked PDFs, Lock and privacy)',
@@ -126,22 +126,23 @@ ${mine.map(s => `| ${s.id} | ${s.name} | ${s.from} |`).join('\n')}
 
 fs.writeFileSync(path.join(out, 'PROMPTS.md'), `# Start prompts
 
-Give one block to one agent (Claude Code, Codex or another that can run commands on this PC).
+Give one block to one agent (Claude Code, Codex or another that can run commands), on this PC or in the cloud.
 Start a wave only when the pull requests it waits for are merged into \`dev-initial\`.
 
 ${T.map(t => `## ${t.n} ${t.title} (wave ${t.wave})
 
 \`\`\`text
-You are building track ${t.n} (${t.title}) of PaperVault, an Android app in Kotlin. Work on this Windows PC.
+You are building track ${t.n} (${t.title}) of PaperVault, an Android app in Kotlin (github.com/worlon-code/PaperVault, branch dev-initial).
+If you work on my Windows PC, keep builds, tools and temporary files on E: only. If you work in the cloud, set up the machine your way (see the README).
 
-1. Read, in this order: D:\\Repo\\PaperVault\\AGENTS.md, docs\\tracks\\README.md, docs\\tracks\\${name(t)}.md and every file they point to.
-2. Do the setup in the README for your track: EGM installed, your own worktree D:\\Repo\\PaperVault-${name(t)} on branch feat/${name(t)}, build folders and emulator.
+1. Read, in this order: AGENTS.md, docs/tracks/README.md, docs/tracks/${name(t)}.md and every file they point to (on my PC the repo is D:\\Repo\\PaperVault).
+2. Do the setup in the README: EGM installed, your own branch feat/${name(t)} (on my PC also your own worktree D:\\Repo\\PaperVault-${name(t)}, build folders and emulator).
 3. Check "Start after" (${t.after}). If that work is not merged into dev-initial, stop and tell me.
 4. Ask me, in one message, for anything listed under "Ask the user" before you need it.
 5. Write your design in docs\\tracks\\design\\${name(t)}.md, review it with EGM, fix it, then build.
 6. Commit and push your branch as you go. When done, run the EGM review again and open a pull request into dev-initial. Never merge it, never touch main.
 
-D:\\Repo\\passwordpdf, D:\\Repo\\Artefact and D:\\Repo\\PDFChef are read only.
+The old app (passwordpdf), Artefact and PDFChef are read only.
 \`\`\`
 `).join('\n')}`);
 

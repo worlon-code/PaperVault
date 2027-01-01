@@ -3,7 +3,9 @@
 Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Read
 `docs/PLAN.md` first, then `docs/BACKUP-FORMATS.md` before touching backup code.
 
-## Builds and tools: E: only
+## Builds and tools: E: only (on the user's PC)
+
+A cloud agent sets up its own machine; the rules in this section do not apply there.
 
 - D: holds source code only. No builds, downloads, caches or temporary files on C: or D:.
 - Dot-source `tool/env.ps1`, copy the source with `tool/sync.ps1`, and build in

@@ -16,11 +16,25 @@ The app is split into 12 tracks. One agent takes one track. The screens are appr
 At most **three agents at once** on this PC: it has 16 GB of memory, and a build with an
 emulator takes much of it.
 
+## On this PC or in the cloud
+
+**On this PC: use E: for everything but source.** Builds, Gradle, Rust, emulators, downloads and
+temporary files go under `E:\Repo\PaperVault-build`, through `tool/env.ps1`. Nothing on C:
+or D:. This is not optional.
+
+**In the cloud:** set up the machine as you like. The E: paths and `tool/*.ps1` do not apply.
+You need JDK 17, Android SDK 36 and an NDK (Rust for the engine). The reference code comes from
+`github.com/ArtefactApp/Artefact` and `github.com/DhananjayBhosale/PDFChef`; the old app
+`worlon-code/passwordpdf` is private, so ask the user for access if your track needs it. Without
+an emulator, say which screens you could not compare, and do not claim them done. Branches,
+rules, EGM and pull requests are the same.
+
+The table below is for this PC.
+
 ## What you need before starting
 
 | Thing | Check | Notes |
 |---|---|---|
-| This Windows PC | | A cloud agent cannot do this: paths, SDK and reference code are local |
 | Git and GitHub CLI, signed in | `gh auth status` | If signed out, ask the user to run `gh auth login` |
 | Node | `node --version` | For the screen viewer |
 | JDK 17, Android SDK 36, NDK 28.2 | set by `tool/env.ps1` | Shared with another project: read only |
@@ -64,7 +78,7 @@ the review: say so instead of skipping it.
 
 ## Set up your track
 
-Replace `NN-name` with your track's.
+On this PC (in the cloud, clone the repo and branch from `origin/dev-initial`). Replace `NN-name` with your track's.
 
 ```powershell
 git -C D:\Repo\PaperVault fetch origin
@@ -96,7 +110,8 @@ Build in `E:\Repo\PaperVault-build\NN-name\src`, never on D:. Start your emulato
    `egm` fresh reviewers for the comparison.
 5. **Review the result** with EGM: the code against your design, the screens and
    `docs/plans/behaviour-rules.md`.
-6. **Pull request** into `dev-initial`: what is done, what is not, how you tested it. Do not
+6. **CI** must pass (`.github/workflows/ci.yml`). Releases: `../RELEASE.md`.
+7. **Pull request** into `dev-initial`: what is done, what is not, how you tested it. Do not
    merge it.
 
 ## Rules

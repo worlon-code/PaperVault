@@ -21,7 +21,8 @@ The app opens, locks and is set up as the old one, in the new look.
 
 ## Before you start
 
-- **Ask the user** how the developer password check is provided (a build secret; the repo is public, so never commit it or its hash) and where releases are published.
+- **Ask the user** how the developer password check is provided (a build secret; the repo is public, so never commit it or its hash).
+- Releases are GitHub Releases on this repo (`docs/RELEASE.md`): the update check reads them.
 
 ## Done when
 

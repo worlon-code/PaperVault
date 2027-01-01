@@ -30,7 +30,7 @@ A PaperVault that builds, starts and navigates, with the shared look and the con
 4. Navigation: one route per screen group, each opening a placeholder, so tracks only replace their own.
 5. Room database with the tables in `docs/BACKUP-FORMATS.md`, and the Keystore key that locks passwords.
 6. Shared pieces in `core-ui`: messages with Undo, loading, empty and error states, the save sheets, file options menu.
-7. CI: build and test every pull request.
+7. Make the Gradle project meet `docs/RELEASE.md`, so that the CI and release workflows pass.
 
 ## Done when
 
