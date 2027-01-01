@@ -1,0 +1,32 @@
+# Plan
+
+## Decided (2027-01-01)
+
+| Subject | Choice |
+|---|---|
+| Install | A separate app beside the Flutter one. Data moves by restoring a backup. |
+| Application ID | `com.passwordpdf.app` (proposed; fix it before the Google OAuth client is made) |
+| Signing | The same key as the Flutter releases |
+| Libraries | Free and open source only |
+| Design | New, from a sample the user will supply |
+| AI feature | Proposed to leave out: it is switched off in the Flutter app |
+
+## Stages
+
+1. **Backups.** Read and write all three formats, restore passwords, and Google Drive.
+   - First proof: files made by the Flutter code from fake data open in Kotlin, and a wrong
+     passphrase or a changed byte is refused.
+2. **Passwords, library, viewer.** Includes app lock (PIN, biometrics).
+3. **PDF tools and signing.** Needs a free replacement for Syncfusion PDF.
+4. **Word and Excel.**
+
+## Source to port from
+
+`D:\Repo\passwordpdf`, branch `experimental_flutter_upgrade`, version 1.4.0+150. On
+2027-01-01 it had uncommitted changes (scanner, image enhancement, update installer,
+document edges). Check `git status` there and treat those as part of the app.
+
+## Open
+
+- Reference repos for PDF work and the design sample (`docs/REFERENCES.md`).
+- Whether this repo gets a GitHub remote, and where releases are published.

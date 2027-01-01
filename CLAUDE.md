@@ -1,0 +1,30 @@
+# passwordpdf-kotlin
+
+Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Read
+`docs/PLAN.md` first, then `docs/BACKUP-FORMATS.md` before touching backup code.
+
+## Builds and tools: E: only
+
+- D: holds source code only. No builds, downloads, caches or temporary files on C: or D:.
+- Dot-source `tool/env.ps1`, copy the source with `tool/sync.ps1`, and build in
+  `E:\Repo\passwordpdf-kotlin-build\src`. See `docs/BUILD.md`.
+- The JDK and Android SDK in `E:\Repo\flutter` are shared with another project. Read them,
+  never change them.
+- Do not run `gradlew --stop` against a shared Gradle home.
+- Do not delete existing files on C: without asking.
+
+## Keys
+
+- Signing key and `key.properties`: `E:\Repo\secrets\passwordpdf-kotlin`. Never copy them into
+  the repo, print their contents or commit them.
+
+## Git
+
+- Work on `dev-initial`. Do not commit straight to `main`.
+- No `Co-Authored-By` or other Claude attribution in commits or pull requests.
+
+## Design
+
+- The app gets a new design, based on a sample the user will supply. Draw screens and get
+  approval before building them.
+- Check the licence of any reference repo before reusing its code.
