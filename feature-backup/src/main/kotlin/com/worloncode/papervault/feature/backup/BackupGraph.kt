@@ -161,7 +161,15 @@ internal fun BackupScaffold(
                 Screen.Summary -> {
                     StatusIcon(R.drawable.backup_done)
                     MessageState("Restore finished")
-                    for ((name, message) in state.summary) VaultRow(name, message) {}
+                    for ((name, message) in state.summary) {
+                        val icon = when {
+                            message.contains("Could not", ignoreCase = true) -> R.drawable.backup_warning
+                            name.contains("Password", ignoreCase = true) -> R.drawable.backup_key
+                            name.contains("Document", ignoreCase = true) -> R.drawable.backup_file
+                            else -> R.drawable.backup_pen
+                        }
+                        BackupRow(name, message, icon, trailing = "") {}
+                    }
                     PrimaryButton("Done", onClick = state::back)
                 }
                 else -> DriveScreens(state)
@@ -193,7 +201,7 @@ private val Screen.title: String
         Screen.Home -> "Backup and restore"
         Screen.Create, Screen.Ready -> "Backup"
         Screen.Pick -> "Pick a backup file"
-        Screen.Open, Screen.Damaged, Screen.Restored, Screen.Summary -> "Restore"
+        Screen.Open, Screen.Damaged, Screen.Restored -> "Restore"
         Screen.Passwords, Screen.Rename, Screen.Documents, Screen.Replace -> "Review restore"
         Screen.Choose -> "Choose items"
         else -> "Google Drive"

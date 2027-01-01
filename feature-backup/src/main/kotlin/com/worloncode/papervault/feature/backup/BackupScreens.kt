@@ -289,18 +289,18 @@ internal fun DriveScreens(state: BackupState) {
         Screen.Parts -> {
             val data = state.cloud ?: return
             val available = buildList {
-                if (data.documents != null) add("Documents and settings")
-                if (data.passwords != null) add("Passwords")
-                if (data.signature != null || data.certificate != null) add("Digital signature")
-                if (data.drawn != null) add("Drawn signatures")
+                if (data.documents != null) add("Documents and settings" to R.drawable.backup_file)
+                if (data.passwords != null) add("Passwords" to R.drawable.backup_key)
+                if (data.signature != null || data.certificate != null) add("Digital signature" to R.drawable.backup_pen)
+                if (data.drawn != null) add("Drawn signatures" to R.drawable.backup_pen)
             }
-            for (part in available) Option(part, part in state.parts) {
+            for ((part, icon) in available) Option(part, part in state.parts, icon = icon) {
                 state.parts = if (part in state.parts) state.parts - part else state.parts + part
             }
             PrimaryButton("Restore", enabled = state.parts.isNotEmpty(), onClick = state::restoreParts)
         }
         Screen.Delete -> {
-            Section("Delete selected (${state.removing.size})?")
+            DialogTitle("Delete selected (${state.removing.size})?")
             if (state.removing.any { !it.here }) Warning("A selected backup was made by another phone.")
             for (backup in state.removing) Detail(backup.file.name)
             Detail("They are removed from Google Drive for good.")
