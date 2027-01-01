@@ -137,6 +137,7 @@ internal fun BackupScaffold(
             state.error?.let { Warning(it) }
             when (state.screen) {
                 Screen.Welcome -> {
+                    StatusIcon(R.drawable.backup_cloud)
                     MessageState("Coming from PDF Manager?", "Restore your backup from Google Drive or a file")
                     PrimaryButton("Restore from Google Drive") { state.show(Screen.Connect) }
                     SecondaryButton("Restore from a file") { state.show(Screen.Pick) }
