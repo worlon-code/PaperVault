@@ -1309,12 +1309,12 @@ sheet Signatures
 row check|Signed by A. Rao|Not changed since signing
 row warn|Signed by B. Das|Changed after signing
 btn2 Close
-@F20|Lock for a person|Stage 3|certificate_unlock, pdf_pubsec
+@F20|Lock for a person|Parked|certificate_unlock, pdf_pubsec
 top back|Lock with certificate
 row key|recipient.cer|Only this person can open it|x
 btn2 Choose certificate
 btn Save locked copy
-@F21|Open a certificate-locked file|Stage 3|certificate_unlock
+@F21|Open a certificate-locked file|Parked|certificate_unlock
 top back|Locked.pdf
 big lock|Locked to a certificate|Open it with your certificate
 btn Choose certificate

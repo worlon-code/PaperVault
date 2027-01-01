@@ -10,7 +10,7 @@
 - **Forms:** fill, tap-to-fill boxes, flatten, XFA.
 - **Sign:** drawn signatures and manager, own certificate (create, import, back up), sign with
   a `.p12`, visible or hidden, check signatures.
-- **Protect:** password on and off, lock for a certificate, open certificate-locked files, redact.
+- **Protect:** password on and off, redact. Certificate-locked files (lock and open, F20 and F21) are a later feature: issue 5.
 - **Convert and fix:** compress (also to a target size), export pages as images or text, PDF to
   Word, repair, print, attachments.
 - **Scan:** camera, gallery, edges and crop, filters, ID card, OCR, page settings, searchable PDF.
