@@ -13,6 +13,10 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 - Do not run `gradlew --stop` against a shared Gradle home.
 - Do not delete existing files on C: without asking.
 
+## Testing
+
+- Test on the emulator. The physical phone is used by another repo.
+
 ## Keys
 
 - Signing key and `key.properties`: `E:\Repo\secrets\passwordpdf-kotlin`. Never copy them into

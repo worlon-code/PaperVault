@@ -67,6 +67,10 @@ same passphrase. `signature` is a `.p12` still locked with its own password. `dr
 
 - Scope `https://www.googleapis.com/auth/drive.appdata`, space `appDataFolder`.
 - Name: `<package>~<UTC time>~<device model>~<device id>.ppdfbak`.
+- The time field is ISO-8601 UTC with `-` and `:` removed. Parse it; do not assume how many
+  digits the fraction has.
+- Older names have fewer than four `~` parts (no device). List and restore them as from an
+  unknown device, and never delete them.
 - The old package is `com.passwordpdf.passwordpdf_manager`. List both its files and the new
   app's, and order them by the time field, not the whole name.
 - Keep the newest 3 of this phone's own backups. Never delete the old app's.
