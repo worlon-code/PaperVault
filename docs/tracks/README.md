@@ -116,9 +116,7 @@ Build in `E:\Repo\PaperVault-build\NN-name\src`, never on D:. Start your emulato
 
 ## Merging
 
-Tracks merge into `dev-initial`. After the foundation is merged, the user wants it brought to
-`main` as one squashed commit and the development branch started afresh; ask before doing it.
-Credits and licence notices stay in the files whatever happens to the history.
+Tracks merge into `dev-initial` through pull requests. `main` changes only when the user asks.
 
 ## Rules
 
