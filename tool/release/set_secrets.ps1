@@ -37,6 +37,10 @@ foreach ($name in 'storePassword', 'keyPassword', 'keyAlias') {
     if (-not $values[$name]) { throw "$name is missing from $KeyProperties" }
 }
 
+
+# Nothing is uploaded unless the password opens the keystore and the certificate is the release one.
+& "$PSScriptRoot\check_key.ps1" -KeyProperties $KeyProperties -Keystore $Keystore
+
 $env:GH_CONFIG_DIR = "$ToolDir\config"
 # Secrets go to gh on standard input, so they never appear in a command line.
 $OutputEncoding = New-Object System.Text.UTF8Encoding $false

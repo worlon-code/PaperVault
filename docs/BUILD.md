@@ -1,4 +1,4 @@
-# Building and signing
+﻿# Building and signing
 
 ## Where things live
 
@@ -31,14 +31,14 @@ reads it from `PPDF_KEY_PROPERTIES`, which `tool/env.ps1` sets.
 
 A signed APK must carry certificate SHA-1 `2c69f0ba8b9306c51d0f0e2a66de338fe73c8317`.
 
-That fingerprint is the one the Flutter release check requires. It has not yet been read from
-this copy of the keystore. To check (it asks for the store password):
+That fingerprint is the one the Flutter release check requires. To check that the password opens the
+keystore and that the certificate matches (`set_secrets.ps1` does this first):
 
 ```powershell
-& E:\Repo\flutter\jdk\bin\keytool.exe -list -v -keystore E:\Repo\secrets\passwordpdf-kotlin\upload-keystore.jks
+D:\Repo\passwordpdf-kotlin\tool\release\check_key.ps1
 ```
 
-The key now exists in `D:\Quick Share` and `E:\Repo\secrets`. Keep a third copy off this PC.
+Keep a copy of the key off this PC.
 
 ## GitHub secrets
 

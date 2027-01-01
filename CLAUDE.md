@@ -29,6 +29,6 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 ## Design
 
-- The app gets a new design, based on a sample the user will supply. Draw screens and get
-  approval before building them.
-- Check the licence of any reference repo before reusing its code.
+- The app gets a new design that follows Artefact (`docs/references/ARTEFACT.md`). Draw screens
+  and get approval before building them.
+- Read `docs/REFERENCES.md` before copying anything from a reference project.

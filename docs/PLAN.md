@@ -8,7 +8,7 @@
 | Application ID | `com.passwordpdf.app` (proposed; fix it before the Google OAuth client is made) |
 | Signing | The same key as the Flutter releases |
 | Libraries | Free and open source only |
-| Design | New, from a sample the user will supply |
+| Design | New, following Artefact (`references/ARTEFACT.md`) |
 | AI feature | Proposed to leave out: it is switched off in the Flutter app |
 
 ## Stages
@@ -28,5 +28,7 @@ document edges). Check `git status` there and treat those as part of the app.
 
 ## Open
 
-- Reference repos for PDF work and the design sample (`docs/REFERENCES.md`).
-- Whether this repo gets a GitHub remote, and where releases are published.
+- PDF engine: Artefact's Rust engine or PdfBox-Android (`references/`). Try both in stage 3.
+- Which extra features to add (`references/FEATURES.md`).
+- The GitHub repo name (it will be public), and where releases are published.
+- `minSdk`: Artefact uses 29.
