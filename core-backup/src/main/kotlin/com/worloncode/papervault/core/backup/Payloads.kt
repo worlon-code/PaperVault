@@ -102,17 +102,21 @@ object Payloads {
     }
 
     private fun document(item: JsonObject): LibraryItem {
-        fun text(key: String) = item[key]?.jsonPrimitive?.contentOrNull
+        fun text(key: String) = if (item[key] == null || item[key] == JsonNull) null else item.string(key)
         fun flag(key: String) = item[key]?.jsonPrimitive?.boolean ?: false
         return LibraryItem(
             id = item.string("id").also { require(it.isNotEmpty()) },
             name = item.string("name"),
-            isFolder = item.string("type").endsWith(".folder"),
+            isFolder = when (item.string("type")) {
+                "DocumentItemType.folder" -> true
+                "DocumentItemType.file" -> false
+                else -> error("Unknown document type")
+            },
             sourcePath = text("sourcePath") ?: text("filePath"),
             parentId = text("parentId"),
             size = item["size"]?.jsonPrimitive?.long ?: 0,
-            createdAt = item.time("createdAt") ?: 0,
-            modifiedAt = item.time("modifiedAt") ?: 0,
+            createdAt = requireNotNull(item.time("createdAt")),
+            modifiedAt = requireNotNull(item.time("modifiedAt")),
             addedAt = item.time("addedAt"),
             lastSynced = item.time("lastSynced"),
             favorite = flag("isFavorite"),

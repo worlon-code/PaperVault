@@ -16,6 +16,8 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
+class BackupMemoryError : Exception("Not enough memory to process this backup")
+
 class BackupFiles : BackupCodec {
     private companion object {
         val random = SecureRandom()
@@ -62,7 +64,11 @@ class BackupFiles : BackupCodec {
     )
 
     private suspend fun <T> process(block: () -> T): T = withContext(Dispatchers.Default) {
-        lock.withLock { block() }
+        try {
+            lock.withLock { block() }
+        } catch (_: OutOfMemoryError) {
+            throw BackupMemoryError()
+        }
     }
 
     private suspend fun <T> read(file: ByteArray, block: () -> T): T = process {
@@ -72,8 +78,6 @@ class BackupFiles : BackupCodec {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            throw BackupUnreadable()
-        } catch (_: OutOfMemoryError) {
             throw BackupUnreadable()
         }
     }

@@ -4,6 +4,8 @@ import com.worloncode.papervault.core.model.*
 import kotlinx.coroutines.flow.first
 import java.util.UUID
 
+class ImportFailure(val saved: Int) : Exception("Some passwords could not be restored")
+
 class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPassword>) {
     val conflicts = mutableMapOf<Int, String>()
 
@@ -26,12 +28,13 @@ class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPasswor
 
     suspend fun apply(choices: Map<Int, String> = emptyMap()): Int {
         val known = snapshot().associate { it.entry.name to it.secret }.toMutableMap()
+        val originalSecrets = known.values.toSet()
         var count = 0
         for ((index, row) in rows.withIndex()) {
             val name = row.entry.name
             if (known[name] == row.secret) continue
             if (index in conflicts && index !in choices) continue
-            if (name !in known && row.secret in known.values && index !in choices) continue
+            if (name !in known && row.secret in originalSecrets && index !in choices) continue
             val wanted = choices[index] ?: name
             require(wanted.isNotBlank())
             var candidate = wanted
@@ -39,7 +42,14 @@ class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPasswor
             while (true) {
                 if (known[candidate] == row.secret) break
                 if (candidate !in known) {
-                    when (vault.import(row.entry.copy(name = candidate), row.secret)) {
+                    val result = try {
+                        vault.import(row.entry.copy(name = candidate), row.secret)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        throw ImportFailure(count)
+                    }
+                    when (result) {
                         is SaveResult.Saved -> {
                             known[candidate] = row.secret
                             count++
@@ -47,7 +57,7 @@ class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPasswor
                         }
                         SaveResult.NameTaken -> Unit
                         is SaveResult.AlreadySaved -> break
-                        SaveResult.Unavailable -> error("The phone key is unavailable")
+                        SaveResult.Unavailable -> throw ImportFailure(count)
                     }
                 }
                 candidate = "$wanted (${suffix++})"
@@ -126,10 +136,15 @@ class LibraryPlan(private val local: List<LibraryItem>, val data: DocumentBackup
     }
 
     suspend fun apply(library: LibraryStore, selected: Set<String>? = null, replace: Boolean = false): LibraryUndo {
-        require(!replace || !data.incomplete)
+        require(!replace || (!data.incomplete && data.items.isNotEmpty()))
         check(library.all() == local) { "Review the changed library again" }
-        val next = if (replace) data.items else result(selected)
-        val before = library.replaceAll(next)
-        return LibraryUndo(before, next)
+        val next = if (replace) ordered.map { item ->
+            val current = matches[item.id] ?: item
+            current.copy(id = parents.getValue(item.id), name = item.name, parentId = parents[item.parentId])
+        }.distinctBy { it.id } else result(selected)
+        if (replace) return LibraryUndo(library.replaceAll(next), next)
+        val changes = next.filter { it !in local }
+        if (changes.isNotEmpty()) library.put(changes)
+        return LibraryUndo(local, library.all())
     }
 }

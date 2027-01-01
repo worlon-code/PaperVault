@@ -24,6 +24,24 @@ class RestoreTest {
         assertEquals("1", plan.snapshot().last().secret)
     }
 
+    @Test fun twoNamesForOneSecret() = runBlocking {
+        val vault = FakeVault()
+        val plan = PasswordPlan(vault, listOf(row("First", "same"), row("Second", "same"))).review()
+        assertEquals(2, plan.apply())
+    }
+
+    @Test fun reportsPartialImport() = runBlocking {
+        val store = FakeVault()
+        val vault = object : PasswordVault by store {
+            override suspend fun import(entry: PasswordEntry, value: String): SaveResult =
+                if (entry.name == "b") SaveResult.Unavailable else store.import(entry, value)
+        }
+        val plan = PasswordPlan(vault, listOf(row("a", "1"), row("b", "2"))).review()
+        val failure = runCatching { plan.apply() }.exceptionOrNull() as ImportFailure
+        assertEquals(1, failure.saved)
+        assertEquals("a", plan.snapshot().single().entry.name)
+    }
+
     @Test fun selectionAndUndo() = runBlocking {
         val library = FakeLibrary()
         val old = LibraryItem("1", "Old", true)
@@ -39,7 +57,7 @@ class RestoreTest {
         assertNotEquals("1", merged.last().parentId)
         assertEquals(merged[1].id, merged.last().parentId)
         val undo = plan.apply(library, replace = true)
-        assertEquals(listOf(folder, file), library.all())
+        assertEquals(listOf(folder.copy(id = merged[1].id), file.copy(parentId = merged[1].id)), library.all())
         assertTrue(undo.restore(library))
         assertEquals(listOf(old), library.all())
         assertFalse(undo.restore(library))
@@ -47,7 +65,7 @@ class RestoreTest {
 
     @Test fun rejectStaleAndIncompleteReview() = runBlocking {
         val library = FakeLibrary()
-        val data = DocumentBackup(emptyList(), emptyList(), emptyMap(), false)
+        val data = DocumentBackup(listOf(LibraryItem("2", "Incoming", true)), emptyList(), emptyMap(), false)
         val plan = LibraryPlan(library.all(), data)
         library.put(listOf(LibraryItem("1", "New", true)))
         assertTrue(runCatching { plan.apply(library, replace = true) }.isFailure)
