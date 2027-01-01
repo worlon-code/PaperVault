@@ -70,7 +70,7 @@ internal fun Passphrase(state: BackupState) {
         state.kind == BackupKind.Documents -> 8
         else -> 1
     }
-    Section("Backup passphrase")
+    DialogTitle("Backup passphrase")
     if (creating) Detail("Drive: 12 characters or more. Documents file: 8 or more. It cannot be recovered.")
     Field("Passphrase", key, true) { key = it }
     if (creating && state.screen == Screen.Create) Field("Confirm passphrase", confirm, true) { confirm = it }
@@ -308,12 +308,15 @@ internal fun DriveScreens(state: BackupState) {
             SecondaryButton("Cancel", onClick = state::back)
             PrimaryButton("Delete", danger = true, enabled = state.removing.isNotEmpty(), onClick = state::delete)
         }
-        Screen.Offline -> MessageState("Google did not answer", "Check the connection", "Try again") {
-            state.show(Screen.Confirm)
-            state.connect()
+        Screen.Offline -> {
+            StatusIcon(R.drawable.backup_warning)
+            MessageState("Google did not answer", "Check the connection", "Try again") {
+                state.show(Screen.Confirm)
+                state.connect()
+            }
         }
         Screen.Disconnect -> {
-            Section("Disconnect Google Drive?")
+            DialogTitle("Disconnect Google Drive?")
             Detail("Removing access in your Google account may delete the backups.")
             SecondaryButton("Cancel", onClick = state::back)
             PrimaryButton("Disconnect", danger = true, onClick = state::disconnect)
