@@ -24,7 +24,8 @@ Native Android (Kotlin) rewrite of the Flutter app in `D:\Repo\passwordpdf`. Rea
 
 ## Git
 
-- Work on `dev-initial`. Do not commit straight to `main`.
+- Never push or commit to `main`. Work on `dev-initial` or another branch; `main` changes only
+  through a pull request, and only when the user asks for one. GitHub enforces this.
 - No `Co-Authored-By` or other Claude attribution in commits or pull requests.
 
 ## Design
