@@ -1,0 +1,289 @@
+﻿# Screen list
+
+Made from `screens.js`. "From" is the Flutter screen or the project the idea comes from.
+
+## Opening and lock
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| A01 | Opening | Stage 2 | animated_splash_logo |
+| A02 | Welcome | Stage 2 | Artefact onboarding |
+| A03 | Bring your data | Stage 1 | new |
+| A04 | Allow file access | Stage 2 | permission_service |
+| A05 | What's new | Stage 2 | WhatsNewDialog |
+| A06 | Fingerprint lock | Stage 2 | BiometricLockScreen |
+| A07 | Enter PIN | Stage 2 | PinEntryScreen, PinPage |
+| A08 | Set a PIN | Stage 2 | PinPage |
+| A09 | Security question | Stage 2 | security_question_service |
+| A10 | Leave the app | Stage 2 | main |
+| A11 | Forgot PIN, answer question | Stage 2 | security_question_service |
+
+## Home, library and files
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| B01 | Home | Stage 2 | HomeScreen |
+| B02 | Create menu | Stage 2 | Artefact CreateDock |
+| B03 | Main navigation | Stage 2 | BottomNavigationBar, MainScreen |
+| B04 | Library, grid | Stage 2 | DocumentDashboardScreen |
+| B05 | Library, list | Stage 2 | dashboard_list |
+| B06 | Empty library | Stage 2 | dashboard_list |
+| B07 | Inside a folder | Stage 2 | FolderNavigationScreen |
+| B08 | Folder menu | Stage 2 | dashboard_list |
+| B09 | File long-press menu | Stage 2 | Artefact FileMenu |
+| B10 | Choosing files | Stage 2 | dashboard_actions |
+| B11 | On Phone | Stage 2 | AllDocumentsScreen |
+| B12 | Files menu | Stage 2 | Artefact FilesScreen |
+| B13 | Choose from phone | Stage 2 | file_system_browser |
+| B14 | Open or import | Stage 2 | AllDocumentsScreen |
+| B15 | Recent | Stage 2 | RecentDocumentsScreen |
+| B16 | Clear history | Stage 2 | RecentDocumentsScreen |
+| B17 | Search | Stage 2 | DocumentSearchDelegate |
+| B18 | Sort by | Stage 2 | SortBottomSheet |
+| B19 | Filter menu | Stage 2 | filter_menu |
+| B20 | Move to folder | Stage 2 | FolderSelectionDialog |
+| B21 | New folder | Stage 2 | FolderSelectionDialog |
+| B22 | Rename file | Stage 2 | dashboard_export |
+| B23 | Files already added | Stage 2 | DuplicateFilesDialog |
+| B24 | Name already taken | Stage 2 | ConflictResolutionDialog |
+| B25 | Cancel the move | Stage 2 | ConflictResolutionDialog |
+| B26 | File already exists | Stage 2 | sheets, file_conflict_resolver |
+| B27 | Folder already exists | Stage 2 | dashboard_import |
+| B28 | Import a big folder | Stage 2 | dashboard_import |
+| B29 | Importing | Stage 2 | dashboard_import |
+| B30 | Delete synced folder | Stage 2 | dashboard_list |
+| B31 | Delete files | Stage 2 | DeleteConfirmationDialog |
+| B32 | Final confirmation | Stage 2 | DeleteConfirmationDialog |
+| B33 | Removed files | Stage 2 | RemovedFilesScreen |
+| B34 | Recently deleted | Stage 2 | Artefact RecentlyDeleted |
+| B35 | File information | Stage 2 | FileInfoScreen |
+| B36 | Copies | Stage 2 | FileOccurrencesScreen |
+| B37 | Same name in many places | Stage 2 | main |
+| B38 | Export as ZIP | Stage 2 | dashboard_export |
+| B39 | Export progress | Stage 2 | ExportProgressScreen |
+| B40 | Compress several | Stage 3 | dashboard_export, batch_compress |
+| B41 | File shared to the app | Stage 2 | incoming_file |
+| B42 | Open tabs | Stage 2 | Artefact tabs |
+| B43 | Quick Preview | Stage 2 | Artefact QuickPreview |
+| B44 | Launcher shortcuts | Stage 2 | launch_shortcuts |
+
+## Passwords
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| C01 | Password list | Stage 2 | PasswordManagerScreen |
+| C02 | No passwords yet | Stage 2 | PasswordManagerScreen |
+| C03 | Add password | Stage 2 | AddPasswordDialog |
+| C04 | Name already used | Stage 2 | AddPasswordDialog |
+| C05 | Password details | Stage 2 | PasswordManagerScreen |
+| C06 | Password menu | Stage 2 | PasswordManagerScreen |
+| C07 | Rename password | Stage 2 | PasswordManagerScreen |
+| C08 | Delete password | Stage 2 | PasswordManagerScreen |
+| C09 | Restore an old password | Stage 2 | PasswordManagerScreen |
+| C10 | Set up encryption key | Stage 2 | _EncryptionKeySetupDialog |
+| C11 | Password needed to open | Stage 2 | PasswordSelectionDialog |
+| C12 | Enter a new password | Stage 2 | PasswordSelectionDialog |
+| C13 | Already saved | Stage 2 | PasswordSelectionDialog |
+
+## Backup and restore
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| D01 | Backup and restore | Stage 1 | settings_pages |
+| D02 | Set a passphrase | Stage 1 | _PassphraseDialog |
+| D03 | Backup ready | Stage 1 | password_manager_screen, settings_screen |
+| D04 | Pick a backup file | Stage 1 | password_restore |
+| D05 | Enter passphrase | Stage 1 | _PassphraseDialog |
+| D06 | Wrong passphrase or damaged | Stage 1 | password_restore |
+| D07 | Review passwords | Stage 1 | restore_conflict_table |
+| D08 | Rename on import | Stage 1 | restore_conflict_table |
+| D09 | Review documents | Stage 1 | LibraryReviewScreen |
+| D10 | Replace the library | Stage 1 | LibraryReviewScreen |
+| D11 | Restore done, undo | Stage 1 | LibraryReviewScreen |
+| D12 | Drive, not connected | Stage 1 | CloudBackupScreen |
+| D13 | Drive, connected | Stage 1 | cloud_backup_views |
+| D14 | Signatures to include | Stage 1 | CloudBackupScreen |
+| D15 | Working | Stage 1 | cloud_backup_service |
+| D16 | What to restore | Stage 1 | CloudBackupScreen |
+| D17 | Restore summary | Stage 1 | restoreEach |
+| D18 | Delete Drive backups | Stage 1 | cloud_backup_views |
+| D19 | No connection | Stage 1 | drive_client |
+
+## Reader
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| E01 | PDF viewer | Stage 2 | PdfViewerScreen |
+| E02 | Viewer menu | Stage 2 | viewer_file_actions |
+| E03 | Find in document | Stage 2 | pdf_viewer_screen |
+| E04 | Go to page | Stage 2 | PageNavigationDialog |
+| E05 | Pages and bookmarks | Stage 2 | pdf_navigation_sheet |
+| E06 | Attachments | Stage 3 | pdf_attachments_sheet |
+| E07 | Reading mode | Stage 2 | Artefact ReadingMode |
+| E08 | Read aloud | Stage 2 | Artefact ReadAloud |
+| E09 | Links and saved place | Stage 2 | last_page |
+| E10 | Damaged file | Stage 3 | pdf_repair_file |
+| E11 | File not found | Stage 2 | pdf_viewer_screen |
+| E12 | Loading | Stage 2 | pdf_viewer_screen |
+| E13 | XFA form | Stage 3 | XfaActivity, xfa_form |
+
+## PDF tools and signing
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| F01 | All tools | Stage 3 | pdf_tool_bar |
+| F02 | Tools screen | Stage 3 | Artefact ToolsScreen |
+| F03 | Edit text and pictures | Stage 3 | Artefact Edit |
+| F04 | Highlight and note | Stage 3 | viewer_tools |
+| F05 | Draw on page | Stage 3 | PenScreen |
+| F06 | Sticky note | Stage 3 | viewer_tools |
+| F07 | Add to page | Stage 3 | add_mark_dialog |
+| F08 | Place on the page | Stage 3 | viewer_placement, PdfElementPlacementDialog |
+| F09 | Watermark and page numbers | Stage 3 | stamp_dialog |
+| F10 | Sign with | Stage 3 | viewer_tools |
+| F11 | Draw signature | Stage 3 | SignaturePadDialog |
+| F12 | Signature manager | Stage 3 | SignatureManagerScreen |
+| F13 | Unlock signatures | Stage 3 | SignatureManagerScreen, developer_password_dialog |
+| F14 | Rename or delete signature | Stage 3 | SignatureManagerScreen |
+| F15 | Create my signature | Stage 3 | MySignatureScreen, certificate_maker |
+| F16 | My certificate | Stage 3 | MySignatureScreen |
+| F17 | Certificate password | Stage 3 | certificate_dialogs |
+| F18 | Where to show it | Stage 3 | certificate_dialogs |
+| F19 | Signature check | Stage 3 | viewer_certificate, pdf_signature_check |
+| F20 | Lock for a person | Stage 3 | certificate_unlock, pdf_pubsec |
+| F21 | Open a certificate-locked file | Stage 3 | certificate_unlock |
+| F22 | Fill form fields | Stage 3 | PdfFormFillDialog |
+| F23 | Tap to fill boxes | Stage 3 | viewer_tap_fill, FieldBoxOverlay |
+| F24 | Type in a box | Stage 3 | _FieldTextDialog |
+| F25 | Flatten warning | Stage 3 | viewer_tools |
+| F26 | Redact | Stage 3 | viewer_redact |
+| F27 | Split PDF | Stage 3 | SplitPdfDialog |
+| F28 | Organise pages | Stage 3 | PagesScreen |
+| F29 | Combine files | Stage 3 | pdf_tools_service |
+| F30 | Crop pages | Stage 3 | Artefact crop |
+| F31 | Compress | Stage 3 | viewer_export, pdf_compress |
+| F32 | Export | Stage 3 | viewer_export, pdf_export |
+| F33 | Protect with password | Stage 3 | pdf_lock, pdf_password_service |
+| F34 | Remove password | Stage 3 | pdf_password_service |
+| F35 | Save a copy | Stage 3 | viewer_file_actions |
+| F36 | Remove annotations | Stage 3 | markup_sheets, _Picker |
+| F37 | Working on a file | Stage 3 | viewer_file_actions |
+| F38 | Saved | Stage 3 | viewer_file_actions |
+| F39 | Print | Stage 3 | pdf_print |
+| F40 | Mark up menu | Stage 3 | markup_sheets |
+| F41 | Confirm before continuing | Stage 3 | pdf_viewer_screen |
+
+## Scan and create
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| G01 | Scan studio, empty | Stage 3 | ImageToPdfStudioScreen |
+| G02 | Add a page | Stage 3 | studio_views |
+| G03 | Pages in the studio | Stage 3 | studio_views |
+| G04 | Crop and edges | Stage 3 | interactive_crop_view, document_edges |
+| G05 | Filters and adjust | Stage 3 | image_enhancement_service |
+| G06 | ID card | Stage 3 | id_card |
+| G07 | Choose OCR pages | Stage 3 | studio_convert |
+| G08 | OCR text | Stage 3 | _OcrBottomSheet, ocr_service |
+| G09 | Page and export settings | Stage 3 | studio_convert |
+| G10 | PDF created | Stage 3 | studio_convert |
+| G11 | Discard the scan | Stage 3 | image_to_pdf_studio_screen |
+
+## Word, Excel and PowerPoint
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| H01 | Word viewer | Stage 4 | WordViewerScreen |
+| H02 | Word editor | Stage 4 | WordEditorScreen, word_ribbon_toolbar |
+| H03 | Word menu | Stage 4 | word_viewer_screen |
+| H04 | Find and replace | Stage 4 | word_viewer_screen |
+| H05 | Outline and counts | Stage 4 | word_viewer_screen |
+| H06 | Insert table | Stage 4 | word_ribbon_toolbar |
+| H07 | Spreadsheet | Stage 4 | ExcelViewerScreen, excel_grid_canvas |
+| H08 | Cell formatting | Stage 4 | excel_ribbon_toolbar |
+| H09 | Rows, columns, sort | Stage 4 | excel_ribbon_toolbar |
+| H10 | Formulas | Stage 4 | excel_formula_bar |
+| H11 | Sheet actions | Stage 4 | excel_viewer_screen |
+| H12 | Unsaved changes | Stage 4 | excel_viewer_screen, word_viewer_screen |
+| H13 | Office file error | Stage 4 | excel_viewer_screen, office_open_router |
+| H14 | Slides viewer | Stage 4 | Artefact slides |
+| H15 | Present | Stage 4 | Artefact PresentMode |
+| H16 | Export to PDF | Stage 4 | word_to_pdf_service |
+
+## Notes, voice, photos, QR and widgets
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| I01 | Notes and lists | Stage 5 | Artefact notes |
+| I02 | Note editor | Stage 5 | Artefact NoteEditor |
+| I03 | To-do and shopping list | Stage 5 | Artefact todo |
+| I04 | Quick to-do tile | Stage 5 | Artefact QuickTodo |
+| I05 | Record voice | Stage 5 | Artefact VoiceRecorder |
+| I06 | Play voice | Stage 5 | Artefact DeskAudio |
+| I07 | Mind map | Stage 5 | Artefact MindMap |
+| I08 | Photo editor | Stage 5 | Artefact PhotoEditor |
+| I09 | Scan a QR code | Stage 5 | Artefact QrScanner |
+| I10 | Scanned link | Stage 5 | Artefact ScannedWebLink |
+| I11 | Make a QR code | Stage 5 | Artefact QrEditor |
+| I12 | My QR codes | Stage 5 | Artefact QrLibrary |
+| I13 | Saved links | Stage 5 | Artefact SavedLinks |
+| I14 | Home-screen widgets | Stage 5 | Artefact widget |
+| I15 | Language | Stage 5 | Artefact AppLocale |
+
+## Settings, updates and developer
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| J01 | Settings | Stage 2 | SettingsScreen |
+| J02 | Settings search | Stage 2 | settings_pages |
+| J03 | Appearance | Stage 2 | settings_pages |
+| J04 | Pick a colour | Stage 2 | ColorPickerDialog |
+| J05 | Glass and motion | Stage 2 | Artefact GlassMotionSettings |
+| J06 | Start screen | Stage 2 | settings_pages |
+| J07 | Security | Stage 2 | settings_pages |
+| J08 | Auto-lock time | Stage 2 | settings_pages |
+| J09 | Remove PIN | Stage 2 | settings_screen |
+| J10 | About and updates | Stage 2 | settings_pages |
+| J11 | Licences | Stage 2 | new (required by reused code) |
+| J12 | Update available | Stage 2 | UpdateAvailableDialog |
+| J13 | Downloading update | Stage 2 | UpdateProgressDialog |
+| J14 | Update failed | Stage 2 | update_dialogs |
+| J15 | Unlock developer mode | Stage 2 | DeveloperPasswordDialog |
+| J16 | Developer tools | Stage 2 | DeveloperScreen |
+| J17 | Encryption key | Stage 2 | developer_screen |
+| J18 | Logs | Stage 2 | DebugLogsScreen |
+| J19 | Database tables | Stage 2 | developer_screen |
+| J20 | Edit or delete a record | Stage 2 | developer_screen |
+| J21 | Export database | Stage 2 | developer_export |
+| J22 | Installing update | Stage 2 | InvocationDialog |
+| J23 | Already up to date | Stage 2 | settings_screen |
+
+## Ideas from PDFChef (not decided)
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| K01 | Compare two PDFs | Undecided | PDFChef |
+| K02 | Clean hidden information | Undecided | PDFChef |
+| K03 | Remove blank pages | Undecided | PDFChef |
+| K04 | Document info | Undecided | PDFChef |
+| K05 | Header and footer | Undecided | PDFChef |
+| K06 | Make fillable | Undecided | PDFChef |
+| K07 | Extract images | Undecided | PDFChef |
+| K08 | Batch processing | Undecided | PDFChef |
+| K09 | Invoice, receipt, quote | Undecided | PDFChef |
+
+## Local AI (switched off today, parked)
+
+| Id | Screen | Stage | From |
+|---|---|---|---|
+| L01 | AI studio | Parked | AiStudioScreen |
+| L02 | Manage AI models | Parked | AiModelManagementDialog |
+| L03 | Approve a model download | Parked | AiModelApprovalDialog |
+| L04 | Pick a library PDF | Parked | AppLibraryPdfPicker |
+| L05 | AI diagnostics | Parked | AiDiagnosticsScreen, _ChunksInspectorSheet |
+| L06 | Prompt management | Parked | AiPromptManagementScreen |
+| L07 | Rename or delete a chat | Parked | AiStudioScreen |
+| L08 | Protected PDF in AI | Parked | AiStudioScreen |
+| L09 | Indexed documents and models | Parked | AiDiagnosticsScreen |
+| L10 | Export diagnostics | Parked | AiDiagnosticsScreen |
+| L11 | Reset, roll back or delete a prompt | Parked | AiPromptManagementScreen |
