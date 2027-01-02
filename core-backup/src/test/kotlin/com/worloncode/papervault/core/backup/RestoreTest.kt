@@ -3,6 +3,7 @@ package com.worloncode.papervault.core.backup
 import com.worloncode.papervault.core.model.*
 import com.worloncode.papervault.core.model.fake.FakeLibrary
 import com.worloncode.papervault.core.model.fake.FakeVault
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -19,9 +20,9 @@ class RestoreTest {
         val plan = PasswordPlan(vault, incoming).review()
         assertEquals("a", plan.conflicts.getValue(2))
         assertEquals(2, plan.apply())
-        assertEquals(listOf("a", "b", "a (2)", "a (3)", "d"), plan.snapshot().map { it.entry.name })
+        assertEquals(listOf("a", "b", "a (2)", "a (3)", "d"), plan.snapshot().rows.map { it.entry.name })
         assertEquals(1, PasswordPlan(vault, listOf(row("c", "1"))).review().apply(mapOf(0 to "renamed")))
-        assertEquals("1", plan.snapshot().last().secret)
+        assertEquals("1", plan.snapshot().rows.last().secret)
     }
 
     @Test fun twoNamesForOneSecret() = runBlocking {
@@ -39,7 +40,28 @@ class RestoreTest {
         val plan = PasswordPlan(vault, listOf(row("a", "1"), row("b", "2"))).review()
         val failure = runCatching { plan.apply() }.exceptionOrNull() as ImportFailure
         assertEquals(1, failure.saved)
-        assertEquals("a", plan.snapshot().single().entry.name)
+        assertEquals("a", plan.snapshot().rows.single().entry.name)
+    }
+
+    @Test fun backupLeavesOutWhatThisPhoneCannotRead() = runBlocking {
+        val store = FakeVault()
+        store.add("a", "1")
+        store.add("b", "2")
+        store.add("c", "3")
+        val unreadable = mutableSetOf("b")
+        val vault = object : PasswordVault by store {
+            override suspend fun reveal(id: Long, oldId: Long?): String? =
+                if (store.entries.first().first { it.id == id }.name in unreadable) null else store.reveal(id, oldId)
+        }
+        val plan = PasswordPlan(vault, emptyList())
+        val snapshot = plan.snapshot()
+        assertEquals(listOf("a" to "1", "c" to "3"), snapshot.rows.map { it.entry.name to it.secret })
+        assertEquals(1, snapshot.leftOut)
+        unreadable += listOf("a", "c")
+        assertTrue(plan.snapshot().rows.isEmpty())
+        assertEquals(3, plan.snapshot().leftOut)
+        unreadable.clear()
+        assertEquals(0, plan.snapshot().leftOut)
     }
 
     @Test fun selectionAndUndo() = runBlocking {

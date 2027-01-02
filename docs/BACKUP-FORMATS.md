@@ -88,7 +88,8 @@ same passphrase. `signature` is a `.p12` still locked with its own password. `dr
   unknown device, and never delete them.
 - The old package is `com.passwordpdf.passwordpdf_manager`. List both its files and the new
   app's, and order them by the time field, not the whole name.
-- Keep the newest 3 of this phone's own backups. Never delete the old app's.
+- Keep the newest 3 of this phone's own backups. Never delete the old app's. An upload that left
+  out an unreadable password deletes none, as an older backup may hold that password.
 - Check each upload by downloading it and comparing the bytes.
 
 ### Google Cloud setup
