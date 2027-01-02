@@ -48,7 +48,11 @@ class FakeVault : PasswordVault {
     }
 
     override suspend fun setFavorite(id: Long, favorite: Boolean) = edit(id) { it.copy(favorite = favorite) }
-    override suspend fun delete(id: Long) { state.value = state.value.filter { it.id != id }; values.remove(id); old.remove(id) }
+    override suspend fun delete(id: Long) {
+        state.value = state.value.filter { it.id != id }
+        val gone = listOfNotNull(values.remove(id)) + old.remove(id).orEmpty().map { it.second }
+        remembered.values.removeAll(gone.toSet())
+    }
     override suspend fun history(id: Long) = old[id].orEmpty().map { it.first }
     override suspend fun restoreOld(id: Long, oldId: Long) { old[id]?.firstOrNull { it.first.id == oldId }?.let { change(id, it.second) } }
     override suspend fun reveal(id: Long, oldId: Long?) =
