@@ -122,8 +122,9 @@ phone key cannot read offers no restore.
 ## Data
 
 No new tables. `passwords`, `password_history`, `file_passwords` from `core-data`.
-Deleting a password also removes every `file_passwords` row that holds it or one of its old
-values, unlike the Flutter app (#33). Every row is locked, so this reads them all; it needs
+Deleting a password also removes every `file_passwords` row that holds it or one of its kept old
+values (the last five), unlike the Flutter app (#33). A value the phone key cannot read cannot be
+matched, so its copies stay. Every row is locked, so this reads them all; it needs
 `filePasswords` and `forgetPassword` on `DocumentDao` (their own `core:` pull request).
 
 ## Tests (JVM unit tests, made-up data only)

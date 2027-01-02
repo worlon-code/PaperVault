@@ -157,6 +157,16 @@ class RoomPasswordVaultTest {
         assertEquals(listOf("made-up-other"), vault.candidatesFor("/gone/old.pdf"))
     }
 
+    @Test fun `an unreadable password can still be deleted and forgets nothing else`() = runBlocking {
+        val id = add("Bank", "made-up-one")
+        add("Work", "made-up-other")
+        vault.remember("/gone/work.pdf", "made-up-other")
+        cipher.unreadable += passwords.rows.value.first { it.id == id }.locked
+        vault.delete(id)
+        assertEquals(listOf("Work"), vault.entries.first().map { it.name })
+        assertEquals(setOf("/gone/work.pdf"), documents.remembered.keys)
+    }
+
     @Test fun `favourite can be set`() = runBlocking {
         val id = add("Bank", "made-up-one")
         vault.setFavorite(id, true)

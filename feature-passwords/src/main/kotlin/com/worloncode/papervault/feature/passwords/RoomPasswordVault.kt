@@ -14,6 +14,7 @@ import com.worloncode.papervault.core.model.passwordOrder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -96,13 +97,18 @@ internal class RoomPasswordVault(
         Unit
     }
 
-    /** Also forgets every file that remembered this password or one of its old ones. */
-    override suspend fun delete(id: Long) = write {
-        val row = passwords.byId(id) ?: return@write
-        val gone = (listOf(row.locked) + passwords.history(id).map { it.locked }).mapNotNull(::open).toSet()
-        // The copies first: stopping part way leaves the password there to be deleted again.
-        documents.filePasswords().filter { open(it.locked) in gone }.forEach { documents.forgetPassword(it.path) }
-        passwords.delete(id)
+    /**
+     * Also forgets every file that remembered this password or one of its kept old ones. A value the
+     * phone key cannot read cannot be matched. Leaving the screen does not stop it part way.
+     */
+    override suspend fun delete(id: Long) = withContext(NonCancellable) {
+        write {
+            val row = passwords.byId(id) ?: return@write
+            val gone = (listOf(row.locked) + passwords.history(id).map { it.locked }).mapNotNull(::open).toSet()
+            // The copies first: if Android ends the app here, the password is still there to delete.
+            documents.filePasswords().filter { open(it.locked) in gone }.forEach { documents.forgetPassword(it.path) }
+            passwords.delete(id)
+        }
     }
 
     override suspend fun history(id: Long): List<OldPassword> =
