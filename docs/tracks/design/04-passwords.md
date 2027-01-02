@@ -122,8 +122,9 @@ phone key cannot read offers no restore.
 ## Data
 
 No new tables. `passwords`, `password_history`, `file_passwords` from `core-data`.
-Deleting a password does not clear what `file_passwords` remembers for a file, as in the Flutter
-app; `DocumentDao` has no call for it. Listed in the pull request as work for later.
+Deleting a password also removes every `file_passwords` row that holds it or one of its old
+values, unlike the Flutter app (#33). Every row is locked, so this reads them all; it needs
+`filePasswords` and `forgetPassword` on `DocumentDao` (their own `core:` pull request).
 
 ## Tests (JVM unit tests, made-up data only)
 
@@ -134,6 +135,7 @@ Fake DAOs and a fake cipher in the test source set.
 - add: name taken, already saved, cipher failure writes nothing; values not stored in clear
 - import never overwrites; history keeps five; restore-old swaps correctly
 - list filtering and the add form's checks
+- delete also forgets the files that remembered that password or an old one
 - `UnlockFlow`: auto-open, all fail, wrong typed password is not saved, name taken, already
   saved, other failure
 
@@ -149,9 +151,9 @@ Fake DAOs and a fake cipher in the test source set.
 
 - `Navigator.answer` puts the answered password in the caller's `savedStateHandle` until the
   caller reads it, so Android can hold it in the saved state bundle for that moment. This is
-  track 00's contract; listed in the pull request.
-- Deleting a saved password leaves the copy remembered for a file (see Data).
-- `FakeVault`, which other tracks test against, does not answer `AlreadySaved` from `change`.
+  track 00's contract; a separate `core:` pull request keeps it in memory instead (#31).
+- `FakeVault`, which other tracks test against, does not answer `AlreadySaved` from `change`;
+  fixed by a separate `core:` pull request (#34).
 - Hashing a very large file delays the first try and the answer by a moment.
 
 ## Files

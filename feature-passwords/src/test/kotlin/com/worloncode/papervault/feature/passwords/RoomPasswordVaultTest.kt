@@ -145,6 +145,18 @@ class RoomPasswordVaultTest {
         assertTrue(vault.history(id).isEmpty())
     }
 
+    @Test fun `deleting forgets the files that used it or an old one`() = runBlocking {
+        val id = add("Bank", "made-up-one")
+        add("Work", "made-up-other")
+        vault.change(id, "made-up-two")
+        vault.remember("/gone/old.pdf", "made-up-one")
+        vault.remember("/gone/new.pdf", "made-up-two")
+        vault.remember("/gone/work.pdf", "made-up-other")
+        vault.delete(id)
+        assertEquals(setOf("/gone/work.pdf"), documents.remembered.keys)
+        assertEquals(listOf("made-up-other"), vault.candidatesFor("/gone/old.pdf"))
+    }
+
     @Test fun `favourite can be set`() = runBlocking {
         val id = add("Bank", "made-up-one")
         vault.setFavorite(id, true)

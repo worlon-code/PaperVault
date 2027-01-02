@@ -61,6 +61,8 @@ class FakeDocumentDao : DocumentDao {
         check(!failing) { "disk full" }
         remembered[row.path] = row
     }
+    override suspend fun filePasswords() = remembered.values.toList()
+    override suspend fun forgetPassword(path: String) { remembered.remove(path) }
     override suspend fun passwordByPath(path: String) = remembered[path]
     override suspend fun passwordByHash(hash: String) = remembered.values.firstOrNull { it.hash == hash }
     override suspend fun passwordByName(name: String) = remembered.values.firstOrNull { it.name == name }

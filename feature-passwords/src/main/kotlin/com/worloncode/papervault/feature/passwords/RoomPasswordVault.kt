@@ -96,7 +96,14 @@ internal class RoomPasswordVault(
         Unit
     }
 
-    override suspend fun delete(id: Long) = write { passwords.delete(id) }
+    /** Also forgets every file that remembered this password or one of its old ones. */
+    override suspend fun delete(id: Long) = write {
+        val row = passwords.byId(id) ?: return@write
+        val gone = (listOf(row.locked) + passwords.history(id).map { it.locked }).mapNotNull(::open).toSet()
+        // The copies first: stopping part way leaves the password there to be deleted again.
+        documents.filePasswords().filter { open(it.locked) in gone }.forEach { documents.forgetPassword(it.path) }
+        passwords.delete(id)
+    }
 
     override suspend fun history(id: Long): List<OldPassword> =
         withContext(io) { passwords.history(id).map { OldPassword(it.id, it.changedAt) } }
