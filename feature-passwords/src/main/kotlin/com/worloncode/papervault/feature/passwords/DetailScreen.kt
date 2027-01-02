@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.worloncode.papervault.core.design.Candy
@@ -49,26 +51,19 @@ import kotlinx.coroutines.launch
 
 internal const val ITEM_ROUTE = "passwords/item"
 
-/**
- * Showing or copying a saved password needs the identity check, which track 03 builds. Until then
- * the check always says no, so those buttons are not drawn. Set to true when it is built.
- */
-internal const val IDENTITY_CHECK_READY = false
-
 /** Asks the identity check, then puts the password on the clipboard, marked as sensitive. */
 @Composable
 internal fun rememberCopy(vault: PasswordVault): (Long, Long?) -> Unit {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
+    val services = LocalContext.current.services
+    val reveal = viewModel { Reveal() }
     val reason = stringResource(R.string.passwords_reveal_reason)
     val copied = stringResource(R.string.passwords_copied)
     return { id, oldId ->
-        scope.launch {
-            if (context.services.identity.confirm(reason, askSecurityQuestion = true)) {
-                vault.reveal(id, oldId)?.let {
-                    copy(context, it)
-                    Messages.show(copied)
-                }
+        reveal.viewModelScope.launch {
+            reveal.read(vault, services.identity, id, oldId, reason)?.let {
+                copy(context, it)
+                Messages.show(copied)
             }
         }
         Unit
@@ -90,10 +85,18 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
     var version by remember { mutableIntStateOf(0) }
     var restoring by rememberSaveable { mutableStateOf<Long?>(null) }
     var unreadable by remember { mutableStateOf(emptySet<Long>()) }
-    val scope = rememberCoroutineScope()
+    val reveal = viewModel { Reveal() }
+    val copy = rememberCopy(vault)
+    // A password on screen is hidden again once the app or this screen is left. A rotation is not.
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) reveal.hide()
+    }
     // Writes outlive a turned screen.
     val writes = viewModel { Writes() }.viewModelScope
     LaunchedEffect(id, version) {
+        // A restored version replaces what was shown.
+        if (version > 0) reveal.hide()
         unreadable = vault.unreadableOld(id)
         history = vault.history(id)
     }
@@ -117,7 +120,7 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
             LoadingRows(2)
             return@Page
         }
-        var shown by remember(version) { mutableStateOf<String?>(null) }
+        val shown = reveal.shown
         GlassSurface(RowShape, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
                 Text(stringResource(R.string.passwords_password), style = Vault.type.caption, color = Vault.colors.inkSoft)
@@ -125,16 +128,13 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
                 Text(shown ?: hidden, style = Vault.type.body, color = Vault.colors.ink)
             }
         }
-        if (IDENTITY_CHECK_READY && entry.readable) {
-            val context = LocalContext.current
+        if (entry.readable) {
+            val services = LocalContext.current.services
             val reason = stringResource(R.string.passwords_reveal_reason)
-            val copy = rememberCopy(vault)
             PrimaryButton(stringResource(R.string.passwords_copy)) { copy(id, null) }
             SecondaryButton(stringResource(if (shown == null) R.string.passwords_show else R.string.passwords_hide)) {
-                if (shown != null) shown = null
-                else scope.launch {
-                    if (context.services.identity.confirm(reason, askSecurityQuestion = true)) shown = vault.reveal(id)
-                }
+                if (shown != null) reveal.hide()
+                else reveal.viewModelScope.launch { reveal.show(vault, services.identity, id, reason) }
             }
         }
         if (entry.tags.isNotEmpty()) {
@@ -149,7 +149,6 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
         }
         if (history.isNotEmpty()) {
             Section(stringResource(R.string.passwords_history))
-            val copy = rememberCopy(vault)
             history.forEach { old ->
                 val readable = old.id !in unreadable
                 val changed = stringResource(R.string.passwords_changed, dayOf(old.changedAt))
@@ -159,9 +158,7 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
                     onClick = { if (readable) restoring = old.id },
                 ) {
                     if (readable) {
-                        if (IDENTITY_CHECK_READY) {
-                            RowButton(CoreR.drawable.ic_copy, stringResource(R.string.passwords_copy_old)) { copy(id, old.id) }
-                        }
+                        RowButton(CoreR.drawable.ic_copy, stringResource(R.string.passwords_copy_old)) { copy(id, old.id) }
                         RowButton(R.drawable.passwords_undo, stringResource(R.string.passwords_restore_old)) { restoring = old.id }
                     }
                 }
