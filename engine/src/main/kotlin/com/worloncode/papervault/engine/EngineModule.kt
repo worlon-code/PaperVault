@@ -13,6 +13,14 @@ object EngineModule {
     fun pdf(context: Context): PdfEngine = object : PdfEngine {
         override suspend fun open(path: String, password: String?, certificate: CertificateFile?): PdfDocument =
             throw UnsupportedOperationException("The engine is not built yet")
+
+        override suspend fun createCertificate(
+            file: CertificateFile,
+            name: String,
+            email: String?,
+            organization: String?,
+            years: Int,
+        ): Unit = throw UnsupportedOperationException("The engine is not built yet")
     }
 
     /** Track 02: the engine behind [OfficeEngine]. */
