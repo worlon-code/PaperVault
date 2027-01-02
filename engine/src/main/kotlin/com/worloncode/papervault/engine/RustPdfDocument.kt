@@ -89,8 +89,8 @@ internal class RustPdfDocument(
                 readOnlyReason = if (certificateLocked) "Locked for a certificate" else it.readOnlyReason,
                 canPrint = it.allowsPrinting,
                 canCopy = it.allowsCopying,
-                canComment = it.allowsAnnotation,
-                canFillForms = it.allowsFormFilling,
+                canComment = it.allowsAnnotation && !certificateLocked,
+                canFillForms = it.allowsFormFilling && !certificateLocked,
                 fields = it.fields.toInt(),
             )
         }
@@ -136,7 +136,9 @@ internal class RustPdfDocument(
     }
 
     override suspend fun links(page: Int): List<PageLink> = onPage(page) { p ->
-        session.links(id, p).map { PageLink(pageRect(it.rect), it.uri, it.page?.toInt(), it.top) }
+        session.links(id, p).map {
+            PageLink(pageRect(it.rect), it.uri, it.page?.toInt(), it.top, it.index.toInt())
+        }
     }
 
     override suspend fun comments(): List<PdfComment> = call(commands) {
@@ -220,10 +222,7 @@ internal class RustPdfDocument(
     private fun tool(name: String, args: JSONObject = JSONObject()): JSONObject = try {
         JSONObject(session.execute(name, args.put("doc", id.toLong()).toString()))
     } catch (e: MobileException) {
-        val message = e.message.orEmpty()
-        if (listOf("permission", "signed", "not allow", "don't allow", "can't be edited", "read-only").any { message.contains(it, ignoreCase = true) }) {
-            throw NotAllowed(message)
-        }
+        throwIfRefused(e)
         throw e
     }
 
@@ -252,7 +251,10 @@ internal class RustPdfDocument(
     }
 
     override suspend fun move(pages: List<Int>, before: Int) {
-        change("page_move", JSONObject().put("pages", numbers(pages)).put("to", before + 1))
+        require(before in 0..this.pages) { "No page $before" }
+        // The tool counts where to put them after they have been taken out.
+        val to = before - pages.distinct().count { it < before } + 1
+        change("page_move", JSONObject().put("pages", numbers(pages)).put("to", to))
     }
 
     override suspend fun insertBlank(before: Int, size: PageSize) {
@@ -261,6 +263,16 @@ internal class RustPdfDocument(
     }
 
     override suspend fun insertFrom(path: String, before: Int, pages: List<Int>?) {
+        require(pages == null || pages.isNotEmpty() && pages.all { it >= 0 }) { "No pages" }
+        // Its lock would not come with its pages, even a lock that opens without a password.
+        val locked = call(commands) {
+            try {
+                session.hasLock(File(path).absolutePath)
+            } catch (e: MobileException.NeedsPassword) {
+                true
+            }
+        }
+        if (locked) throw NotAllowed("A locked file cannot be inserted")
         val args = JSONObject().put("path", File(path).absolutePath).put("at", before + 1)
         if (pages != null) args.put("pages", JSONArray(pages.map { it + 1 }))
         change("page_insert_file", args)
@@ -268,9 +280,13 @@ internal class RustPdfDocument(
 
     override suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float) {
         require(left >= 0 && top >= 0 && right >= 0 && bottom >= 0) { "A crop only cuts inwards" }
-        // The tool takes fractions of each page, so pages of one size go together.
-        for ((size, same) in pages.groupBy { size(it) }) {
-            require(left + right < size.width && top + bottom < size.height) { "Nothing of the page would be left" }
+        // The tool takes fractions of each page, so pages of one size go together. All are checked
+        // before any is cropped.
+        val bySize = pages.groupBy { size(it) }
+        require(bySize.keys.all { left + right < it.width && top + bottom < it.height }) {
+            "Nothing of a page would be left"
+        }
+        for ((size, same) in bySize) {
             val kept = listOf(left / size.width, top / size.height, 1 - right / size.width, 1 - bottom / size.height)
             val args = JSONObject().put("pages", numbers(same)).put("box", "crop")
             change("page_set_box", args.put("rect_fractions", JSONArray(kept.map { it.toDouble() })))
@@ -296,10 +312,11 @@ internal class RustPdfDocument(
                     return try {
                         val w = width.toInt()
                         val h = height.toInt()
-                        recognizer.words(PageImage(w, h, toArgb(rgba, w, h, w, h))).map {
-                            EngineWord(it.text, it.left, it.top, it.right, it.bottom)
-                        }
-                    } catch (e: Exception) {
+                        recognizer.words(PageImage(w, h, toArgb(rgba, w, h, w, h)))
+                            .map { EngineWord(it.text, it.left, it.top, it.right, it.bottom) }
+                            // Cancelled while reading the page: nothing is to be applied.
+                            .takeIf { caller.isActive }
+                    } catch (e: Throwable) {
                         // Must not cross into Rust: keep it for the caller.
                         failure = e
                         null
@@ -311,6 +328,7 @@ internal class RustPdfDocument(
             } catch (e: MobileException) {
                 caller.ensureActive()
                 failure?.let { throw it }
+                throwIfRefused(e)
                 throw e
             }
             now = session.document(id)

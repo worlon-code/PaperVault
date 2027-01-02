@@ -3,6 +3,7 @@ package com.worloncode.papervault.engine
 import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.worloncode.papervault.core.model.engine.Allowed
 import com.worloncode.papervault.core.model.engine.MarkupStyle
 import com.worloncode.papervault.core.model.engine.NotAllowed
 import com.worloncode.papervault.core.model.engine.PageNumbers
@@ -13,7 +14,12 @@ import com.worloncode.papervault.core.model.engine.PdfDocument
 import com.worloncode.papervault.core.model.engine.PdfInput
 import com.worloncode.papervault.core.model.engine.RecognizedWord
 import com.worloncode.papervault.core.model.engine.Watermark
+import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -117,14 +123,17 @@ class PdfContentTest {
     @Test
     fun linksAreAddedAndRemoved(): Unit = runBlocking {
         engine.open(fixture("damaged/noxref.pdf")).use { document ->
+            document.marks.note(0, PagePoint(150f, 150f), "first")
             document.links.addWeb(0, PageRect(10f, 10f, 100f, 30f), "https://example.org/")
             document.links.addJump(0, PageRect(10f, 40f, 100f, 60f), 2)
             document.reopened().use { saved ->
+                // A comment ahead of the links shifts their annotation positions.
                 val links = saved.links(0)
                 assertEquals(listOf("https://example.org/", null), links.map { it.uri })
                 assertEquals(2, links[1].page)
-                saved.links.removeLink(0, 0)
-                assertEquals(2, saved.links(0).single().page)
+                saved.links.removeLink(0, links[1].index)
+                assertEquals("https://example.org/", saved.links(0).single().uri)
+                assertEquals("first", saved.comments().single().contents)
             }
         }
     }
@@ -164,13 +173,70 @@ class PdfContentTest {
     }
 
     @Test
+    fun pagesMoveIntoTheMiddle(): Unit = runBlocking {
+        engine.open(fixture("damaged/noxref.pdf")).use { document ->
+            document.editor.move(listOf(0), before = 2)
+            val order = (0 until document.pages).map { document.text.page(it).trim().takeLast(1) }
+            assertEquals(listOf("2", "1", "3"), order)
+        }
+    }
+
+    @Test
+    fun choicesThatWouldMeanSomethingElseAreRefused(): Unit = runBlocking {
+        val square = fixture("square.pdf")
+        val ownerLocked = File(cache, "owner-locked.pdf")
+        engine.open(square).use { document ->
+            document.security.protect(null, "the owner", Allowed(change = false))
+            ownerLocked.outputStream().use { document.save(it) }
+        }
+        engine.open(square).use { document ->
+            document.marks.note(0, PagePoint(20f, 20f), "kept")
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { document.marks.removeComment(0, -1) }
+            }
+            assertEquals(1, document.comments().size)
+            assertThrows(NotAllowed::class.java) {
+                runBlocking { document.editor.insertFrom(ownerLocked.path, 0) }
+            }
+            assertEquals(1, document.pages)
+        }
+        val inputs = listOf(PdfInput(square, pages = emptyList()), PdfInput(square))
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { engine.combine(inputs, ByteArrayOutputStream()) }
+        }
+    }
+
+    @Test
+    fun aCancelledTextLayerChangesNothing(): Unit = runBlocking {
+        engine.open(fixture("square.pdf")).use { document ->
+            document.editor.insertBlank(1, PageSize(200f, 300f))
+            document.editor.insertBlank(2, PageSize(200f, 300f))
+            var asked = 0
+            lateinit var job: Job
+            job = launch(Dispatchers.Default, start = CoroutineStart.LAZY) {
+                document.addTextLayer {
+                    asked++
+                    job.cancel()
+                    listOf(RecognizedWord("never", 10, 10, 60, 30))
+                }
+            }
+            job.join()
+            assertEquals(1, asked)
+            assertEquals(emptyList<Any>(), document.text.find(1, "never"))
+        }
+    }
+
+    @Test
     fun aScannedPageBecomesSearchable(): Unit = runBlocking {
         engine.open(fixture("square.pdf")).use { document ->
             document.editor.insertBlank(1, PageSize(200f, 300f))
             var seen = 0
             val added = document.addTextLayer { page ->
                 seen++
-                listOf(RecognizedWord("findable", page.width / 4, page.height / 4, page.width / 2, page.height / 3))
+                listOf(
+                    RecognizedWord("findable", page.width / 4, page.height / 4, page.width / 2, page.height / 3),
+                    RecognizedWord("twice", page.width / 4, page.height / 2, page.width / 2, page.height * 7 / 12),
+                )
             }
             assertEquals(1 to 1, seen to added)
             document.reopened().use { assertEquals(1, it.text.find(1, "findable").size) }

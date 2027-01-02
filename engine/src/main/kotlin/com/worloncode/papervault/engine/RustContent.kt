@@ -78,6 +78,8 @@ internal class RustContent(private val document: RustPdfDocument) : PdfMarks, Pd
     }
 
     override suspend fun removeComment(page: Int, index: Int) {
+        // The tool would take a number below the first as the first.
+        require(index >= 0) { "No comment $index" }
         document.change("comment_delete", on(page).put("index", index + 1))
     }
 
@@ -116,8 +118,11 @@ internal class RustContent(private val document: RustPdfDocument) : PdfMarks, Pd
         document.change("text_edit", on(page).put("paragraph", index + 1).put("text", text))
     }
 
+    // Vector artwork is listed with the pictures by the tool: it is not one.
     override suspend fun pictures(page: Int): List<PagePicture> =
-        listed(page, "page_images", "images").map { PagePicture(it.getInt("image") - 1, it.rect()) }
+        listed(page, "page_images", "images")
+            .filter { it.getString("kind") == "image" }
+            .map { PagePicture(it.getInt("image") - 1, it.rect()) }
 
     private suspend fun editPicture(page: Int, index: Int, action: String, more: JSONObject.() -> Unit = {}) {
         val args = on(page).put("image", index + 1).put("action", action)
@@ -146,6 +151,7 @@ internal class RustContent(private val document: RustPdfDocument) : PdfMarks, Pd
     }
 
     override suspend fun removeLink(page: Int, index: Int) {
+        require(index >= 0) { "No link $index" }
         document.change("link_delete", on(page).put("index", index + 1))
     }
 }

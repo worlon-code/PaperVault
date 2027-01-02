@@ -20,7 +20,10 @@ the icons. The libraries compiled in are listed in `THIRD-PARTY.md`. Changed her
 - `mobile/src/lib.rs` reports a lock it cannot open as `UnsupportedLock`;
 - opening certificate-locked files: `mobile/src/pubsec.rs`, `open_with_file_key` in `crates/cos`,
   `with_file_key` in `crates/crypt`, `unwrap_key` in `crates/sign`, `open_bytes` in
-  `crates/automation`.
+  `crates/automation`;
+- in `mobile/src/lib.rs`: a link carries its annotation index, and recognizing text
+  (`recognize_with_model`) runs outside the session lock, stops when the recognizer gives up and
+  returns the number of pages that gained text.
 
 ### Testing certificate-locked files
 

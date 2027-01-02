@@ -43,7 +43,7 @@ Split by who uses them. No tool names, JSON or types generated from Rust appear 
 | Interface | Used by | Holds |
 |---|---|---|
 | `PdfEngine` | all | `open` (with a password, or a `.p12` and its password), `combine`, `createCertificate` |
-| `PdfDocument` | 07 | title, signed, locked, permissions, fields; page sizes; `render` (whole page or part); outline, links, attachments, comments; `save`, `saveUnprotectedCopy`; `close` |
+| `PdfDocument` | 07, 09 | `addTextLayer`, title, signed, locked, permissions, fields; page sizes; `render` (whole page or part); outline, links, attachments, comments; `save`, `saveUnprotectedCopy`; `close` |
 | `PdfText` | 07, 09 | page text, search hits with rectangles, glyph ranges for selection, paragraphs for read aloud |
 | `PdfEditor` | 08 | turn, delete, move, insert, crop and extract pages; undo, redo |
 | `PdfMarks` | 08, 07 | highlight, underline, strike, draw, note, write text, put a picture, watermark, page numbers, remove a comment |
@@ -96,20 +96,28 @@ documents have no fake: track 10 starts after this track and uses the real engin
 
 ## Editing (issue 24)
 
-Every item uses a tool the engine already has; nothing was added to the Rust code.
+Each call uses a tool the engine already has. Two things changed in `mobile/`: a link carries its
+annotation index, and recognizing text runs outside the engine's lock.
 
-- **Locks.** Changes to a password-locked file stay locked when saved. `combine` and `extract`
-  write a new file without a lock, so they are refused for locked input unless the caller passes
-  `allowUnlocked`, after warning. A certificate-locked file refuses every change.
-- **Signed files.** Comments are saved as incremental updates. What would rewrite the file is
-  refused by the engine and reaches the caller as `NotAllowed`.
-- **No partial output.** `combine` and `extract` write a temporary file first; the caller's stream
-  gets bytes only when that succeeded.
-- **Progress and cancel** exist for the text layer only: the recognizer is called once per page,
-  and cancelling stops it with nothing changed. The other calls have no progress; callers run them
-  as jobs.
-- **Text layer.** `addTextLayer` takes a recognizer (track 09 supplies Tesseract); the engine
-  renders each page without text, places the words unseen, and holds its lock meanwhile.
+- **Password-locked files** stay locked when saved. `combine` and `extract` write a new file with no
+  lock, so they refuse a locked input unless the caller passes `allowUnlocked` after warning; that
+  copy has neither the password nor the owner's restrictions. `insertFrom` refuses a locked source.
+  A certificate-locked file refuses every change, `extract` included, and `combine` cannot take one.
+- **Signed files.** Changes that can be appended (comments, page changes, watermark, text and
+  picture edits, links, the text layer) are saved as incremental updates: the signed bytes stay, and
+  the signature check may then report changes, so the screen warns. Changes that need a full rewrite
+  (redaction, passwords, flatten, the smaller copy) are refused with `NotAllowed`. Files written by
+  `extract` and `combine` do not carry valid signatures.
+- **Indexes** of comments, pictures and links move with every change: list them again.
+- **No partial output** from the engine: `combine` and `extract` write a temporary file first. A
+  caller's stream that fails midway keeps what it had taken.
+- **Progress and cancel** exist for the text layer only: the recognizer is called once per page it
+  reads. Cancelling, even while the last page is read, applies nothing. The other calls have no
+  progress; callers run them as jobs with no percentage.
+- **Text layer.** `PdfDocument.addTextLayer` takes a recognizer (track 09 supplies Tesseract). The
+  engine renders each page that has no text, places the words unseen and returns how many pages
+  gained text. Edits wait meanwhile; drawing does not.
+- **Split** is `extract` once per part. Editing a link is removing and adding it.
 
 ## Opening certificate-locked files (F21)
 

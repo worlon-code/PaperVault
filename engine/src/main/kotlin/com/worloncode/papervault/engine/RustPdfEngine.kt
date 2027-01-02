@@ -113,6 +113,10 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
     override suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean) =
         withContext(commands) {
             require(inputs.size >= 2) { "Combining needs two files or more" }
+            // An empty or negative choice would be read by the tool as "all pages".
+            require(inputs.all { input -> input.pages?.let { it.isNotEmpty() && it.all { page -> page >= 0 } } != false }) {
+                "No pages"
+            }
             val paths = inputs.map { File(it.path).absolutePath }
             inputs.forEachIndexed { i, input ->
                 if (locked(paths[i], input.password) && !allowUnlocked) {
@@ -131,6 +135,7 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
                 try {
                     session.execute("doc_combine", args.put("out", out.path).toString())
                 } catch (e: MobileException) {
+                    throwIfRefused(e)
                     throw EngineFailed(e.message ?: "The files could not be combined", e)
                 }
                 out.inputStream().use { it.copyTo(to) }
@@ -141,9 +146,9 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
         }
 
     /** Whether the file has a lock of any kind. Throws as [open] does when it cannot be opened. */
-    private fun locked(path: String, password: String?): Boolean {
-        val info = try {
-            session.open(path, password)
+    private fun locked(path: String, password: String?): Boolean =
+        try {
+            session.hasLock(path, password)
         } catch (e: MobileException.NeedsPassword) {
             throw NeedsPassword()
         } catch (e: MobileException.WrongPassword) {
@@ -155,9 +160,6 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
         } catch (e: MobileException) {
             throw DamagedFile(e)
         }
-        session.close(info.id, true)
-        return info.encrypted
-    }
 
     override suspend fun createCertificate(
         file: CertificateFile,

@@ -324,6 +324,8 @@ pub struct SearchHit {
 /// A link on a page: where it is (points, top-left origin: `x0, y0, x1, y1`) and where it goes.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct LinkInfo {
+    /// What removing it takes: its place among the page's annotations (0 where links can't be removed).
+    pub index: u32,
     pub rect: Vec<f32>,
     /// A web or mail address.
     pub uri: Option<String>,
@@ -786,7 +788,10 @@ impl MobileSession {
     pub fn recognize_with_model(&self, doc: u64, reader: Box<dyn PageRecognizer>) -> Result<u64, MobileError> {
         use pdfcraft_engine::ocr::{Line, Word};
         let id = pdfcraft_engine::DocId(doc);
-        let mut auto = self.lock();
+        // The engine is locked only to take the job and to apply it: reading the pages takes long,
+        // and drawing needs the lock. The app queues edits behind this call, so the document the
+        // words are applied to is the one they were read from.
+        let auto = self.lock();
         let document = auto.session().get(id).ok_or_else(|| MobileError::Command("Unknown document".into()))?;
         if let Some(reason) = &document.read_only_reason {
             return Err(MobileError::Command(reason.clone()));
@@ -795,23 +800,30 @@ impl MobileSession {
             return Err(MobileError::Command("The document does not allow changes".into()));
         }
         let job = auto.session().ocr_job(id, &[], Default::default()).ok_or_else(|| MobileError::Command("Cannot read pages".into()))?;
+        drop(auto);
+        let stopped = std::cell::Cell::new(false);
         let pages = job.run_with(
             |pixels, w, h| {
                 let words = reader
                     .words(pixels.to_vec(), w, h)
-                    .ok_or_else(|| "Text recognition failed".to_owned())?
+                    .ok_or_else(|| {
+                        stopped.set(true);
+                        "Text recognition failed".to_owned()
+                    })?
                     .into_iter()
                     .filter(|v| !v.text.trim().is_empty() && v.right > v.left && v.bottom > v.top)
                     .map(|v| Word { text: v.text, rect: [v.left as f32, v.top as f32, v.right as f32, v.bottom as f32] })
                     .collect();
                 Ok(vec![Line { words }])
             },
-            |_, _| true,
+            // A recognizer that gave up (or was cancelled) is not asked again.
+            |_, _| !stopped.get(),
         );
         if let Some(reason) = pages.iter().filter_map(|p| p.skipped.as_ref()).find(|s| s.as_str() != "the page already contains text") {
             return Err(MobileError::Command(reason.clone()));
         }
-        auto.apply_recognized_pages(id, &pages).map(|n| n as u64).map_err(|e| MobileError::Command(e.to_string()))
+        let gained = pages.iter().filter(|p| !p.words.is_empty()).count() as u64;
+        self.lock().apply_recognized_pages(id, &pages).map(|_| gained).map_err(|e| MobileError::Command(e.to_string()))
     }
 
     /// Every tool, with its argument schema.
@@ -853,7 +865,7 @@ impl MobileSession {
                         }
                         _ => return None,
                     };
-                    Some(LinkInfo { rect: view_rect(p, l.rect), uri, page: target, top })
+                    Some(LinkInfo { index: u32::try_from(l.index).unwrap_or(u32::MAX), rect: view_rect(p, l.rect), uri, page: target, top })
                 })
                 .collect()
         })
