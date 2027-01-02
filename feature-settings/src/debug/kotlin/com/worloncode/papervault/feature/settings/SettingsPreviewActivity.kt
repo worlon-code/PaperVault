@@ -70,6 +70,11 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onApply = controller::setAccentColor,
                         )
                         "J05" -> GlassAndMotionScreen(onBack = {})
+                        "J06" -> StartScreenPickerScreen(
+                            settings = settings,
+                            onBack = {},
+                            onSelect = controller::setStartScreen,
+                        )
                     }
                 }
             }

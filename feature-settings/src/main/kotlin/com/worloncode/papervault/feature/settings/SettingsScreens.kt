@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
+import com.worloncode.papervault.core.model.StartScreen
 import com.worloncode.papervault.core.model.ThemeMode
 import com.worloncode.papervault.core.ui.Page
 import kotlin.math.roundToInt
@@ -420,6 +422,42 @@ internal fun GlassAndMotionScreen(onBack: () -> Unit) {
                 }
                 Text("Haptics", Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
                 Switch(checked = haptics, onCheckedChange = null)
+            }
+        }
+    }
+}
+
+/** J06: Start screen picker. */
+@Composable
+internal fun StartScreenPickerScreen(
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onSelect: (StartScreen) -> Unit,
+) {
+    Page("Start screen", onBack = onBack) {
+        listOf(StartScreen.Home, StartScreen.Library, StartScreen.OnPhone).forEach { screen ->
+            val isSelected = settings.startScreen == screen
+            val label = startScreenLabel(screen)
+            GlassSurface(
+                Panel,
+                Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .pressable { onSelect(screen) }
+                    .semantics {
+                        role = Role.RadioButton
+                        selected = isSelected
+                        contentDescription = label
+                    },
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    RadioButton(selected = isSelected, onClick = null)
+                    Text(label, style = Vault.type.bodyStrong, color = Vault.colors.ink)
+                }
             }
         }
     }

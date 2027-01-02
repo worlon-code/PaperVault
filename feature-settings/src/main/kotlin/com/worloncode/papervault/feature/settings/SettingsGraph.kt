@@ -62,4 +62,14 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
     composable(SettingsRoute.Glass) {
         GlassAndMotionScreen(onBack = navigator::back)
     }
+    composable(SettingsRoute.Start) {
+        val scope = rememberCoroutineScope()
+        val controller = remember(services) { SettingsController(services.settings, scope) }
+        val settings by controller.settings.collectAsState()
+        StartScreenPickerScreen(
+            settings = settings,
+            onBack = navigator::back,
+            onSelect = controller::setStartScreen,
+        )
+    }
 }
