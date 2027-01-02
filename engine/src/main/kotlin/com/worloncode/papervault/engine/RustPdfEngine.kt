@@ -6,6 +6,8 @@ import com.worloncode.papervault.core.model.engine.EngineFailed
 import com.worloncode.papervault.core.model.engine.NeedsCertificate
 import com.worloncode.papervault.core.model.engine.WrongCertificate
 import com.worloncode.papervault.core.model.engine.NeedsPassword
+import com.worloncode.papervault.core.model.engine.PdfInput
+import java.io.OutputStream
 import com.worloncode.papervault.core.model.engine.OfficeDocument
 import com.worloncode.papervault.core.model.engine.OfficeEngine
 import com.worloncode.papervault.core.model.engine.PdfDocument
@@ -105,6 +107,9 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
             }
         }
     }
+
+    override suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean): Unit =
+        throw UnsupportedOperationException("Not built yet (#24)")
 
     override suspend fun createCertificate(
         file: CertificateFile,
