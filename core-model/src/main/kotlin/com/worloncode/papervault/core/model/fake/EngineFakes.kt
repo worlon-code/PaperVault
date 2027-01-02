@@ -39,6 +39,7 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     override val content: PdfContent = this
     override val links: PdfLinks = this
     private val addedLinks = mutableListOf<Pair<Int, PageLink>>()
+    private var nextLink = 0
     private val notes = mutableListOf<PdfComment>()
     private val signed = mutableListOf<PdfSignature>()
     override val signing: PdfSigning = this
@@ -228,7 +229,9 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     }
 
     override suspend fun removeLink(page: Int, index: Int) {
-        addedLinks.remove(addedLinks.filter { it.first == page }[index])
+        if (!addedLinks.removeAll { it.first == page && it.second.index == index }) {
+            throw IndexOutOfBoundsException("No link")
+        }
         unsaved = true
     }
 
@@ -256,12 +259,12 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     override suspend fun removePicture(page: Int, index: Int) = throw IndexOutOfBoundsException("No pictures")
 
     override suspend fun addWeb(page: Int, area: PageRect, address: String) {
-        addedLinks.add(page to PageLink(area, uri = address))
+        addedLinks.add(page to PageLink(area, uri = address, index = nextLink++))
         unsaved = true
     }
 
     override suspend fun addJump(page: Int, area: PageRect, toPage: Int) {
-        addedLinks.add(page to PageLink(area, page = toPage))
+        addedLinks.add(page to PageLink(area, page = toPage, index = nextLink++))
         unsaved = true
     }
 

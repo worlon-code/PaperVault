@@ -20,7 +20,7 @@ class EngineContentTest {
         document.links.addWeb(0, PageRect(0f, 0f, 9f, 9f), "https://example.org")
         assertEquals("Highlight", document.comments().single().type)
         document.marks.removeComment(0, 0)
-        document.links.removeLink(0, 0)
+        document.links.removeLink(0, document.links(0).single().index)
         assertEquals(0, document.comments().size + document.links(0).size)
     }
 

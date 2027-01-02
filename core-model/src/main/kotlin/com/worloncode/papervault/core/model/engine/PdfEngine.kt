@@ -74,6 +74,8 @@ data class PageLink(
     /** A page of this document, and where on it. */
     val page: Int? = null,
     val top: Float? = null,
+    /** What [PdfLinks.removeLink] takes. Not the place in the list; read again after a change. */
+    val index: Int = 0,
 )
 
 data class PdfComment(
@@ -165,15 +167,15 @@ interface PdfEngine {
     suspend fun open(path: String, password: String? = null, certificate: CertificateFile? = null): PdfDocument
 
     /**
-     * Writes a new self-signed certificate with its key to [file] (a `.p12`, which the caller keeps
-     * private). The password needs 8 characters or more.
-     */
-    /**
      * Writes one PDF from [inputs], in order. The result has no lock, so it is refused with
      * [NotAllowed] when an input is locked and [allowUnlocked] is false: warn first.
      */
     suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean = false)
 
+    /**
+     * Writes a new self-signed certificate with its key to [file] (a `.p12`, which the caller keeps
+     * private). The password needs 8 characters or more.
+     */
     suspend fun createCertificate(
         file: CertificateFile,
         name: String,
