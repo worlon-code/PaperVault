@@ -40,7 +40,7 @@ class PdfEngineTest {
     }
 
     @Test
-    fun rendersAPage() = runBlocking {
+    fun rendersAPage(): Unit = runBlocking {
         engine.open(fixture("square.pdf")).use { assertSquare(it) }
     }
 
@@ -53,7 +53,7 @@ class PdfEngineTest {
     }
 
     @Test
-    fun drawsOnlyTheAreaAsked() = runBlocking {
+    fun drawsOnlyTheAreaAsked(): Unit = runBlocking {
         engine.open(fixture("square.pdf")).use { document ->
             val part = document.render(0, 400, PageArea(200, 400, 10, 20))
             assertEquals(10 * 20, part.pixels.size)
@@ -62,7 +62,7 @@ class PdfEngineTest {
     }
 
     @Test
-    fun readsFindsAndSelectsText() = runBlocking {
+    fun readsFindsAndSelectsText(): Unit = runBlocking {
         engine.open(fixture("square.pdf")).use { document ->
             val text = document.text
             assertTrue(text.page(0).contains("Hello engine"))
@@ -86,7 +86,7 @@ class PdfEngineTest {
     }
 
     @Test
-    fun repairsDamagedFiles() = runBlocking {
+    fun repairsDamagedFiles(): Unit = runBlocking {
         val expected = mapOf<String, Any>(
             "noxref" to 3, "length" to 3, "cut" to 2, "junk" to 3,
             "noheader" to 3, "nopages" to 3, "startxref" to 3,
@@ -104,14 +104,14 @@ class PdfEngineTest {
     }
 
     @Test
-    fun savedCopyOpensAgain() = runBlocking {
+    fun savedCopyOpensAgain(): Unit = runBlocking {
         val copy = File(instrumentation.targetContext.cacheDir, "copy.pdf")
         engine.open(fixture("square.pdf")).use { document -> copy.outputStream().use { document.save(it) } }
         engine.open(copy.path).use { assertSquare(it) }
     }
 
     @Test
-    fun aSavedLockedFileStaysLocked() = runBlocking {
+    fun aSavedLockedFileStaysLocked(): Unit = runBlocking {
         val copy = File(instrumentation.targetContext.cacheDir, "locked-copy.pdf")
         engine.open(fixture("locked.pdf"), "open sesame").use { document ->
             assertTrue(document.info.passwordLocked)

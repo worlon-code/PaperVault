@@ -2,7 +2,10 @@ package com.worloncode.papervault.engine
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.worloncode.papervault.core.model.engine.Allowed
 import com.worloncode.papervault.core.model.engine.NeedsPassword
+import com.worloncode.papervault.core.model.engine.NotAllowed
+import com.worloncode.papervault.core.model.engine.PageArea
 import com.worloncode.papervault.core.model.engine.PageRect
 import com.worloncode.papervault.core.model.engine.PageSize
 import com.worloncode.papervault.core.model.engine.PdfDocument
@@ -41,7 +44,7 @@ class PdfEditingTest {
     private suspend fun three() = engine.open(fixture("damaged/noxref.pdf"))
 
     @Test
-    fun pagesMoveTurnAndGo() = runBlocking {
+    fun pagesMoveTurnAndGo(): Unit = runBlocking {
         three().use { document ->
             document.editor.move(listOf(0), before = 3)
             document.editor.delete(listOf(0))
@@ -59,7 +62,7 @@ class PdfEditingTest {
     }
 
     @Test
-    fun changesAreTakenBack() = runBlocking {
+    fun changesAreTakenBack(): Unit = runBlocking {
         three().use { document ->
             assertFalse(document.editor.undo())
             document.editor.delete(listOf(1))
@@ -72,7 +75,7 @@ class PdfEditingTest {
     }
 
     @Test
-    fun aPasswordIsSetAndRemoved() = runBlocking {
+    fun aPasswordIsSetAndRemoved(): Unit = runBlocking {
         val locked = File(cache, "protected.pdf")
         engine.open(fixture("square.pdf")).use { document ->
             document.security.protect("pass one")
@@ -87,7 +90,7 @@ class PdfEditingTest {
     }
 
     @Test
-    fun redactedTextIsGoneFromTheFile() = runBlocking {
+    fun redactedTextIsGoneFromTheFile(): Unit = runBlocking {
         val file = engine.open(fixture("square.pdf")).use { document ->
             assertEquals(1, document.redactor.markText(listOf("engine")))
             document.redactor.apply()
@@ -102,13 +105,36 @@ class PdfEditingTest {
     }
 
     @Test
-    fun anAreaIsRedacted() = runBlocking {
+    fun anAreaIsRedacted(): Unit = runBlocking {
         val file = engine.open(fixture("square.pdf")).use { document ->
             document.redactor.mark(0, PageRect(40f, 30f, 180f, 60f))
             document.redactor.apply()
             document.saved()
         }
         engine.open(file.path).use { assertFalse(it.text.page(0).contains("Hello")) }
+    }
+
+    @Test
+    fun aRestrictedFileSaysNotAllowed(): Unit = runBlocking {
+        val locked = File(cache, "restricted.pdf")
+        engine.open(fixture("square.pdf")).use { document ->
+            document.security.protect("reader", "the owner", Allowed(change = false))
+            document.saved().copyTo(locked, overwrite = true)
+        }
+        engine.open(locked.path, "reader").use { document ->
+            assertFalse(document.info.canComment)
+            assertThrows(NotAllowed::class.java) { runBlocking { document.editor.rotate(listOf(0), 90) } }
+        }
+    }
+
+    @Test
+    fun aDrawingLargerThanOneTileIsComplete(): Unit = runBlocking {
+        engine.open(fixture("square.pdf")).use { document ->
+            // At 5000 wide the red square runs from x 1250 and covers rows 3750 to 6250.
+            val strip = document.render(0, 5000, PageArea(1300, 0, 10, 6000))
+            assertEquals(0xFFFF0000.toInt(), strip.pixels[5000 * 10])
+            assertEquals(-1, strip.pixels[3000 * 10])
+        }
     }
 
     /** The file with every Flate stream unpacked, so that nothing hides in one. */

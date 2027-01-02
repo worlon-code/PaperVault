@@ -148,8 +148,9 @@ internal class RustPdfDocument(
     }
 
     override suspend fun saveAttachment(index: Int, to: OutputStream) = call(commands) {
+        checkWritable()
         if (index !in session.attachments(id).indices) throw IndexOutOfBoundsException("No attachment $index")
-        throughFile(to) { session.saveAttachment(id, index.toUInt(), it.path) }
+        throughFile(to, write = { session.saveAttachment(id, index.toUInt(), it.path) })
     }
 
     override suspend fun save(to: OutputStream) {
@@ -161,7 +162,7 @@ internal class RustPdfDocument(
         val args = JSONObject()
         // Saving to a new path rewrites the file, which would break its signatures.
         if (now.signed) args.put("full", false)
-        throughFile(to) { tool("doc_save", args.put("path", it.path)) }
+        throughFile(to, write = { tool("doc_save", args.put("path", it.path)) })
         unsaved = false
         now = session.document(id)
     }
@@ -177,13 +178,19 @@ internal class RustPdfDocument(
     }
 
     /** The engine writes only to paths: give it one in [scratch] and copy the result. */
-    private fun throughFile(to: OutputStream, suffix: String = ".tmp", write: (File) -> Unit) {
+    private fun throughFile(
+        to: OutputStream,
+        suffix: String = ".tmp",
+        write: (File) -> Unit,
+        written: () -> Unit = {},
+    ) {
         scratch.mkdirs()
         val file = File.createTempFile("out", suffix, scratch)
         try {
             // The engine writes a new file itself, so it must not exist.
             file.delete()
             write(file)
+            written()
             // A tool may decide to write nothing.
             if (file.exists()) file.inputStream().use { it.copyTo(to) }
             to.flush()
@@ -198,7 +205,7 @@ internal class RustPdfDocument(
         JSONObject(session.execute(name, args.put("doc", id.toLong()).toString()))
     } catch (e: MobileException) {
         val message = e.message.orEmpty()
-        if (listOf("permission", "signed", "not allow", "read-only").any { message.contains(it, ignoreCase = true) }) {
+        if (listOf("permission", "signed", "not allow", "don't allow", "can't be edited", "read-only").any { message.contains(it, ignoreCase = true) }) {
             throw NotAllowed(message)
         }
         throw e
@@ -383,32 +390,45 @@ internal class RustPdfDocument(
             place.imagePath?.let { args.put("graphic", JSONObject().put("image", File(it).absolutePath)) }
         }
         call(commands) {
-            throughFile(to, ".pdf") {
-                try {
-                    tool("sign_document", args.put("out", it.path))
-                } catch (e: MobileException) {
-                    if (e.message.orEmpty().contains("password is incorrect")) throw WrongPassword()
-                    throw e
-                }
-            }
-            now = session.document(id)
+            throughFile(
+                to,
+                ".pdf",
+                write = {
+                    try {
+                        tool("sign_document", args.put("out", it.path))
+                    } catch (e: MobileException) {
+                        if (e.message.orEmpty().contains("password is incorrect")) throw WrongPassword()
+                        throw e
+                    }
+                },
+                // The document is signed from here on, whether or not the copy below succeeds.
+                written = {
+                    now = session.document(id)
+                    unsaved = true
+                },
+            )
             unsaved = false
         }
     }
 
     override suspend fun office(format: OfficeFormat, to: OutputStream) = call(commands) {
-        throughFile(to, "." + format.extension) { tool("doc_export_office", JSONObject().put("path", it.path)) }
+        checkWritable()
+        throughFile(to, "." + format.extension, write = { tool("doc_export_office", JSONObject().put("path", it.path)) })
     }
 
     override suspend fun text(to: OutputStream) = call(commands) {
-        throughFile(to, ".txt") { tool("doc_export_text", JSONObject().put("path", it.path)) }
+        checkWritable()
+        throughFile(to, ".txt", write = { tool("doc_export_text", JSONObject().put("path", it.path)) })
     }
 
     override suspend fun reducedCopy(to: OutputStream): Boolean {
+        checkWritable()
         checkNotSigned()
         return call(commands) {
             var written = false
-            throughFile(to, ".pdf") { written = tool("doc_reduce", JSONObject().put("path", it.path)).getBoolean("written") }
+            throughFile(to, ".pdf", write = {
+                written = tool("doc_reduce", JSONObject().put("path", it.path)).getBoolean("written")
+            })
             written
         }
     }

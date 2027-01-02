@@ -51,9 +51,10 @@ class OfficeTest {
     }
 
     @Test
-    fun aWordFileIsReadChangedAndSaved() = runBlocking {
+    fun aWordFileIsReadChangedAndSaved(): Unit = runBlocking {
         val word = office.open(fixture("sample.docx")) as WordDocument
         word.use {
+            assertEquals(listOf("docx"), word.savesAs)
             assertTrue(word.text.page(0).contains("The first paragraph"))
             assertEquals(6, word.words())
             assertTrue(word.render(0, 300).pixels.any { it != -1 })
@@ -90,7 +91,7 @@ class OfficeTest {
     }
 
     @Test
-    fun aSpreadsheetIsReadChangedAndSaved() = runBlocking {
+    fun aSpreadsheetIsReadChangedAndSaved(): Unit = runBlocking {
         val book = office.open(fixture("sample.xlsx")) as Workbook
         book.use {
             assertEquals("Data", book.sheets().single().name)

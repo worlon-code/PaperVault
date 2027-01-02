@@ -71,7 +71,8 @@ internal abstract class OfficeFile(
         }
     }
 
-    open val savesAs: List<String> get() = session.exportFormats(id).filter { it != "pdf" }
+    // Decided when the file is opened: asking the engine later would block the caller.
+    val savesAs: List<String> = savesAs(opened.kind, opened.name, opened.encrypted)
 
     suspend fun save(to: OutputStream, extension: String) = call {
         if (extension !in savesAs) throw NotAllowed("This file cannot be saved as .$extension")
@@ -356,8 +357,6 @@ internal class RustSlides(
     private val known = opened.pages.map { PageSize(it.width, it.height) }
 
     override val slides: Int get() = known.size
-
-    override val savesAs: List<String> get() = emptyList()
 
     override val text: PdfText by lazy { SessionText(session, id, onPage) }
 

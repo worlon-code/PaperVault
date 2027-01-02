@@ -16,6 +16,7 @@ import com.worloncode.papervault.engine.core.DocumentKind
 import com.worloncode.papervault.engine.core.MobileException
 import com.worloncode.papervault.engine.core.MobileSession
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,7 +41,7 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
     private val closing = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override suspend fun open(path: String, password: String?, certificate: CertificateFile?): PdfDocument =
-        withContext(commands) {
+        closedIfCancelled { opened ->
             val file = File(path).absoluteFile
             if (!file.isFile || !file.canRead()) throw EngineFailed("The file cannot be read")
             var certificateLocked = false
@@ -68,11 +69,25 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
                 session.close(info.id, true)
                 throw DamagedFile()
             }
-            RustPdfDocument(session, info, certificateLocked, scratch, commands, renders, closing)
+            opened(RustPdfDocument(session, info, certificateLocked, scratch, commands, renders, closing))
         }
 
+    /**
+     * A caller that gives up while a file is opening never receives it, so it is closed here:
+     * [block] passes what it opened to its argument.
+     */
+    private suspend fun <T : AutoCloseable> closedIfCancelled(block: ((T) -> T) -> T): T {
+        var made: T? = null
+        try {
+            return withContext(commands) { block { document -> document.also { made = it } } }
+        } catch (e: CancellationException) {
+            made?.close()
+            throw e
+        }
+    }
+
     private inner class OfficeFiles : OfficeEngine {
-        override suspend fun open(path: String, password: String?): OfficeDocument = withContext(commands) {
+        override suspend fun open(path: String, password: String?): OfficeDocument = closedIfCancelled { opened ->
             val file = File(path).absoluteFile
             if (!file.isFile || !file.canRead()) throw EngineFailed("The file cannot be read")
             val info = try {
@@ -84,7 +99,7 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
             } catch (e: MobileException) {
                 throw DamagedFile(e)
             }
-            officeDocument(session, info, scratch, commands, renders, closing) ?: run {
+            officeDocument(session, info, scratch, commands, renders, closing)?.let(opened) ?: run {
                 session.close(info.id, true)
                 throw DamagedFile()
             }

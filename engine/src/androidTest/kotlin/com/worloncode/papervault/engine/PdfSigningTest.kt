@@ -12,6 +12,8 @@ import com.worloncode.papervault.core.model.engine.SignatureState
 import com.worloncode.papervault.core.model.engine.WrongPassword
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -53,7 +55,7 @@ class PdfSigningTest {
     }
 
     @Test
-    fun aSignatureIsFoundIntact() = runBlocking {
+    fun aSignatureIsFoundIntact(): Unit = runBlocking {
         engine.open(signed(null).path).use { document ->
             val signature = document.signing.signatures().single()
             assertEquals("Test Signer", signature.signer)
@@ -66,7 +68,7 @@ class PdfSigningTest {
     }
 
     @Test
-    fun aVisibleSignatureStandsWhereAsked() = runBlocking {
+    fun aVisibleSignatureStandsWhereAsked(): Unit = runBlocking {
         val place = SignaturePlace(0, PageRect(20f, 200f, 180f, 260f))
         engine.open(signed(place).path).use { document ->
             val rect = document.signing.signatures().single().rect!!
@@ -76,7 +78,7 @@ class PdfSigningTest {
     }
 
     @Test
-    fun aChangedByteBreaksTheSignature() = runBlocking {
+    fun aChangedByteBreaksTheSignature(): Unit = runBlocking {
         val file = signed(null)
         val bytes = file.readBytes()
         val at = bytes.toString(Charsets.ISO_8859_1).indexOf("50 50 100 100")
@@ -88,7 +90,7 @@ class PdfSigningTest {
     }
 
     @Test
-    fun aSavedSignedFileKeepsItsSignature() = runBlocking {
+    fun aSavedSignedFileKeepsItsSignature(): Unit = runBlocking {
         val file = signed(null)
         val copy = File(cache, "signed-copy.pdf")
         engine.open(file.path).use { document ->
@@ -99,6 +101,30 @@ class PdfSigningTest {
         engine.open(copy.path).use {
             assertEquals(SignatureState.Unknown, it.signing.signatures().single().state)
         }
+    }
+
+    @Test
+    fun aSignatureWhoseCopyFailedCanStillBeSaved(): Unit = runBlocking {
+        val certificate = certificate()
+        val copy = File(cache, "signed-later.pdf")
+        engine.open(fixture("square.pdf")).use { document ->
+            assertThrows(IOException::class.java) {
+                runBlocking { document.signing.sign(certificate, SignRequest(), broken()) }
+            }
+            assertTrue(document.info.signed)
+            assertTrue(document.unsaved)
+            assertThrows(IOException::class.java) { runBlocking { document.save(broken()) } }
+            assertTrue(document.unsaved)
+            copy.outputStream().use { document.save(it) }
+            assertFalse(document.unsaved)
+        }
+        engine.open(copy.path).use {
+            assertEquals(SignatureState.Unknown, it.signing.signatures().single().state)
+        }
+    }
+
+    private fun broken() = object : OutputStream() {
+        override fun write(b: Int) = throw IOException("disk full")
     }
 
     @Test
@@ -119,7 +145,7 @@ class PdfSigningTest {
     }
 
     @Test
-    fun exportsOfficeFilesAndText() = runBlocking {
+    fun exportsOfficeFilesAndText(): Unit = runBlocking {
         engine.open(fixture("square.pdf")).use { document ->
             val main = mapOf(
                 OfficeFormat.Word to "word/document.xml",

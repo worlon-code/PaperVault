@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.worloncode.papervault.core.model.engine.CertificateFile
 import com.worloncode.papervault.core.model.engine.NeedsCertificate
 import com.worloncode.papervault.core.model.engine.NotAllowed
+import com.worloncode.papervault.core.model.engine.OfficeFormat
 import com.worloncode.papervault.core.model.engine.UnsupportedLock
 import com.worloncode.papervault.core.model.engine.WrongCertificate
 import com.worloncode.papervault.core.model.engine.WrongPassword
@@ -65,6 +66,12 @@ class CertificateLockTest {
         engine.open(path, certificate = identity("modern.p12")).use { document ->
             assertThrows(NotAllowed::class.java) { runBlocking { document.save(ByteArrayOutputStream()) } }
             assertThrows(NotAllowed::class.java) { runBlocking { document.editor.rotate(listOf(0), 90) } }
+            // Nothing else may write the content out either.
+            val sink = ByteArrayOutputStream()
+            assertThrows(NotAllowed::class.java) { runBlocking { document.export.reducedCopy(sink) } }
+            assertThrows(NotAllowed::class.java) { runBlocking { document.export.text(sink) } }
+            assertThrows(NotAllowed::class.java) { runBlocking { document.export.office(OfficeFormat.Word, sink) } }
+            assertTrue(sink.size() == 0)
             copy.outputStream().use { document.saveUnprotectedCopy(it) }
         }
         engine.open(copy.path).use { assertTrue(it.text.page(0).contains("ALBATROSS")) }

@@ -7,6 +7,9 @@ import com.worloncode.papervault.engine.core.MobileSession
 import com.worloncode.papervault.engine.core.TileRect
 import kotlin.math.roundToInt
 
+/** The renderer draws no tile larger than this on a side. */
+private const val MAX_TILE = 4096
+
 /** The largest drawing asked for at once, in pixels: 64 MB. */
 private const val MAX_PIXELS = 16L * 1024 * 1024
 
@@ -26,9 +29,19 @@ internal suspend fun drawPage(
     require(part.x >= 0 && part.y >= 0 && part.width > 0 && part.height > 0) { "empty area" }
     require(part.width.toLong() * part.height <= MAX_PIXELS) { "area too large: draw it in parts" }
     return onPage(page) {
-        val tile = TileRect(part.x.toUInt(), part.y.toUInt(), part.width.toUInt(), part.height.toUInt())
-        val image = session.renderPage(id, it, scale, tile)
-        val pixels = toArgb(image.rgba, image.width.toInt(), image.height.toInt(), part.width, part.height)
+        val pixels = IntArray(part.width * part.height)
+        for (top in 0 until part.height step MAX_TILE) {
+            for (left in 0 until part.width step MAX_TILE) {
+                val w = minOf(MAX_TILE, part.width - left)
+                val h = minOf(MAX_TILE, part.height - top)
+                val tile = TileRect((part.x + left).toUInt(), (part.y + top).toUInt(), w.toUInt(), h.toUInt())
+                val image = session.renderPage(id, it, scale, tile)
+                val drawn = toArgb(image.rgba, image.width.toInt(), image.height.toInt(), w, h)
+                for (row in 0 until h) {
+                    drawn.copyInto(pixels, (top + row) * part.width + left, row * w, (row + 1) * w)
+                }
+            }
+        }
         PageImage(part.width, part.height, pixels)
     }
 }
