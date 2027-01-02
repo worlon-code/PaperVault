@@ -34,6 +34,7 @@ import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
 import com.worloncode.papervault.core.model.StartScreen
 import com.worloncode.papervault.core.model.ThemeMode
+import com.worloncode.papervault.core.ui.MessageState
 import com.worloncode.papervault.core.ui.Page
 import kotlin.math.roundToInt
 
@@ -460,6 +461,61 @@ internal fun StartScreenPickerScreen(
                 }
             }
         }
+    }
+}
+
+/** J10: About screen. */
+@Composable
+internal fun AboutScreen(
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onCheckOnStartup: (Boolean) -> Unit,
+    onLicences: () -> Unit,
+) {
+    Page("About", onBack = onBack) {
+        Box(Modifier.fillMaxWidth().padding(top = 20.dp), contentAlignment = Alignment.Center) {
+            GlassSurface(Capsule, Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.settings_lock), null, Modifier.size(42.dp), tint = Vault.colors.ink)
+            }
+        }
+        MessageState("PaperVault", "Version 2.0, tap 5 times for developer mode")
+        SettingsRow("Check for updates", null, R.drawable.settings_undo, onClick = onCheckUpdates)
+        GlassSurface(
+            Panel,
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .pressable { onCheckOnStartup(!settings.autoCheckUpdates) }
+                .semantics {
+                    role = Role.Switch
+                    contentDescription = "Check on startup"
+                },
+        ) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .background(Vault.colors.glass, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(R.drawable.settings_play), null, Modifier.size(20.dp), tint = Vault.colors.ink)
+                }
+                Text("Check on startup", Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
+                Switch(checked = settings.autoCheckUpdates, onCheckedChange = null)
+            }
+        }
+        SettingsRow("Open-source licences", null, R.drawable.settings_file, onClick = onLicences)
+        Text(
+            "Your data is encrypted and stays on this phone unless you share it or back it up.",
+            Modifier.padding(top = 4.dp),
+            style = Vault.type.caption,
+            color = Vault.colors.inkSoft,
+        )
     }
 }
 

@@ -75,6 +75,13 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onBack = {},
                             onSelect = controller::setStartScreen,
                         )
+                        "J10" -> AboutScreen(
+                            settings = settings,
+                            onBack = {},
+                            onCheckUpdates = {},
+                            onCheckOnStartup = controller::setAutoCheckUpdates,
+                            onLicences = {},
+                        )
                     }
                 }
             }

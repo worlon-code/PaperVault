@@ -72,4 +72,16 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onSelect = controller::setStartScreen,
         )
     }
+    composable(SettingsRoute.About) {
+        val scope = rememberCoroutineScope()
+        val controller = remember(services) { SettingsController(services.settings, scope) }
+        val settings by controller.settings.collectAsState()
+        AboutScreen(
+            settings = settings,
+            onBack = navigator::back,
+            onCheckUpdates = {},
+            onCheckOnStartup = controller::setAutoCheckUpdates,
+            onLicences = { navigator.go(SettingsRoute.Licences) },
+        )
+    }
 }
