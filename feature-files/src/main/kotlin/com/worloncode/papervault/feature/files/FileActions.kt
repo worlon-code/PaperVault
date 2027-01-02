@@ -9,6 +9,7 @@ import com.worloncode.papervault.core.model.*
 import com.worloncode.papervault.core.ui.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.UUID
 
