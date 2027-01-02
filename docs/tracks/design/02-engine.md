@@ -97,8 +97,9 @@ RSA certificates.
 - The only save is an explicit "save an unprotected copy", after a warning that the certificate
   lock is removed and signatures will no longer verify. It passes through the temporary file of
   "Saving" above.
-- Still to prove: reading the `.p12` on Android, drawing the pages, elliptic-curve certificates
-  (reported if unsupported).
+- Proven on a phone (2027-01-02): reading the `.p12`, drawing the pages, RC4, AES-128 and
+  AES-256, OAEP, two recipients. Elliptic-curve certificates are **not supported** and give
+  `UnsupportedLock` (issue 5).
 
 ## Engine limits
 

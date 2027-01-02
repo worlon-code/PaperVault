@@ -3,6 +3,8 @@ package com.worloncode.papervault.engine
 import com.worloncode.papervault.core.model.engine.CertificateFile
 import com.worloncode.papervault.core.model.engine.DamagedFile
 import com.worloncode.papervault.core.model.engine.EngineFailed
+import com.worloncode.papervault.core.model.engine.NeedsCertificate
+import com.worloncode.papervault.core.model.engine.WrongCertificate
 import com.worloncode.papervault.core.model.engine.NeedsPassword
 import com.worloncode.papervault.core.model.engine.PdfDocument
 import com.worloncode.papervault.core.model.engine.PdfEngine
@@ -34,12 +36,19 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
 
     override suspend fun open(path: String, password: String?, certificate: CertificateFile?): PdfDocument =
         withContext(commands) {
-            // Certificate-locked files are opened in a later change.
-            if (certificate != null) throw UnsupportedLock()
             val file = File(path).absoluteFile
             if (!file.isFile || !file.canRead()) throw EngineFailed("The file cannot be read")
+            var certificateLocked = false
             val info = try {
-                session.open(file.path, password)
+                val unlocked = certificate?.let {
+                    session.openWithCertificate(file.path, File(it.path).absolutePath, it.password)
+                }
+                certificateLocked = unlocked != null
+                unlocked ?: session.open(file.path, password)
+            } catch (e: MobileException.NeedsCertificate) {
+                throw NeedsCertificate()
+            } catch (e: MobileException.WrongCertificate) {
+                throw WrongCertificate()
             } catch (e: MobileException.NeedsPassword) {
                 throw NeedsPassword()
             } catch (e: MobileException.WrongPassword) {
@@ -54,7 +63,7 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
                 session.close(info.id, true)
                 throw DamagedFile()
             }
-            RustPdfDocument(session, info, scratch, commands, renders, closing)
+            RustPdfDocument(session, info, certificateLocked, scratch, commands, renders, closing)
         }
 
     override suspend fun createCertificate(

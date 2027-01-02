@@ -7,7 +7,7 @@ import com.worloncode.papervault.core.model.engine.NeedsPassword
 import com.worloncode.papervault.core.model.engine.PageArea
 import com.worloncode.papervault.core.model.engine.PageSize
 import com.worloncode.papervault.core.model.engine.PdfDocument
-import com.worloncode.papervault.core.model.engine.UnsupportedLock
+import com.worloncode.papervault.core.model.engine.NeedsCertificate
 import com.worloncode.papervault.core.model.engine.WrongPassword
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -82,7 +82,7 @@ class PdfEngineTest {
     fun refusesWhatItCannotOpen() {
         val other = File(instrumentation.targetContext.cacheDir, "not.pdf").apply { writeText("not a PDF at all") }
         assertThrows(DamagedFile::class.java) { runBlocking { engine.open(other.path) } }
-        assertThrows(UnsupportedLock::class.java) { runBlocking { engine.open(fixture("certificate-locked.pdf")) } }
+        assertThrows(NeedsCertificate::class.java) { runBlocking { engine.open(fixture("certificate-locked.pdf")) } }
     }
 
     @Test

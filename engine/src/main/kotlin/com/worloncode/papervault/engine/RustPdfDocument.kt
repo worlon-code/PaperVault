@@ -56,6 +56,7 @@ private const val MAX_PIXELS = 16L * 1024 * 1024
 internal class RustPdfDocument(
     private val session: MobileSession,
     opened: DocumentInfo,
+    private val certificateLocked: Boolean,
     private val scratch: File,
     private val commands: CoroutineDispatcher,
     private val renders: CoroutineDispatcher,
@@ -84,7 +85,8 @@ internal class RustPdfDocument(
                 author = it.author,
                 signed = it.signed,
                 passwordLocked = it.encrypted,
-                readOnlyReason = it.readOnlyReason,
+                certificateLocked = certificateLocked,
+                readOnlyReason = if (certificateLocked) "Locked for a certificate" else it.readOnlyReason,
                 canPrint = it.allowsPrinting,
                 canCopy = it.allowsCopying,
                 canComment = it.allowsAnnotation,
@@ -169,7 +171,12 @@ internal class RustPdfDocument(
         throughFile(to) { session.saveAttachment(id, index.toUInt(), it.path) }
     }
 
-    override suspend fun save(to: OutputStream) = call(commands) {
+    override suspend fun save(to: OutputStream) {
+        checkWritable()
+        write(to)
+    }
+
+    private suspend fun write(to: OutputStream) = call(commands) {
         val args = JSONObject()
         // Saving to a new path rewrites the file, which would break its signatures.
         if (now.signed) args.put("full", false)
@@ -178,7 +185,15 @@ internal class RustPdfDocument(
         now = session.document(id)
     }
 
-    override suspend fun saveUnprotectedCopy(to: OutputStream): Unit = throw NotAllowed()
+    override suspend fun saveUnprotectedCopy(to: OutputStream) {
+        if (!certificateLocked) throw NotAllowed("The file is not locked for a certificate")
+        write(to)
+    }
+
+    /** A certificate-locked file is read-only: saving it would drop its lock unasked. */
+    private fun checkWritable() {
+        if (certificateLocked) throw NotAllowed("A certificate-locked file can only be read")
+    }
 
     /** The engine writes only to paths: give it one in [scratch] and copy the result. */
     private fun throughFile(to: OutputStream, suffix: String = ".tmp", write: (File) -> Unit) {
@@ -209,6 +224,7 @@ internal class RustPdfDocument(
     }
 
     private suspend fun change(name: String, args: JSONObject = JSONObject()): JSONObject = call(commands) {
+        checkWritable()
         val result = tool(name, args)
         now = session.document(id)
         unsaved = true
@@ -353,18 +369,20 @@ internal class RustPdfDocument(
             PdfSignature(
                 field = s.getString("field"),
                 signer = s.textOrNull("signer").orEmpty(),
-                state = when (s.getString("status")) {
+                // The check needs the file's own bytes, and these are the decrypted ones.
+                state = if (certificateLocked) SignatureState.Unknown else when (s.getString("status")) {
                     "valid" -> SignatureState.Valid
                     "unknown" -> SignatureState.Unknown
                     else -> SignatureState.Invalid
                 },
-                summary = s.textOrNull("summary").orEmpty(),
+                summary = if (certificateLocked) "Cannot be checked in a certificate-locked file"
+                else s.textOrNull("summary").orEmpty(),
                 date = s.textOrNull("date"),
                 reason = s.textOrNull("reason"),
                 location = s.textOrNull("location"),
                 page = if (s.isNull("page")) null else s.getInt("page") - 1,
                 rect = rect?.let { r -> pageRect((0 until 4).map { r.getDouble(it).toFloat() }) },
-                changedAfter = s.getString("modification") == "disallowed",
+                changedAfter = !certificateLocked && s.getString("modification") == "disallowed",
             )
         }
     }
@@ -372,6 +390,7 @@ internal class RustPdfDocument(
     private fun JSONObject.textOrNull(key: String): String? = if (isNull(key)) null else getString(key)
 
     override suspend fun sign(certificate: CertificateFile, request: SignRequest, to: OutputStream) {
+        checkWritable()
         val args = JSONObject().put("id", File(certificate.path).absolutePath).put("password", certificate.password)
         request.reason?.let { args.put("reason", it) }
         request.location?.let { args.put("location", it) }

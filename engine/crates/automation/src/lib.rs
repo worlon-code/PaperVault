@@ -184,6 +184,11 @@ impl Automation {
         self.session.apply_ocr(id, pages).map_err(failed)
     }
 
+    /// Opens a document held in memory only: it has no file to save back to.
+    pub fn open_bytes(&mut self, name: &str, bytes: Arc<Vec<u8>>) -> std::result::Result<u64, String> {
+        self.session.open(name, None, bytes, None).map(|id| id.0).map_err(|e| e.to_string())
+    }
+
     pub fn session(&self) -> &Session {
         &self.session
     }

@@ -42,6 +42,7 @@ pub use sheets::{CellEdge, CellSpan, CellView, SheetAxes, SheetChart, SheetInfo,
 pub use word::{WordCaret, WordParagraph};
 #[cfg(test)]
 mod tests;
+mod pubsec;
 mod word;
 
 use office::OfficeDoc;
@@ -65,6 +66,11 @@ pub enum MobileError {
     /// Locked in a way the engine cannot open (a certificate, an unknown handler).
     #[error("this kind of lock cannot be opened")]
     UnsupportedLock,
+    /// Certificate-locked, and no certificate was given.
+    #[error("the file needs a certificate")]
+    NeedsCertificate,
+    #[error("the certificate cannot open this file")]
+    WrongCertificate,
     /// A page could not be drawn.
     #[error("{0}")]
     Render(String),
@@ -654,13 +660,34 @@ impl MobileSession {
             self.office.lock().unwrap_or_else(PoisonError::into_inner).insert(id, d.clone());
             return Ok(d.info(id));
         }
+        let certificate_locked = || std::fs::read(&path).is_ok_and(|b| b.windows(12).any(|w| w == b"Adobe.PubSec"));
         let mut args = json!({ "path": path });
         if let (Some(p), Some(o)) = (password, args.as_object_mut()) {
             o.insert("password".into(), Value::String(p));
         }
-        let out = self.lock().call("doc_open", &args).map_err(open_error)?;
+        let out = self.lock().call("doc_open", &args).map_err(open_error).map_err(|e| match e {
+            MobileError::UnsupportedLock if certificate_locked() => MobileError::NeedsCertificate,
+            e => e,
+        })?;
         let id = first_json(out).get("doc").and_then(Value::as_u64).ok_or_else(|| MobileError::Open("the document did not open".into()))?;
         self.document(id)
+    }
+
+    /// Open a certificate-locked PDF with the `.p12` at `p12`. It is decrypted in memory: nothing
+    /// decrypted is written. `None` when the file is not certificate-locked.
+    pub fn open_with_certificate(&self, path: String, p12: String, password: String) -> Result<Option<DocumentInfo>, MobileError> {
+        let read = |p: &str| std::fs::read(p).map_err(|e| MobileError::Open(format!("{p}: {e}")));
+        let plain = match pubsec::unlock(Arc::new(read(&path)?), &read(&p12)?, &password) {
+            Ok(plain) => plain,
+            Err(pubsec::Refusal::NotCertificateLocked) => return Ok(None),
+            Err(pubsec::Refusal::WrongPassword) => return Err(MobileError::WrongPassword),
+            Err(pubsec::Refusal::WrongCertificate) => return Err(MobileError::WrongCertificate),
+            Err(pubsec::Refusal::Unsupported) => return Err(MobileError::UnsupportedLock),
+            Err(pubsec::Refusal::Damaged) => return Err(MobileError::Open("the file could not be decrypted".into())),
+        };
+        let name = std::path::Path::new(&path).file_name().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
+        let doc = self.lock().open_bytes(&name, Arc::new(plain)).map_err(MobileError::Open)?;
+        self.document(doc).map(Some)
     }
 
     /// Close document `doc`. Unsaved edits are refused unless `discard_changes` is set.

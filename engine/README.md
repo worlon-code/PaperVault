@@ -17,7 +17,21 @@ Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE-Artefact`). Not copied: the
 the icons' app code. Changed here:
 
 - the package of the Kotlin bindings (`mobile/uniffi.toml`);
-- `mobile/src/lib.rs` reports a lock it cannot open as `UnsupportedLock`.
+- `mobile/src/lib.rs` reports a lock it cannot open as `UnsupportedLock`;
+- opening certificate-locked files: `mobile/src/pubsec.rs`, `open_with_file_key` in `crates/cos`,
+  `with_file_key` in `crates/crypt`, `unwrap_key` in `crates/sign`, `open_bytes` in
+  `crates/automation`.
+
+### Testing certificate-locked files
+
+The keys are not committed. After installing the test app:
+
+```powershell
+cmd /c "adb exec-in run-as com.worloncode.papervault.engine.test sh -c 'mkdir -p files && cat > files/modern.p12' < modern.p12"
+```
+
+with `modern.p12`, `legacy.p12` (the Flutter app's `test/fixtures/signatures`) and `other_rc2.p12`
+(`test/fixtures/pubsec`).
 
 ## What a build needs
 

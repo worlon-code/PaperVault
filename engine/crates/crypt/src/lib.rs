@@ -183,6 +183,11 @@ impl SecurityHandler {
         Self { dict, key, auth, recovered_user, methods }
     }
 
+    /// A handler for a file key obtained elsewhere (a certificate envelope).
+    pub fn with_file_key(dict: EncryptDict, key: Vec<u8>) -> Self {
+        Self::new(dict, key, Auth::User, None)
+    }
+
     /// Authenticate with `password` (tried as owner password, then user password). `None`
     /// tries the empty password, which opens documents that only have an owner password.
     pub fn open(dict: EncryptDict, id0: &[u8], password: Option<&str>) -> Result<Self, CryptError> {

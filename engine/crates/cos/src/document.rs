@@ -577,11 +577,15 @@ impl std::fmt::Debug for Document {
     }
 }
 
+/// Takes the `/Encrypt` dictionary and returns the file key, `None` when it cannot.
+pub type FileKey<'a> = &'a dyn Fn(&Document, &Dict) -> Option<Vec<u8>>;
+
 /// How an encrypted document is opened: with a password, or with the file key of a document
 /// that has the same encryption (an earlier revision of the same file).
 enum Credentials<'a> {
     Password(Option<&'a str>),
     Handler { handler: &'a Arc<pdfcraft_crypt::SecurityHandler>, id0: Vec<u8> },
+    Recipient(FileKey<'a>),
 }
 
 impl Document {
@@ -645,6 +649,11 @@ impl Document {
     /// writers refuse to save it ([`CosError::ReadOnlyLimit`]).
     pub fn open_with_stream_limit(data: Arc<Vec<u8>>, password: Option<&str>, stream_limit: usize) -> Result<Self, CosError> {
         Self::open_as(data, Credentials::Password(password), stream_limit)
+    }
+
+    /// Open a file whose key the caller works out from its `/Encrypt` dictionary.
+    pub fn open_with_file_key(data: Arc<Vec<u8>>, key: FileKey<'_>) -> Result<Self, CosError> {
+        Self::open_as(data, Credentials::Recipient(key), crate::object::MAX_DECODED)
     }
 
     /// Open `data`, an earlier revision of this file (the bytes a signature covers) or another
@@ -801,6 +810,10 @@ impl Document {
             // The same encryption as the document whose key this is: that key opens it.
             Credentials::Handler { handler, id0: known } if *handler.dict() == params && *known == id0 => Arc::clone(handler),
             Credentials::Handler { .. } => return Err(CosError::NeedsPassword),
+            Credentials::Recipient(key) => {
+                let key = key(self, &dict).ok_or(CosError::WrongPassword)?;
+                Arc::new(pdfcraft_crypt::SecurityHandler::with_file_key(params, key))
+            }
         };
         self.security = Some(handler);
         self.encrypt_num = num;

@@ -598,6 +598,26 @@ impl std::fmt::Debug for PrivateKey {
 }
 
 impl PrivateKey {
+    /// Opens a key wrapped for this RSA key: PKCS #1 v1.5, or OAEP with SHA-1 or SHA-256.
+    /// `None` when it was not wrapped for it, or the key is not an RSA key held in memory.
+    pub fn unwrap_key(&self, wrapped: &[u8], oaep: bool) -> Option<Vec<u8>> {
+        use aws_lc_rs::rsa::{OAEP_SHA1_MGF1SHA1, OAEP_SHA256_MGF1SHA256, OaepPrivateDecryptingKey, Pkcs1PrivateDecryptingKey, PrivateDecryptingKey};
+        let key = PrivateDecryptingKey::from_pkcs8(&self.pkcs8).ok()?;
+        if !oaep {
+            let key = Pkcs1PrivateDecryptingKey::new(key).ok()?;
+            let mut out = vec![0; key.min_output_size()];
+            return key.decrypt(wrapped, &mut out).ok().map(|p| p.to_vec());
+        }
+        let key = OaepPrivateDecryptingKey::new(key).ok()?;
+        let mut out = vec![0; key.min_output_size()];
+        for algorithm in [&OAEP_SHA1_MGF1SHA1, &OAEP_SHA256_MGF1SHA256] {
+            if let Ok(plain) = key.decrypt(algorithm, wrapped, &mut out, None) {
+                return Some(plain.to_vec());
+            }
+        }
+        None
+    }
+
     /// A key held outside PdfCraft's memory (its public half is `public`). It can't be
     /// exported to a PKCS #12 file.
     pub fn external(public: PublicKey, key: std::sync::Arc<dyn ExternalKey>) -> PrivateKey {
