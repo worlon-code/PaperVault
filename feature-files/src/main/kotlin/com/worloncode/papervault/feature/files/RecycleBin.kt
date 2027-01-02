@@ -94,7 +94,12 @@ internal class RecycleBin(private val store: DeviceFiles) {
             return true
         }
         if (record.data.getProperty("pending") != "false" || record.age !in 0..month || record.elapsed < 0 || now.elapsed < 0) return true
-        if (now.boot < 0 || record.boot == now.boot && now.elapsed < record.elapsed) return true
+        if (now.boot < 0 || record.boot > now.boot || record.boot == now.boot && now.elapsed < record.elapsed) return true
+        if (record.boot < 0) {
+            if (record.age != 0L) return true
+            start(record, now)
+            return true
+        }
         if (record.boot == now.boot && now.boot >= 0 && now.elapsed >= record.elapsed) {
             record.age += minOf(month - record.age, now.elapsed - record.elapsed)
         }
@@ -132,12 +137,12 @@ internal class RecycleBin(private val store: DeviceFiles) {
         val origin = store.mutable(record.origin.path)
         val parent = origin.parentFile!!
         check(parent.isDirectory)
-        val existing = if (origin.exists()) store.describe(origin) else null
-        val source = store.describe(record.item)
+        val existing = store.transfers.stamp(origin)
+        val source = checkNotNull(store.transfers.stamp(record.item))
         val choice = if (existing != null) conflict(origin.path) else Conflict.KeepBoth
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         require(!Files.isSymbolicLink(record.item.parentFile!!.toPath()))
-        check(store.describe(record.item) == source && (if (origin.exists()) store.describe(origin) else null) == existing)
+        check(store.transfers.stamp(record.item) == source && store.transfers.stamp(origin) == existing)
         val target = if (existing == null) origin else when (choice) {
             Conflict.Skip -> return
             Conflict.KeepBoth -> store.child(parent, availableName(origin.name) { File(parent, it).exists() })

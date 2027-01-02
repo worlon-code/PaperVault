@@ -235,7 +235,13 @@ private fun Destination(state: FileSession, actions: FileActions, close: () -> U
             else for (root in roots) if (root != folder) VaultRow(root.name) { actions.target = root }
             for (entry in children) FileRow(Lead.Folder, entry.name) { actions.target = File(entry.path) }
         }
-        PrimaryButton(if (extract) "Extract here" else "Paste here") {
+        val crossVolume = actions.move && actions.current.any { state.store.volume(File(it.path)) != state.store.volume(folder) }
+        var confirmed by remember(folder) { mutableStateOf(false) }
+        if (crossVolume) {
+            Warning("After copying, the originals go to the recycle bin.")
+            Chip("Confirm removal of originals", confirmed) { confirmed = !confirmed }
+        }
+        PrimaryButton(if (extract) "Extract here" else "Paste here", enabled = !crossVolume || confirmed) {
             if (extract) actions.extract() else if (actions.library) actions.saveLibrary() else actions.transfer()
         }
         SecondaryButton("Cancel", onClick = close)

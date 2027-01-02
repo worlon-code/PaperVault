@@ -11,9 +11,9 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.util.UUID
 
 internal class Transfers(private val store: DeviceFiles) {
-    private data class Stamp(val key: Any?, val size: Long, val modified: Long)
+    data class Stamp(val key: Any?, val size: Long, val modified: Long)
 
-    private fun stamp(file: File): Stamp? {
+    fun stamp(file: File): Stamp? {
         if (!Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)) return null
         val attrs = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
         require(attrs.isDirectory || attrs.isRegularFile)
@@ -53,13 +53,14 @@ internal class Transfers(private val store: DeviceFiles) {
                     } else {
                         val stage = File(folder, ".ppv-copy-${UUID.randomUUID()}")
                         try {
-                            copyTree(source, stage, bytes)
+                            val verified = mutableMapOf<File, Stamp>()
+                            copyTree(source, stage, bytes, verified)
                             currentCoroutineContext().ensureActive()
-                            check(stamp(source) == original && stamp(target) == previous)
+                            check(verified.all { (file, saved) -> stamp(file) == saved } && stamp(target) == previous)
                             publish(stage, destination, replace)
                             if (move) {
                                 currentCoroutineContext().ensureActive()
-                                check(stamp(source) == original)
+                                check(verified.all { (file, saved) -> stamp(file) == saved })
                                 store.bin.recycle(source)
                             }
                         } finally {
@@ -73,15 +74,16 @@ internal class Transfers(private val store: DeviceFiles) {
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun copyTree(source: File, stage: File, bytes: (Long) -> Unit) {
+    private suspend fun copyTree(source: File, stage: File, bytes: (Long) -> Unit, verified: MutableMap<File, Stamp>) {
         currentCoroutineContext().ensureActive()
         val before = checkNotNull(stamp(source))
+        verified[source] = before
         if (source.isDirectory) {
             Files.createDirectory(stage.toPath())
             Files.newDirectoryStream(source.toPath()).use { children ->
                 for (item in children) {
                     val child = store.checked(item.toString())
-                    copyTree(child, File(stage, child.name), bytes)
+                    copyTree(child, File(stage, child.name), bytes, verified)
                 }
             }
         } else {
