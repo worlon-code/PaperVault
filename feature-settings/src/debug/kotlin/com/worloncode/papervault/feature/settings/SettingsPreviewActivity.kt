@@ -64,6 +64,11 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onGlassAndMotion = {},
                             onLanguage = {},
                         )
+                        "J04" -> ColorPickerScreen(
+                            settings = settings,
+                            onBack = {},
+                            onApply = controller::setAccentColor,
+                        )
                     }
                 }
             }

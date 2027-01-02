@@ -49,4 +49,14 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onLanguage = {},
         )
     }
+    composable(SettingsRoute.Color) {
+        val scope = rememberCoroutineScope()
+        val controller = remember(services) { SettingsController(services.settings, scope) }
+        val settings by controller.settings.collectAsState()
+        ColorPickerScreen(
+            settings = settings,
+            onBack = navigator::back,
+            onApply = controller::setAccentColor,
+        )
+    }
 }

@@ -8,9 +8,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +27,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
 import com.worloncode.papervault.core.model.ThemeMode
@@ -218,15 +224,16 @@ internal fun SettingsHomeScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AccentSwatchRow(
     selectedColor: Long,
     onSelect: (Long) -> Unit,
 ) {
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SettingsController.PresetAccents.forEachIndexed { index, argb ->
             val isSelected = (selectedColor and 0xFFFFFFL) == (argb and 0xFFFFFFL)
@@ -311,6 +318,48 @@ internal fun AppearanceScreen(
         }
         SettingsRow("Glass and motion", null, R.drawable.settings_eye, onClick = onGlassAndMotion)
         SettingsRow("Language", "System", R.drawable.settings_file, onClick = onLanguage)
+    }
+}
+
+/** J04: Pick a colour dialog over Appearance. */
+@Composable
+internal fun ColorPickerScreen(
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onApply: (Long) -> Unit,
+) {
+    var hex by remember(settings.accentColor) { mutableStateOf(formatHexColor(settings.accentColor)) }
+    val parsed = parseHexColor(hex)
+    Page("Appearance", onBack = onBack) {
+        Dialog(onDismissRequest = onBack) {
+            GlassSurface(Panel, Modifier.fillMaxWidth(), fill = Vault.colors.frost) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("Choose colour", style = Vault.type.title, color = Vault.colors.ink)
+                    AccentSwatchRow(parsed ?: settings.accentColor) { chosen ->
+                        hex = formatHexColor(chosen)
+                    }
+                    OutlinedTextField(
+                        value = hex,
+                        onValueChange = { hex = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("HEX") },
+                        singleLine = true,
+                        isError = parsed == null,
+                        shape = Panel,
+                    )
+                    SecondaryButton("Cancel", onClick = onBack)
+                    PrimaryButton("Apply", enabled = parsed != null) {
+                        parsed?.let {
+                            onApply(it)
+                            onBack()
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
