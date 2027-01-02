@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Read aloud asks which speech engines are installed. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+    <application>
+        <activity
+            android:name="com.worloncode.papervault.feature.reader.QuickPreviewActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/reader_preview_label"
+            android:theme="@style/ReaderPreview"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="com.worloncode.papervault.feature.reader.ReaderFiles"
+            android:authorities="${applicationId}.reader"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/reader_paths" />
+        </provider>
+    </application>
+</manifest>
