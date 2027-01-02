@@ -25,3 +25,9 @@ rootProject.name = "PaperVault"
 include(":app", ":backdrop")
 include(":core-model", ":core-backup", ":core-design", ":core-ui", ":core-data", ":engine")
 include(":feature-backup", ":feature-lock", ":feature-settings", ":feature-passwords", ":feature-files", ":feature-library", ":feature-reader", ":feature-tools", ":feature-scan", ":feature-office", ":feature-extras")
+
+// On the owner's PC each track has its own Gradle folder. One build cache for all of them, so
+// that the engine's Rust is compiled once, not once per track (see engine/README.md).
+System.getenv("PPV_BUILD")?.let { track ->
+    buildCache { local { directory = File(track).resolveSibling("common/build-cache") } }
+}
