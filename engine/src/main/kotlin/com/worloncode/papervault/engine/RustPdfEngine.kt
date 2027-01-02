@@ -6,6 +6,8 @@ import com.worloncode.papervault.core.model.engine.EngineFailed
 import com.worloncode.papervault.core.model.engine.NeedsCertificate
 import com.worloncode.papervault.core.model.engine.WrongCertificate
 import com.worloncode.papervault.core.model.engine.NeedsPassword
+import com.worloncode.papervault.core.model.engine.OfficeDocument
+import com.worloncode.papervault.core.model.engine.OfficeEngine
 import com.worloncode.papervault.core.model.engine.PdfDocument
 import com.worloncode.papervault.core.model.engine.PdfEngine
 import com.worloncode.papervault.core.model.engine.UnsupportedLock
@@ -22,6 +24,9 @@ import org.json.JSONObject
 
 /** [PdfEngine] on the Rust engine: one session for the app. [scratch] is the engine's own folder. */
 internal class RustPdfEngine(private val scratch: File) : PdfEngine {
+    /** The same session and queues, for Word files, spreadsheets and slides. */
+    val office: OfficeEngine = OfficeFiles()
+
     // Made on first use, so that an app start does not load the native library.
     private val session by lazy {
         // Temporary files left by a killed process.
@@ -65,6 +70,26 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
             }
             RustPdfDocument(session, info, certificateLocked, scratch, commands, renders, closing)
         }
+
+    private inner class OfficeFiles : OfficeEngine {
+        override suspend fun open(path: String, password: String?): OfficeDocument = withContext(commands) {
+            val file = File(path).absoluteFile
+            if (!file.isFile || !file.canRead()) throw EngineFailed("The file cannot be read")
+            val info = try {
+                session.open(file.path, password)
+            } catch (e: MobileException.NeedsPassword) {
+                throw NeedsPassword()
+            } catch (e: MobileException.WrongPassword) {
+                throw WrongPassword()
+            } catch (e: MobileException) {
+                throw DamagedFile(e)
+            }
+            officeDocument(session, info, scratch, commands, renders, closing) ?: run {
+                session.close(info.id, true)
+                throw DamagedFile()
+            }
+        }
+    }
 
     override suspend fun createCertificate(
         file: CertificateFile,

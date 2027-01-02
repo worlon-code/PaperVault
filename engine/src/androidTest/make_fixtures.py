@@ -3,7 +3,7 @@
 
 Also in assets/, copied from the Flutter app's made-up test files: damaged/*.pdf (test/fixtures/damaged)
 and certificate-locked.pdf (test/fixtures/pubsec/aes256.pdf, written by pyHanko)."""
-import hashlib, pathlib
+import hashlib, pathlib, zipfile
 
 PAD = bytes.fromhex("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A")
 
@@ -64,6 +64,60 @@ def pdf(password=None):
         len(objects) + 1, ident.hex().encode(), ident.hex().encode(), extra, xref)
     return bytes(out)
 
+def package(path, parts):
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in parts.items():
+            z.writestr(zipfile.ZipInfo(name), '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + text)
+
+def types(overrides):
+    return ('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            + "".join(f'<Override PartName="/{n}" ContentType="application/vnd.openxmlformats-officedocument.{t}+xml"/>'
+                      for n, t in overrides) + "</Types>")
+
+def rels(*targets):
+    base = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+    return ('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + "".join(f'<Relationship Id="rId{i}" Type="{base}{kind}" Target="{target}"/>'
+                      for i, (kind, target) in enumerate(targets, 1)) + "</Relationships>")
+
+def docx(path):
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    para = lambda text, style="": (f'<w:p>{style}<w:r><w:t xml:space="preserve">{text}</w:t></w:r></w:p>')
+    package(path, {
+        "[Content_Types].xml": types([("word/document.xml", "wordprocessingml.document.main"),
+                                      ("word/styles.xml", "wordprocessingml.styles")]),
+        "_rels/.rels": rels(("officeDocument", "word/document.xml")),
+        "word/_rels/document.xml.rels": rels(("styles", "styles.xml")),
+        "word/styles.xml": f'<w:styles {w}><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>'
+                           '<w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>',
+        "word/document.xml": f"<w:document {w}><w:body>"
+                             + para("Heading", '<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>')
+                             + para("The first paragraph")
+                             + para("ends here") + "</w:body></w:document>",
+        "custom/keep.xml": "<keep>not to be touched</keep>",
+    })
+
+def xlsx(path):
+    s = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    r = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+    text = lambda ref, value: f'<c r="{ref}" t="inlineStr"><is><t>{value}</t></is></c>'
+    number = lambda ref, value: f'<c r="{ref}"><v>{value}</v></c>'
+    package(path, {
+        "[Content_Types].xml": types([("xl/workbook.xml", "spreadsheetml.sheet.main"),
+                                      ("xl/worksheets/sheet1.xml", "spreadsheetml.worksheet")]),
+        "_rels/.rels": rels(("officeDocument", "xl/workbook.xml")),
+        "xl/_rels/workbook.xml.rels": rels(("worksheet", "worksheets/sheet1.xml")),
+        "xl/workbook.xml": f'<workbook {s} {r}><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        "xl/worksheets/sheet1.xml": f'<worksheet {s}><sheetData>'
+            f'<row r="1">{text("A1", "Item")}{text("B1", "Price")}</row>'
+            f'<row r="2">{text("A2", "Tea")}{number("B2", 40)}</row>'
+            f'<row r="3">{text("A3", "Rice")}{number("B3", 60)}</row></sheetData></worksheet>',
+    })
+
 assets = pathlib.Path(__file__).parent / "assets"
+docx(assets / "sample.docx")
+xlsx(assets / "sample.xlsx")
 (assets / "square.pdf").write_bytes(pdf())
 (assets / "locked.pdf").write_bytes(pdf("open sesame"))
