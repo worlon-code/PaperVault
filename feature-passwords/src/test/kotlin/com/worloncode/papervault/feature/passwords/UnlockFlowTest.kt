@@ -1,7 +1,10 @@
 package com.worloncode.papervault.feature.passwords
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -162,6 +165,21 @@ class UnlockFlowTest {
         flow.open(right, save = true, name = "Bank")
         assertEquals(UnlockPhase.Done, flow.state.value.phase)
         assertTrue(flow.state.value.notSaved)
+    }
+
+    @Test fun `a try left behind changes nothing`() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        val flow = UnlockFlow("/nowhere/locked.pdf", vault) { gate.await(); Opening.Opens }
+        flow.choose()
+        flow.type()
+        val trying = launch(start = CoroutineStart.UNDISPATCHED) { flow.open("typed", save = true, name = "Bank") }
+        flow.choose()
+        gate.complete(Unit)
+        trying.join()
+        assertEquals(UnlockPhase.Saved, flow.state.value.phase)
+        assertFalse(flow.state.value.busy)
+        assertTrue(names().isEmpty())
+        assertNull(rememberedValue())
     }
 
     @Test fun `the state never prints a password`() = runBlocking {

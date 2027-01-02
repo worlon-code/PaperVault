@@ -118,8 +118,9 @@ internal fun UnlockScreen(path: String, navigator: Navigator, model: UnlockModel
                 state.saved.forEach { entry ->
                     ItemRow(entry.name, stringResource(R.string.passwords_saved_on, dayOf(entry.createdAt)), { model.pick(entry) })
                 }
-                if (state.phase == UnlockPhase.Saved && state.note == UnlockNote.WrongPassword) {
-                    Warning(stringResource(R.string.passwords_wrong))
+                if (state.phase == UnlockPhase.Saved) {
+                    if (state.note == UnlockNote.WrongPassword) Warning(stringResource(R.string.passwords_wrong))
+                    if (state.note == UnlockNote.CannotRead) Warning(stringResource(R.string.passwords_unreadable_row))
                 }
                 PrimaryButton(stringResource(R.string.passwords_enter_new), onClick = model.flow::type)
                 SecondaryButton(stringResource(R.string.passwords_cancel)) { navigator.answer(null) }
@@ -152,12 +153,12 @@ private fun TypedForm(model: UnlockModel, state: UnlockState) {
         UnlockNote.WrongPassword -> Warning(stringResource(R.string.passwords_wrong))
         UnlockNote.NameNeeded -> Warning(stringResource(R.string.passwords_name_to_save))
         UnlockNote.NameTaken -> Warning(stringResource(R.string.passwords_name_taken))
-        null -> Unit
+        UnlockNote.CannotRead, null -> Unit
     }
     ToggleRow(stringResource(R.string.passwords_save_this), model.save) { model.save = it }
     if (model.save) VaultField(stringResource(R.string.passwords_name_it), model.name, { model.name = it })
     Text(
-        stringResource(R.string.passwords_only_if_opens),
+        stringResource(if (model.save) R.string.passwords_only_if_opens else R.string.passwords_only_this_file),
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         style = Vault.type.caption,
         color = Vault.colors.inkSoft,

@@ -11,10 +11,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.worloncode.papervault.core.design.Chip
 import com.worloncode.papervault.core.design.PrimaryButton
@@ -53,6 +54,23 @@ internal class AddForm : ViewModel() {
     var problem by mutableStateOf<AddProblem?>(null)
     var failed by mutableStateOf<SaveResult?>(null)
     var saving by mutableStateOf(false)
+    var saved by mutableStateOf(false)
+
+    /** Runs here, so that turning the screen does not cut a save off. */
+    fun save(vault: PasswordVault) {
+        failed = null
+        problem = addProblem(name, password, confirm)
+        if (problem != null || saving) return
+        saving = true
+        viewModelScope.launch {
+            try {
+                val result = vault.add(name.trim(), password, tagsFrom(tags), favorite)
+                if (result is SaveResult.Saved) saved = true else failed = result
+            } finally {
+                saving = false
+            }
+        }
+    }
 
     fun clear() {
         name = ""
@@ -63,6 +81,7 @@ internal class AddForm : ViewModel() {
         problem = null
         failed = null
         saving = false
+        saved = false
     }
 }
 
@@ -77,8 +96,9 @@ internal fun ListScreen(navigator: Navigator, vault: PasswordVault) {
     var menu by rememberSaveable { mutableStateOf<Long?>(null) }
     var renaming by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
-    val scope = rememberCoroutineScope()
     val form = viewModel { AddForm() }
+    // Writes outlive a turned screen.
+    val scope = form.viewModelScope
     // Here, not in the menu sheet: the check must outlive the sheet.
     val copy = rememberCopy(vault)
 
@@ -182,7 +202,7 @@ private fun EntryRow(entry: PasswordEntry, onClick: () -> Unit, onMenu: () -> Un
 private fun RenameDialog(entry: PasswordEntry, vault: PasswordVault, onDone: () -> Unit) {
     var name by rememberSaveable(entry.id) { mutableStateOf(entry.name) }
     var taken by rememberSaveable(entry.id) { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val scope = viewModel { Writes() }.viewModelScope
     if (taken) {
         ExistsDialog(stringResource(R.string.passwords_name_taken)) { taken = false }
         return
@@ -209,7 +229,7 @@ private fun ExistsDialog(text: String, onDone: () -> Unit) {
 /** C03, C04 and C18. */
 @Composable
 private fun AddSheet(form: AddForm, vault: PasswordVault, onDone: () -> Unit) {
-    val scope = rememberCoroutineScope()
+    LaunchedEffect(form.saved) { if (form.saved) onDone() }
     VaultSheet(stringResource(R.string.passwords_add_title), onDone) {
         VaultField(stringResource(R.string.passwords_key_name), form.name, { form.name = it })
         SecretField(stringResource(R.string.passwords_password), form.password, { form.password = it })
@@ -223,21 +243,7 @@ private fun AddSheet(form: AddForm, vault: PasswordVault, onDone: () -> Unit) {
             null -> Unit
         }
         if (form.failed == SaveResult.Unavailable) Warning(stringResource(R.string.passwords_not_saved))
-        PrimaryButton(stringResource(R.string.passwords_save), enabled = !form.saving) {
-            form.failed = null
-            form.problem = addProblem(form.name, form.password, form.confirm)
-            if (form.problem == null) {
-                form.saving = true
-                scope.launch {
-                    try {
-                        val result = vault.add(form.name.trim(), form.password, tagsFrom(form.tags), form.favorite)
-                        if (result is SaveResult.Saved) onDone() else form.failed = result
-                    } finally {
-                        form.saving = false
-                    }
-                }
-            }
-        }
+        PrimaryButton(stringResource(R.string.passwords_save), enabled = !form.saving) { form.save(vault) }
     }
     when (val failed = form.failed) {
         SaveResult.NameTaken -> ExistsDialog(stringResource(R.string.passwords_name_taken)) { form.failed = null }

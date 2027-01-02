@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.ViewModel
 import com.worloncode.papervault.core.design.GlassSurface
 import com.worloncode.papervault.core.design.Panel
 import com.worloncode.papervault.core.design.Vault
@@ -42,6 +43,9 @@ import com.worloncode.papervault.core.ui.services
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+
+/** A scope that lasts as long as the screen's place in the back stack, for writes. */
+internal class Writes : ViewModel()
 
 /** "2 Mar". */
 internal fun dayOf(millis: Long): String =

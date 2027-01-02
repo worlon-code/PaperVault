@@ -68,6 +68,7 @@
     <string name="passwords_save_this">Save this password</string>
     <string name="passwords_name_it">Name it</string>
     <string name="passwords_only_if_opens">Saved only if it opens the file.</string>
+    <string name="passwords_only_this_file">Not added to your saved passwords. This file will remember it.</string>
     <string name="passwords_open">Open</string>
     <string name="passwords_wrong">That password does not open this file</string>
     <string name="passwords_name_to_save">Give the password a name to save it</string>

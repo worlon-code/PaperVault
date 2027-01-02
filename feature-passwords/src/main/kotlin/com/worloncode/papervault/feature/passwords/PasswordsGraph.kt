@@ -19,6 +19,6 @@ fun NavGraphBuilder.passwordsGraph(navigator: Navigator, services: AppServices) 
     }
     composable("$ITEM_ROUTE/{id}") { entry ->
         val id = entry.arguments?.getString("id")?.toLongOrNull() ?: 0
-        DetailScreen(id, navigator, services.passwords)
+        DetailScreen(id, navigator, services.passwords as UnlockVault)
     }
 }

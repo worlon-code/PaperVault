@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.worloncode.papervault.core.design.Candy
 import com.worloncode.papervault.core.design.Capsule
 import com.worloncode.papervault.core.design.GlassCircle
@@ -81,14 +83,20 @@ private fun copy(context: Context, value: String) {
 
 /** C05 and C09. */
 @Composable
-internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) {
+internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
     val loaded by vault.entries.collectAsState(initial = null)
     val entry = loaded?.firstOrNull { it.id == id }
     var history by remember { mutableStateOf(emptyList<OldPassword>()) }
     var version by remember { mutableIntStateOf(0) }
     var restoring by rememberSaveable { mutableStateOf<Long?>(null) }
+    var unreadable by remember { mutableStateOf(emptySet<Long>()) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(id, version) { history = vault.history(id) }
+    // Writes outlive a turned screen.
+    val writes = viewModel { Writes() }.viewModelScope
+    LaunchedEffect(id, version) {
+        unreadable = vault.unreadableOld(id)
+        history = vault.history(id)
+    }
     // Deleted while open: nothing is left to show.
     LaunchedEffect(loaded != null, entry == null) { if (loaded != null && entry == null) navigator.back() }
 
@@ -101,7 +109,7 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) 
                     painterResource(R.drawable.passwords_star),
                     stringResource(if (entry.favorite) R.string.passwords_remove_favorite else R.string.passwords_add_favorite),
                     tint = if (entry.favorite) Candy.Tangerine else null,
-                ) { scope.launch { vault.setFavorite(id, !entry.favorite) } }
+                ) { writes.launch { vault.setFavorite(id, !entry.favorite) } }
             }
         },
     ) {
@@ -109,7 +117,7 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) 
             LoadingRows(2)
             return@Page
         }
-        var shown by remember { mutableStateOf<String?>(null) }
+        var shown by remember(version) { mutableStateOf<String?>(null) }
         GlassSurface(RowShape, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
                 Text(stringResource(R.string.passwords_password), style = Vault.type.caption, color = Vault.colors.inkSoft)
@@ -143,15 +151,19 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) 
             Section(stringResource(R.string.passwords_history))
             val copy = rememberCopy(vault)
             history.forEach { old ->
+                val readable = old.id !in unreadable
+                val changed = stringResource(R.string.passwords_changed, dayOf(old.changedAt))
                 ItemRow(
                     stringResource(R.string.passwords_dots),
-                    stringResource(R.string.passwords_changed, dayOf(old.changedAt)),
-                    onClick = { restoring = old.id },
+                    if (readable) changed else "$changed. ${stringResource(R.string.passwords_unreadable_row)}",
+                    onClick = { if (readable) restoring = old.id },
                 ) {
-                    if (IDENTITY_CHECK_READY) {
-                        RowButton(CoreR.drawable.ic_copy, stringResource(R.string.passwords_copy_old)) { copy(id, old.id) }
+                    if (readable) {
+                        if (IDENTITY_CHECK_READY) {
+                            RowButton(CoreR.drawable.ic_copy, stringResource(R.string.passwords_copy_old)) { copy(id, old.id) }
+                        }
+                        RowButton(R.drawable.passwords_undo, stringResource(R.string.passwords_restore_old)) { restoring = old.id }
                     }
-                    RowButton(R.drawable.passwords_undo, stringResource(R.string.passwords_restore_old)) { restoring = old.id }
                 }
             }
         }
@@ -163,7 +175,7 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) 
             SecondaryButton(stringResource(R.string.passwords_cancel)) { restoring = null }
             PrimaryButton(stringResource(R.string.passwords_restore)) {
                 restoring = null
-                scope.launch {
+                writes.launch {
                     vault.restoreOld(id, old.id)
                     version++
                 }

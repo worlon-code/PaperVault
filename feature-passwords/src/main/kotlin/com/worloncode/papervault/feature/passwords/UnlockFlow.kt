@@ -19,7 +19,7 @@ internal enum class UnlockPhase {
     Done,
 }
 
-internal enum class UnlockNote { WrongPassword, NameNeeded, NameTaken }
+internal enum class UnlockNote { WrongPassword, CannotRead, NameNeeded, NameTaken }
 
 internal data class UnlockState(
     val phase: UnlockPhase = UnlockPhase.Trying,
@@ -59,14 +59,24 @@ internal class UnlockFlow(
     /** The typed password that opened the file, while C13 waits for a choice. */
     private var waiting: String? = null
 
-    /** Tries every candidate. Cancel the caller to stop it, then call [choose]. */
+    /** Goes up when a screen is left or a try starts, so that a try left behind changes nothing. */
+    private var turn = 0
+
+    /** Null when the screen was left while this ran. */
+    private suspend fun attempt(password: String): Opening? {
+        val mine = turn
+        val result = opens(password)
+        return if (mine == turn) result else null
+    }
+
+    /** Tries every candidate, until it is done or [choose] is called. */
     suspend fun start() {
         val saved = vault.entries.first().filter { it.readable }
         val tries = vault.tries(file)
         mutable.update { it.copy(saved = saved, total = tries.size) }
         tries.forEachIndexed { i, candidate ->
             mutable.update { it.copy(trying = i + 1) }
-            when (opens(candidate.value)) {
+            when (attempt(candidate.value) ?: return) {
                 Opening.Opens -> return finish(candidate.value, candidate.name)
                 Opening.WrongPassword -> Unit
                 Opening.Failed -> return cannotOpen()
@@ -81,15 +91,22 @@ internal class UnlockFlow(
     /** C12. */
     fun type() = move(UnlockPhase.Typing)
 
-    private fun move(to: UnlockPhase) = mutable.update {
-        if (it.phase == UnlockPhase.Done || it.phase == UnlockPhase.CannotOpen) it
-        else it.copy(phase = to, note = null, alreadySaved = null, busy = false)
+    private fun move(to: UnlockPhase) {
+        turn++
+        mutable.update {
+            if (it.phase == UnlockPhase.Done || it.phase == UnlockPhase.CannotOpen) it
+            else it.copy(phase = to, note = null, alreadySaved = null, busy = false)
+        }
     }
 
     /** A row of C11. */
     suspend fun pick(entry: PasswordEntry) = once {
-        val value = vault.useValue(entry.id) ?: return@once
-        when (opens(value)) {
+        val value = vault.useValue(entry.id)
+        if (value == null) {
+            mutable.update { it.copy(note = UnlockNote.CannotRead) }
+            return@once
+        }
+        when (attempt(value) ?: return@once) {
             Opening.Opens -> finish(value, entry.name)
             Opening.WrongPassword -> mutable.update { it.copy(note = UnlockNote.WrongPassword) }
             Opening.Failed -> cannotOpen()
@@ -105,11 +122,11 @@ internal class UnlockFlow(
         }
         // As typed first: spaces can be part of a password. Then trimmed, as the Flutter app did.
         var password = typed
-        var result = opens(password)
+        var result = attempt(password) ?: return@once
         val trimmed = typed.trim()
         if (result == Opening.WrongPassword && trimmed != typed && trimmed.isNotEmpty()) {
             password = trimmed
-            result = opens(password)
+            result = attempt(password) ?: return@once
         }
         when (result) {
             Opening.WrongPassword -> mutable.update { it.copy(note = UnlockNote.WrongPassword) }
@@ -154,11 +171,12 @@ internal class UnlockFlow(
     /** One try at a time: a second tap while one runs does nothing. */
     private suspend fun once(block: suspend () -> Unit) {
         if (mutable.value.busy || mutable.value.phase == UnlockPhase.Done) return
+        val mine = ++turn
         mutable.update { it.copy(busy = true, note = null) }
         try {
             block()
         } finally {
-            mutable.update { it.copy(busy = false) }
+            if (mine == turn) mutable.update { it.copy(busy = false) }
         }
     }
 }

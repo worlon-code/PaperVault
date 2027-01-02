@@ -37,6 +37,8 @@ internal data class Try(val value: String, val name: String?) {
 internal interface UnlockVault : PasswordVault {
     suspend fun tries(file: String): List<Try>
     suspend fun useValue(id: Long): String?
+    /** The old versions of [id] that this phone's key can no longer read. */
+    suspend fun unreadableOld(id: Long): Set<Long>
 }
 
 internal class RoomPasswordVault(
@@ -112,6 +114,10 @@ internal class RoomPasswordVault(
     }
 
     override suspend fun useValue(id: Long): String? = reveal(id)
+
+    override suspend fun unreadableOld(id: Long): Set<Long> = withContext(io) {
+        passwords.history(id).filter { open(it.locked) == null }.map { it.id }.toSet()
+    }
 
     override suspend fun candidatesFor(file: String, given: String?): List<String> = withContext(io) {
         val (favorites, others) = passwords.all().partition { it.favorite }
