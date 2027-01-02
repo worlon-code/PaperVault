@@ -109,6 +109,8 @@ interface PdfDocument : AutoCloseable {
     val forms: PdfForms
     val security: PdfSecurity
     val redactor: PdfRedactor
+    val signing: PdfSigning
+    val export: PdfExport
 
     /** Changes not yet written by [save]. */
     val unsaved: Boolean
@@ -151,4 +153,16 @@ interface PdfEngine {
      * [WrongCertificate], [UnsupportedLock] or [DamagedFile].
      */
     suspend fun open(path: String, password: String? = null, certificate: CertificateFile? = null): PdfDocument
+
+    /**
+     * Writes a new self-signed certificate with its key to [file] (a `.p12`, which the caller keeps
+     * private). The password needs 8 characters or more.
+     */
+    suspend fun createCertificate(
+        file: CertificateFile,
+        name: String,
+        email: String? = null,
+        organization: String? = null,
+        years: Int = 5,
+    )
 }

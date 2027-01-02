@@ -20,10 +20,18 @@ class FakePdfEngine(
         }
         return FakePdfDocument(File(path).name, texts, needed != null)
     }
+
+    override suspend fun createCertificate(file: CertificateFile, name: String, email: String?, organization: String?, years: Int) {
+        require(file.password.length >= 8) { "The password needs 8 characters" }
+        File(file.path).writeText("fake certificate of $name")
+    }
 }
 
 private class FakePdfDocument(name: String, original: List<String>, locked: Boolean) :
-    PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor {
+    PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor, PdfSigning, PdfExport {
+    private val signed = mutableListOf<PdfSignature>()
+    override val signing: PdfSigning = this
+    override val export: PdfExport = this
     private var texts = original
     private val before = mutableListOf<List<String>>()
     private val after = mutableListOf<List<String>>()
@@ -158,6 +166,20 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     }
     override suspend fun saveUnprotectedCopy(to: OutputStream) = throw NotAllowed()
     override fun close() = Unit
+
+    override suspend fun signatures(): List<PdfSignature> = signed
+
+    override suspend fun sign(certificate: CertificateFile, request: SignRequest, to: OutputStream) {
+        signed.add(PdfSignature("Signature${signed.size + 1}", "Sample signer", SignatureState.Unknown, "Signed", reason = request.reason))
+        info = info.copy(signed = true)
+        save(to)
+    }
+
+    override suspend fun office(format: OfficeFormat, to: OutputStream) = to.write(format.extension.toByteArray())
+
+    override suspend fun text(to: OutputStream) = to.write(texts.joinToString("\u000c").toByteArray())
+
+    override suspend fun reducedCopy(to: OutputStream) = false
 
     private fun rect(start: Int, end: Int) = PageRect(36f + start * 6f, 36f, 36f + end * 6f, 48f)
 
