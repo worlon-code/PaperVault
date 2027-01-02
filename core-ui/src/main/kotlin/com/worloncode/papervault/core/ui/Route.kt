@@ -18,6 +18,10 @@ object Route {
     const val Scan = "scan"
     const val Office = "office"
     const val Backup = "backup"
+    /** Screen A03, "Bring your data" (track 01). */
+    const val BackupWelcome = "backup/welcome"
+    /** Screen J07, "Lock and privacy" (track 03). */
+    const val LockSettings = "lock/settings"
     const val Extras = "extras"
     const val OnPhone = "onphone"
 

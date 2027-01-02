@@ -1,5 +1,7 @@
 package com.worloncode.papervault
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -19,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +51,7 @@ import com.worloncode.papervault.feature.backup.backupGraph
 import com.worloncode.papervault.feature.extras.extrasGraph
 import com.worloncode.papervault.feature.files.filesGraph
 import com.worloncode.papervault.feature.library.libraryGraph
+import com.worloncode.papervault.feature.lock.LockModule
 import com.worloncode.papervault.feature.lock.lockGraph
 import com.worloncode.papervault.feature.office.officeGraph
 import com.worloncode.papervault.feature.passwords.passwordsGraph
@@ -80,6 +86,11 @@ fun AppNavigation(services: AppServices, asked: String?, onAsked: () -> Unit) {
             onAsked()
         }
     }
+    val activity = LocalActivity.current
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    // Back with nothing underneath asks before leaving (A10). Before the NavHost, so that a
+    // screen's own Back handling comes first.
+    BackHandler(enabled = current != null && controller.previousBackStackEntry == null) { leaving = true }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             NavHost(
@@ -110,6 +121,14 @@ fun AppNavigation(services: AppServices, asked: String?, onAsked: () -> Unit) {
             if (tabs.any { it.first == route }) BottomBar(route, navigator)
         }
         MessageHost(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
+        LockModule.FirstStart(navigator, asked != null)
+        if (leaving) {
+            LockModule.LeaveDialog(onStay = { leaving = false }) {
+                leaving = false
+                services.lock.lockNow()
+                activity?.moveTaskToBack(true)
+            }
+        }
     }
 }
 
