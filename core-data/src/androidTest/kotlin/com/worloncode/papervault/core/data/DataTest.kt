@@ -37,6 +37,17 @@ class DataTest {
     }
 
     @Test
+    fun aRememberedPasswordCanBeForgottenByFile() = runTest {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        val dao = db.documents()
+        dao.rememberPassword(FilePasswordRow("/a.pdf", "a.pdf", null, "x"))
+        dao.rememberPassword(FilePasswordRow("/b.pdf", "b.pdf", null, "y"))
+        dao.forgetPassword("/a.pdf")
+        assertEquals(listOf("/b.pdf"), dao.filePasswords().map { it.path })
+        db.close()
+    }
+
+    @Test
     fun theInspectorRefusesUnknownNames() = runTest {
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         val inspector = RoomInspector(db)
