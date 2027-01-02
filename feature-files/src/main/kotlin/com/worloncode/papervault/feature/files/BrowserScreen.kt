@@ -32,7 +32,6 @@ internal class FileSession(val mode: Mode, extensions: List<String>, many: Boole
     var hidden by mutableStateOf(false)
     var grid by mutableStateOf(services.settings.getString("files.grid") == "true")
     var sheet by mutableStateOf<Sheet?>(null)
-    var item by mutableStateOf<FileEntry?>(null)
     var recycling by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
     var type by mutableStateOf(Kind.Any)
@@ -239,7 +238,7 @@ internal fun BrowserScreen(
                             val count = state.selected.size
                             PrimaryButton(if (many) "$label $count files" else label, enabled = count > 0 && !state.answering, onClick = ::confirm)
                         }
-                        Mode.Manage -> ActionsBar(state, actions)
+                        Mode.Manage -> if (state.visible().isNotEmpty() || state.query.isNotBlank()) ActionsBar(state, actions)
                     }
                 }
             }
@@ -313,7 +312,7 @@ private fun Entries(state: FileSession, entries: List<FileEntry>, actions: FileA
                                     Text(entry.name, style = Vault.type.label, color = Vault.colors.ink, maxLines = 2)
                                     Text(android.text.format.Formatter.formatShortFileSize(context, entry.size),
                                         style = Vault.type.caption, color = Vault.colors.inkSoft)
-                                    if (entry in state.selected) Text("✓", color = Vault.colors.accent)
+                                    if (state.choosing) Text(if (entry in state.selected) "✓" else "○", color = Vault.colors.accent)
                                     if (!state.choosing) Chip("More", false) { actions.options(entry) }
                                 }
                             }
@@ -327,7 +326,7 @@ private fun Entries(state: FileSession, entries: List<FileEntry>, actions: FileA
                         value = try { state.store.list(entry.path).size } catch (e: CancellationException) { throw e }
                         catch (_: Exception) { null }
                     }
-                    count?.let { "$it items" }
+                    count?.let { if (it == 1) "1 item" else "$it items" }
                 } else {
                     val size = android.text.format.Formatter.formatShortFileSize(context, entry.size)
                     val where = if (state.tab == Tab.Folder) date.format(Date(entry.modified)) else File(entry.path).parentFile?.name

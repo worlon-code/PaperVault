@@ -54,7 +54,8 @@ internal fun ColumnScope.BinScreen(state: FileSession, actions: FileActions) {
             val source = state.store.bin.original(entry.path)
             val days = state.store.bin.daysLeft(entry.path)
             FileRow(if (entry.isFolder) Lead.Folder else Lead.Type(source.extension), source.name,
-                "$days days left · ${source.parentFile?.name}") { actions.restore(entry) }
+                "$days days left · ${source.parentFile?.name}", end = com.worloncode.papervault.core.ui.R.drawable.ic_back,
+                endLabel = "Restore", onEnd = { actions.restore(entry) }) { actions.restore(entry) }
         }
     }
     PrimaryButton("Empty bin", danger = true) {
@@ -124,7 +125,7 @@ internal fun FileDialogs(state: FileSession, actions: FileActions) {
             )
             FileOptionsSheet(first.name, quick, others, close)
         }
-        Sheet.More -> VaultSheet("${items.size} files", close) {
+        Sheet.More -> VaultSheet("${items.size} ${if (items.size == 1) "file" else "files"}", close) {
             VaultRow("Add to library", onClick = actions::addToLibrary)
             VaultRow("Compress to ZIP", onClick = actions::compress)
             VaultRow("Rename all") { state.sheet = Sheet.Rename }
@@ -155,9 +156,9 @@ internal fun FileDialogs(state: FileSession, actions: FileActions) {
             }
         }
         Sheet.Destination, Sheet.Extract -> Destination(state, actions, close)
-        Sheet.Delete, Sheet.Empty -> VaultSheet(if (sheet == Sheet.Empty) "Empty bin?" else "Delete ${items.size} files?", close) {
+        Sheet.Delete, Sheet.Empty -> VaultSheet(if (sheet == Sheet.Empty) "Empty bin?" else "Delete ${items.size} ${if (items.size == 1) "file" else "files"}?", close) {
             if (sheet == Sheet.Delete) {
-                Text("They go to the recycle bin for 30 days.", color = Vault.colors.ink, style = Vault.type.body)
+                Text(if (items.size == 1) "It goes to the recycle bin for 30 days." else "They go to the recycle bin for 30 days.", color = Vault.colors.ink, style = Vault.type.body)
                 Chip("Delete for good instead", actions.permanent) { actions.permanent = !actions.permanent }
             }
             if (actions.permanent) Warning("These files will be permanently deleted.")
@@ -212,19 +213,48 @@ private fun Destination(state: FileSession, actions: FileActions, close: () -> U
     val extract = state.sheet == Sheet.Extract
     val folder = actions.target ?: return
     val roots = FilesModule.roots(androidx.compose.ui.platform.LocalContext.current)
-    val children by produceState(emptyList<FileEntry>(), folder) {
+    var creating by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val children by produceState(emptyList<FileEntry>(), folder, state.revision) {
         value = try { state.store.list(folder.path).filter { it.isFolder } }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { emptyList() }
     }
     val library by state.services.library.items.collectAsState(emptyList())
     VaultSheet(if (extract) "Extract to" else if (actions.move) "Move files" else "Copy files", close) {
-        if (!extract && !actions.move && actions.current.none { it.isFolder }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("App library", actions.library) { actions.library = true }
-                Chip("Phone", !actions.library) { actions.library = false }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("App library", actions.library) { actions.library = true }
+            Chip("Phone", !actions.library) { actions.library = false }
         }
+        if (creating) {
+            state.error?.let { Warning(it) }
+            VaultField("Folder name", name, { name = it })
+            PrimaryButton("Create", enabled = isValidFileName(name)) {
+                scope.launch {
+                    try {
+                        if (actions.library) {
+                            val id = java.util.UUID.randomUUID().toString()
+                            state.services.library.put(listOf(LibraryItem(id, name.trim(), true, parentId = actions.folderId)))
+                            actions.folderId = id
+                        } else {
+                            val created = state.store.createFolder(folder.path, name)
+                            actions.target = File(created.path)
+                        }
+                        creating = false
+                        state.refresh()
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        state.error = "Could not create this folder"
+                    }
+                }
+            }
+            SecondaryButton("Cancel") { creating = false }
+            return@VaultSheet
+        }
+        Chip("+ New folder", false) { creating = true; name = "" }
+        if (extract) Text("${File(actions.current.single().path).nameWithoutExtension} · Will be created", style = Vault.type.body, color = Vault.colors.ink)
         if (actions.library) {
             VaultRow("My Library") { actions.folderId = null }
             for (entry in library.filter { it.isFolder }) {
@@ -236,14 +266,14 @@ private fun Destination(state: FileSession, actions: FileActions, close: () -> U
             else for (root in roots) if (root != folder) VaultRow(root.name) { actions.target = root }
             for (entry in children) FileRow(Lead.Folder, entry.name) { actions.target = File(entry.path) }
         }
-        val crossVolume = actions.move && actions.current.any { state.store.volume(File(it.path)) != state.store.volume(folder) }
-        var confirmed by remember(folder) { mutableStateOf(false) }
+        val crossVolume = actions.move && (actions.library || actions.current.any { state.store.volume(File(it.path)) != state.store.volume(folder) })
+        var confirmed by remember(folder, actions.library) { mutableStateOf(false) }
         if (crossVolume) {
             Warning("After copying, the originals go to the recycle bin.")
             Chip("Confirm removal of originals", confirmed) { confirmed = !confirmed }
         }
         PrimaryButton(if (extract) "Extract here" else "Paste here", enabled = !crossVolume || confirmed) {
-            if (extract) actions.extract() else if (actions.library) actions.saveLibrary() else actions.transfer()
+            if (actions.library) actions.saveLibrary(extract) else if (extract) actions.extract() else actions.transfer()
         }
         SecondaryButton("Cancel", onClick = close)
     }

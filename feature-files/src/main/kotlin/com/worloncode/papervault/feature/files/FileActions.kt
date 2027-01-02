@@ -33,10 +33,8 @@ internal class FileActions(private val state: FileSession, private val context: 
     var permanent by mutableStateOf(false)
     var library by mutableStateOf(false)
     var folderId by mutableStateOf<String?>(null)
-    var background by mutableStateOf(false)
 
     fun options(entry: FileEntry) {
-        state.item = entry
         current = listOf(entry)
         state.sheet = Sheet.Options
     }
@@ -49,7 +47,6 @@ internal class FileActions(private val state: FileSession, private val context: 
 
     fun open(entry: FileEntry) {
         current = listOf(entry)
-        state.item = entry
         when {
             entry.isFolder -> state.enter(File(entry.path))
             entry.extension == "pdf" -> nav.go(Route.reader(entry.path))
@@ -98,7 +95,6 @@ internal class FileActions(private val state: FileSession, private val context: 
     fun start(title: String, task: suspend ((Progress) -> Unit) -> Unit) {
         if (job != null) return
         state.sheet = Sheet.Progress
-        background = false
         bytes = 0
         job = services.jobs.start(title) { report ->
             try {
@@ -159,7 +155,7 @@ internal class FileActions(private val state: FileSession, private val context: 
             }
             state.selected.clear()
             if (moving && completed.isNotEmpty() && completed.all { store.volume(File(it.first.path)) == store.volume(destination) }) {
-                Messages.show("Moved ${completed.size} files to ${destination.name}", "Undo") {
+                Messages.show("Moved ${completed.size} ${if (completed.size == 1) "file" else "files"} to ${destination.name}", "Undo") {
                     services.jobs.start("Undo move") {
                         for ((original, moved, stamp) in completed.asReversed()) {
                             check(store.entry(moved.path) == moved && store.entry(original.path) == null)
@@ -178,18 +174,63 @@ internal class FileActions(private val state: FileSession, private val context: 
         }
     }
 
-    fun saveLibrary() {
+    fun saveLibrary(extract: Boolean = false) {
         val entries = current
         val parent = folderId
+        val moving = move
         start("Adding to library") { report ->
+            if (extract) {
+                val root = store.libraryRoot.apply { mkdirs() }
+                val output = archive.extract(File(entries.single().path), root)
+                publishLibraryTree(output, parent)
+                return@start
+            }
             entries.forEachIndexed { index, file ->
-                services.saver.save(file.name, SaveTarget.Library(parent)) { output ->
-                    store.openRead(file.path).use { it.copyTo(output, 65536) }
+                val source = File(file.path)
+                val identity = store.transfers.tree(source)
+                if (file.isFolder) {
+                    val root = store.libraryRoot.apply { mkdirs() }
+                    var result: File? = null
+                    store.copy(listOf(file.path), root.path) { Conflict.KeepBoth }.collect {
+                        result = File(it.current)
+                    }
+                    publishLibraryTree(checkNotNull(result), parent)
+                } else {
+                    services.saver.save(file.name, SaveTarget.Library(parent)) { output ->
+                        store.openRead(file.path).use { it.copyTo(output, 65536) }
+                        check(store.transfers.tree(source) == identity)
+                    }
+                }
+                if (moving) {
+                    currentCoroutineContext().ensureActive()
+                    store.mutations.withLock {
+                        check(store.transfers.tree(source) == identity)
+                        store.bin.recycle(source)
+                    }
                 }
                 report(Progress(index + 1, entries.size, file.name))
             }
             state.selected.clear()
         }
+    }
+
+    private suspend fun publishLibraryTree(root: File, parent: String?) {
+        val rows = mutableListOf<LibraryItem>()
+        val siblings = services.library.all().filter { it.parentId == parent }.map { it.name }.toSet()
+        val name = availableName(root.name) { it in siblings }
+        val queue = ArrayDeque(listOf(root to parent))
+        while (queue.isNotEmpty()) {
+            currentCoroutineContext().ensureActive()
+            val (file, holder) = queue.removeFirst()
+            val entry = store.describe(file)
+            val id = UUID.randomUUID().toString()
+            rows += LibraryItem(id, if (file == root) name else entry.name, entry.isFolder, entry.path,
+                holder, entry.size, System.currentTimeMillis(), entry.modified)
+            if (entry.isFolder) {
+                for (child in store.list(file.path, true)) queue.addLast(File(child.path) to id)
+            }
+        }
+        services.library.put(rows)
     }
 
     fun addToLibrary() {
