@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import com.worloncode.papervault.core.design.SecondaryButton
 import com.worloncode.papervault.core.design.Vault
 import com.worloncode.papervault.core.design.pressable
 
+/** The content scrolls as a whole, so it must not hold a lazy list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VaultSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
@@ -29,7 +32,7 @@ fun VaultSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> 
     val locked by LocalContext.current.services.lock.locked.collectAsState()
     if (locked) return
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Vault.colors.frost) {
-        Column(Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = Vault.type.title, color = Vault.colors.ink)
             content()
         }
@@ -44,16 +47,6 @@ fun VaultRow(title: String, detail: String? = null, onClick: () -> Unit) {
             Text(title, style = Vault.type.bodyStrong, color = Vault.colors.ink)
             if (detail != null) Text(detail, style = Vault.type.caption, color = Vault.colors.inkSoft)
         }
-    }
-}
-
-/** Screens F35: where a new or changed document goes. */
-@Composable
-fun SaveFileSheet(onLibrary: () -> Unit, onPhone: () -> Unit, onDismiss: () -> Unit) {
-    VaultSheet(stringResource(R.string.save_file), onDismiss) {
-        VaultRow(stringResource(R.string.save_library), stringResource(R.string.save_library_detail), onLibrary)
-        VaultRow(stringResource(R.string.save_phone), stringResource(R.string.save_phone_detail), onPhone)
-        SecondaryButton(stringResource(R.string.cancel), onClick = onDismiss)
     }
 }
 

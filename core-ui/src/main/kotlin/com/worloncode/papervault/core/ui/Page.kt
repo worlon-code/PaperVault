@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -29,15 +30,18 @@ fun Page(
     onBack: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
     scroll: Boolean = true,
+    /** In place of the back button, for a screen that is closed rather than left. */
+    leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onBack != null) GlassCircle(painterResource(R.drawable.ic_back), stringResource(R.string.back), onClick = onBack)
+            if (leading != null) leading()
+            else if (onBack != null) GlassCircle(painterResource(R.drawable.ic_back), stringResource(R.string.back), onClick = onBack)
             Text(title, Modifier.weight(1f), style = Vault.type.title, color = Vault.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             actions()
         }
