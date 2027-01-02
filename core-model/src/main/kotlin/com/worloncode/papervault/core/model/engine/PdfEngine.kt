@@ -95,11 +95,23 @@ data class PdfComment(
 
 data class PdfAttachment(val name: String, val description: String?, val size: Long?)
 
-/** One open file. Close it when done; [close] returns at once and frees in the background. */
+/**
+ * One open file. Close it when done; [close] returns at once and frees in the background.
+ *
+ * Changes made through [editor], [forms], [security] and [redactor] stay in memory until [save].
+ * After a change, read [info], [pages] and [size] again and draw again.
+ */
 interface PdfDocument : AutoCloseable {
     val info: PdfInfo
     val pages: Int
     val text: PdfText
+    val editor: PdfEditor
+    val forms: PdfForms
+    val security: PdfSecurity
+    val redactor: PdfRedactor
+
+    /** Changes not yet written by [save]. */
+    val unsaved: Boolean
 
     fun size(page: Int): PageSize
 
