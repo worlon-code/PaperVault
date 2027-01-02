@@ -16,6 +16,7 @@ class FakeSettings : SettingsStore {
 class FakeLock : AppLock {
     private val state = MutableStateFlow(false)
     override val locked: StateFlow<Boolean> = state
+    override val protection = MutableStateFlow(LockProtection())
     var exempted = false
     override fun exemptNextPause() { exempted = true }
     override fun lockNow() { state.value = true }
