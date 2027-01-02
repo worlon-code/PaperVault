@@ -68,10 +68,10 @@ internal fun startScreenLabel(screen: StartScreen): String = when (screen) {
 }
 
 internal fun parseHexColor(input: String): Long? {
+    // Six digits only: an alpha part could make the accent, and every button with it, invisible.
     val cleaned = input.trim().removePrefix("#")
-    if (cleaned.length != 6 && cleaned.length != 8) return null
-    val parsed = cleaned.toLongOrNull(16) ?: return null
-    return if (cleaned.length == 6) 0xFF000000L or parsed else parsed
+    if (cleaned.length != 6 || cleaned.any { it.digitToIntOrNull(16) == null }) return null
+    return 0xFF000000L or cleaned.toLong(16)
 }
 
 internal fun formatHexColor(argb: Long): String {

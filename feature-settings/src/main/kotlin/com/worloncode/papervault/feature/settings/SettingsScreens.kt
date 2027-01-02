@@ -1,5 +1,6 @@
 package com.worloncode.papervault.feature.settings
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -99,59 +100,6 @@ private fun StatusBanner(text: String) {
     }
 }
 
-@Composable
-private fun SettingsDock(
-    onHome: () -> Unit,
-    onLibrary: () -> Unit,
-    onPasswords: () -> Unit,
-    onSettings: () -> Unit,
-) {
-    GlassSurface(Capsule, Modifier.fillMaxWidth(), fill = Vault.colors.frost) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DockItem("Home", R.drawable.settings_home, selected = false, onClick = onHome)
-            DockItem("Library", R.drawable.settings_folder, selected = false, onClick = onLibrary)
-            DockItem("Passwords", R.drawable.settings_key, selected = false, onClick = onPasswords)
-            DockItem("Settings", R.drawable.settings_gear, selected = true, onClick = onSettings)
-        }
-    }
-}
-
-@Composable
-private fun RowScope.DockItem(
-    label: String,
-    icon: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val bg = if (selected) Vault.colors.accent else Color.Transparent
-    val tint = if (selected) Color.White else Vault.colors.inkSoft
-    Column(
-        Modifier
-            .weight(1f)
-            .defaultMinSize(minHeight = 48.dp)
-            .clip(Capsule)
-            .background(bg)
-            .pressable(onClick = onClick)
-            .semantics {
-                role = Role.Tab
-                this.selected = selected
-                contentDescription = label
-            }
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Icon(painterResource(icon), null, Modifier.size(20.dp), tint = tint)
-        Text(label, style = Vault.type.caption, color = tint)
-    }
-}
-
 /** J01: Settings home screen. */
 @Composable
 internal fun SettingsHomeScreen(
@@ -167,16 +115,12 @@ internal fun SettingsHomeScreen(
     onBackupAndRestore: () -> Unit,
     onDeveloperTools: () -> Unit,
     onAbout: () -> Unit,
-    onHome: () -> Unit,
-    onLibrary: () -> Unit,
-    onPasswords: () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Box(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 84.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -219,14 +163,6 @@ internal fun SettingsHomeScreen(
             SettingsRow("Developer tools", "Shown once unlocked", R.drawable.settings_gear, onClick = onDeveloperTools)
             SettingsRow("About", "Version 2.0 (Dev) ●", R.drawable.settings_file, onClick = onAbout)
             Spacer(Modifier.height(8.dp))
-        }
-        Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 10.dp)) {
-            SettingsDock(
-                onHome = onHome,
-                onLibrary = onLibrary,
-                onPasswords = onPasswords,
-                onSettings = {},
-            )
         }
     }
 }
@@ -285,9 +221,9 @@ internal fun AppearanceScreen(
 ) {
     Page("Appearance", onBack = onBack) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("System", settings.themeMode == ThemeMode.System) { onThemeMode(ThemeMode.System) }
-            Chip("Light", settings.themeMode == ThemeMode.Light) { onThemeMode(ThemeMode.Light) }
-            Chip("Dark", settings.themeMode == ThemeMode.Dark) { onThemeMode(ThemeMode.Dark) }
+            Chip("System", settings.themeMode == ThemeMode.System, Modifier.semantics { selected = settings.themeMode == ThemeMode.System }) { onThemeMode(ThemeMode.System) }
+            Chip("Light", settings.themeMode == ThemeMode.Light, Modifier.semantics { selected = settings.themeMode == ThemeMode.Light }) { onThemeMode(ThemeMode.Light) }
+            Chip("Dark", settings.themeMode == ThemeMode.Dark, Modifier.semantics { selected = settings.themeMode == ThemeMode.Dark }) { onThemeMode(ThemeMode.Dark) }
         }
         Text("Accent colour", Modifier.padding(top = 6.dp), style = Vault.type.label, color = Vault.colors.inkSoft)
         AccentSwatchRow(settings.accentColor, onAccentColor)
@@ -335,7 +271,7 @@ internal fun ColorPickerScreen(
     onBack: () -> Unit,
     onApply: (Long) -> Unit,
 ) {
-    var hex by remember(settings.accentColor) { mutableStateOf(formatHexColor(settings.accentColor)) }
+    var hex by rememberSaveable(settings.accentColor) { mutableStateOf(formatHexColor(settings.accentColor)) }
     val parsed = parseHexColor(hex)
     Page("Appearance", onBack = onBack) {
         Dialog(onDismissRequest = onBack) {
@@ -482,39 +418,12 @@ internal fun AboutScreen(
                 Icon(painterResource(R.drawable.settings_lock), null, Modifier.size(42.dp), tint = Vault.colors.ink)
             }
         }
-        MessageState("PaperVault", "Version 2.0, tap 5 times for developer mode")
+        MessageState("PaperVault", "Version 2.0")
         SettingsRow("Check for updates", null, R.drawable.settings_undo, onClick = onCheckUpdates)
-        GlassSurface(
-            Panel,
-            Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .pressable { onCheckOnStartup(!settings.autoCheckUpdates) }
-                .semantics {
-                    role = Role.Switch
-                    contentDescription = "Check on startup"
-                },
-        ) {
-            Row(
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .background(Vault.colors.glass, RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.settings_play), null, Modifier.size(20.dp), tint = Vault.colors.ink)
-                }
-                Text("Check on startup", Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
-                Switch(checked = settings.autoCheckUpdates, onCheckedChange = null)
-            }
-        }
+        // "Check on startup" is not offered until the app can check for updates.
         SettingsRow("Open-source licences", null, R.drawable.settings_file, onClick = onLicences)
         Text(
-            "Your data is encrypted and stays on this phone unless you share it or back it up.",
+            "Your data stays on this phone unless you share it or back it up.",
             Modifier.padding(top = 4.dp),
             style = Vault.type.caption,
             color = Vault.colors.inkSoft,

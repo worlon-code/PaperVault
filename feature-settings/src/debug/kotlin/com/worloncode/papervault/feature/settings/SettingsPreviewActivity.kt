@@ -50,9 +50,6 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onBackupAndRestore = {},
                             onDeveloperTools = {},
                             onAbout = {},
-                            onHome = {},
-                            onLibrary = {},
-                            onPasswords = {},
                         )
                         "J03" -> AppearanceScreen(
                             settings = settings,

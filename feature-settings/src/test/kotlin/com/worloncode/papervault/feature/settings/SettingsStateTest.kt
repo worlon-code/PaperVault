@@ -67,7 +67,9 @@ class SettingsStateTest {
     fun parsesAndFormatsHexColors() {
         assertEquals(0xFF0A84FFL, parseHexColor("#0A84FF"))
         assertEquals(0xFF0A84FFL, parseHexColor("0a84ff"))
-        assertEquals(0x80112233L, parseHexColor("#80112233"))
+        assertNull(parseHexColor("#00112233"))
+        assertNull(parseHexColor("-12345"))
+        assertNull(parseHexColor("+12345"))
         assertNull(parseHexColor("#12345"))
         assertNull(parseHexColor("zzzzzz"))
         assertEquals("#0A84FF", formatHexColor(0xFF0A84FFL))

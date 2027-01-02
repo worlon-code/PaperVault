@@ -29,9 +29,6 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onBackupAndRestore = { navigator.go(Route.Backup) },
             onDeveloperTools = {},
             onAbout = { navigator.go(SettingsRoute.About) },
-            onHome = { navigator.go(Route.Home) },
-            onLibrary = { navigator.go(Route.Library) },
-            onPasswords = { navigator.go(Route.Passwords) },
         )
     }
     composable(SettingsRoute.Appearance) {
