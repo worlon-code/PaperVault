@@ -85,8 +85,9 @@ internal fun Passphrase(state: BackupState) {
 }
 
 @Composable
-internal fun Ready(onSave: () -> Unit, onShare: () -> Unit) {
+internal fun Ready(leftOut: Int, onSave: () -> Unit, onShare: () -> Unit) {
     Section("Backup ready")
+    leftOutMessage(leftOut)?.let { Warning(it) }
     Detail("Save it to your device, or share it?")
     PrimaryButton("Save to device", onClick = onSave)
     SecondaryButton("Share", onClick = onShare)
@@ -264,6 +265,7 @@ internal fun DriveScreens(state: BackupState) {
         }
         Screen.Drive -> {
             BackupRow("Connected", state.account, R.drawable.backup_cloud, trailing = "") { state.authorize(Screen.Disconnect) }
+            leftOutMessage(state.leftOut)?.let { Warning(it) }
             PrimaryButton("Back up now") { state.authorize(Screen.Signatures) }
             Section("Backups")
             DriveList(state)

@@ -6,11 +6,17 @@ import java.util.UUID
 
 class ImportFailure(val saved: Int) : Exception("Some passwords could not be restored")
 
+/** What a password backup holds. [leftOut] saved passwords could not be read on this phone. */
+class PasswordSnapshot(val rows: List<SavedPassword>, val leftOut: Int)
+
 class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPassword>) {
     val conflicts = mutableMapOf<Int, String>()
 
-    suspend fun snapshot() = vault.entries.first().map { entry ->
-        SavedPassword(entry, checkNotNull(vault.reveal(entry.id)))
+    /** One unreadable password must not stop the backup of the others. */
+    suspend fun snapshot(): PasswordSnapshot {
+        val entries = vault.entries.first()
+        val rows = entries.mapNotNull { entry -> vault.reveal(entry.id)?.let { SavedPassword(entry, it) } }
+        return PasswordSnapshot(rows, entries.size - rows.size)
     }
 
     /** The vault as a restore sees it: an unreadable password holds its name with an unknown secret. */

@@ -46,6 +46,8 @@ internal class BackupState(private val services: AppServices, application: Appli
     var choosing by mutableStateOf(false)
     var kind by mutableStateOf(BackupKind.Documents)
     var output by mutableStateOf<ByteArray?>(null)
+    /** Saved passwords this phone could not read, so the backup just made does not hold them. */
+    var leftOut by mutableIntStateOf(0)
     var filename by mutableStateOf("")
     private var input by mutableStateOf<ByteArray?>(null)
     var passwordPlan by mutableStateOf<PasswordPlan?>(null)
@@ -78,6 +80,7 @@ internal class BackupState(private val services: AppServices, application: Appli
     fun reset(next: Screen = Screen.Home) {
         input = null
         output = null
+        leftOut = 0
         passwordPlan = null
         choices.clear()
         libraryPlan = null
@@ -160,8 +163,9 @@ internal class BackupState(private val services: AppServices, application: Appli
         return allowed
     }
 
-    private suspend fun passwords(key: String): ByteArray? {
-        val rows = PasswordPlan(services.passwords, emptyList()).snapshot()
+    private suspend fun readPasswords() = PasswordPlan(services.passwords, emptyList()).snapshot()
+
+    private suspend fun sealPasswords(rows: List<SavedPassword>, key: String): ByteArray? {
         if (rows.isEmpty()) return null
         return codec.seal(BackupKind.Passwords, Payloads.encodePasswords(rows), mapOf("count" to rows.size), key)
     }
@@ -179,10 +183,12 @@ internal class BackupState(private val services: AppServices, application: Appli
             screen = Screen.Create
             return@work
         }
-        output = if (kind == BackupKind.Passwords) passwords(key) else documents(key)
+        val passwords = if (kind == BackupKind.Passwords) readPasswords() else null
+        leftOut = passwords?.leftOut ?: 0
+        output = if (passwords != null) sealPasswords(passwords.rows, key) else documents(key)
         if (output == null) {
             show(Screen.Create)
-            error = "No saved passwords to back up"
+            error = nothingToBackUpMessage(leftOut)
             return@work
         }
         filename = if (kind == BackupKind.Passwords) "passwords-${System.currentTimeMillis()}.json"
@@ -414,13 +420,25 @@ internal class BackupState(private val services: AppServices, application: Appli
         val own = if (includeOwn) signatures.own() else null
         val drawn = if (includeDrawn) signatures.drawn() else emptyList()
         report(Progress(20, 100, "Encrypting"))
-        val data = BackupParts(documents(key), passwords(key), own?.first, own?.second,
+        val passwords = readPasswords()
+        val data = BackupParts(documents(key), sealPasswords(passwords.rows, key), own?.first, own?.second,
             if (drawn.isEmpty()) null else Payloads.encodeDrawn(drawn))
         val sealed = codec.sealDrive(data, key)
         report(Progress(40, 100, "Uploading"))
-        drive.upload(sealed) { progress -> report(Progress(progress, 100, "Checking the upload")) }
-        files = drive.list()
+        // An older backup may hold the only readable copy of a password left out of this one.
+        drive.upload(sealed, prune = passwords.leftOut == 0) { progress ->
+            report(Progress(progress, 100, "Checking the upload"))
+        }
+        // The backup is on Drive now: a failed refresh must not hide what it left out.
+        val listed = try {
+            drive.list()
+        } catch (_: java.io.IOException) {
+            null
+        }
+        if (listed != null) files = listed
         reset(Screen.Drive)
+        leftOut = passwords.leftOut
+        if (listed == null) error = "Backed up. The list of backups could not be refreshed."
     }
 
     fun fetch(key: String) = work("Downloading backup") {

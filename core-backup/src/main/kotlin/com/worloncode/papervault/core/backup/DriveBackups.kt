@@ -54,7 +54,8 @@ class DriveBackups(private val store: DriveTransport, device: String, deviceId: 
         return store.download(file).also { require(it.size.toLong() == file.size) }
     }
 
-    suspend fun upload(bytes: ByteArray, now: Instant = Instant.now(), progress: (Int) -> Unit = {}) {
+    /** Pass [prune] = false when [bytes] holds less than older backups may: then none is deleted. */
+    suspend fun upload(bytes: ByteArray, now: Instant = Instant.now(), prune: Boolean = true, progress: (Int) -> Unit = {}) {
         uploads.withLock {
             require(bytes.size in 1..MAX_BACKUP_BYTES)
             val time = now.toString().replace("-", "").replace(":", "")
@@ -65,7 +66,7 @@ class DriveBackups(private val store: DriveTransport, device: String, deviceId: 
                 error("The uploaded backup could not be verified")
             }
             progress(96)
-            try {
+            if (prune) try {
                 val others = list().filter { it.here && it.file.id != file.id }
                 for (old in others.drop(2)) store.delete(old.file)
             } catch (e: CancellationException) {
