@@ -15,6 +15,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -33,12 +35,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
+import com.worloncode.papervault.core.model.LockProtection
 import com.worloncode.papervault.core.model.StartScreen
 import com.worloncode.papervault.core.model.ThemeMode
 import com.worloncode.papervault.core.ui.Warning
 import com.worloncode.papervault.core.ui.MessageState
 import com.worloncode.papervault.core.ui.Warning
 import com.worloncode.papervault.core.ui.Page
+import com.worloncode.papervault.core.ui.services
 import kotlin.math.roundToInt
 
 @Composable
@@ -104,6 +108,7 @@ private fun StatusBanner(text: String) {
 @Composable
 internal fun SettingsHomeScreen(
     settings: AppSettings,
+    protection: LockProtection,
     onSearch: () -> Unit,
     onAppearance: () -> Unit,
     onStartScreen: () -> Unit,
@@ -150,13 +155,13 @@ internal fun SettingsHomeScreen(
                     Text("Search settings", style = Vault.type.body, color = Vault.colors.inkSoft)
                 }
             }
-            // The lock is not built yet (track 03), so nothing protects the app. Say so.
-            Warning("No app lock set")
+            val banner = lockBanner(protection)
+            if (banner == null) Warning("No app lock set") else StatusBanner(banner)
             SettingsRow("Appearance", "Theme, colour, text, glass, language", R.drawable.settings_eye, onClick = onAppearance)
             SettingsRow("Start screen", startScreenLabel(settings.startScreen), R.drawable.settings_home, onClick = onStartScreen)
             SettingsRow("Save files to", "Download/PaperVault", R.drawable.settings_folder, onClick = onSaveFilesTo)
             SettingsRow("Reading and opening files", null, R.drawable.settings_file, onClick = onReadingAndFiles)
-            SettingsRow("Lock and privacy", null, R.drawable.settings_lock, onClick = onLockAndPrivacy)
+            SettingsRow("Lock and privacy", lockDetail(protection, settings.autoLockMinutes), R.drawable.settings_lock, onClick = onLockAndPrivacy)
             SettingsRow("Saved passwords", null, R.drawable.settings_key, onClick = onSavedPasswords)
             SettingsRow("Signatures", null, R.drawable.settings_pen, onClick = onSignatures)
             SettingsRow("Backup and restore", null, R.drawable.settings_cloud, onClick = onBackupAndRestore)
@@ -273,8 +278,10 @@ internal fun ColorPickerScreen(
 ) {
     var hex by rememberSaveable(settings.accentColor) { mutableStateOf(formatHexColor(settings.accentColor)) }
     val parsed = parseHexColor(hex)
+    // A dialog is a window of its own and would show above the lock.
+    val locked by LocalContext.current.services.lock.locked.collectAsState()
     Page("Appearance", onBack = onBack) {
-        Dialog(onDismissRequest = onBack) {
+        if (!locked) Dialog(onDismissRequest = onBack) {
             GlassSurface(Panel, Modifier.fillMaxWidth(), fill = Vault.colors.frost) {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()).padding(18.dp),

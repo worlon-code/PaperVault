@@ -1,6 +1,7 @@
 package com.worloncode.papervault.feature.settings
 
 import com.worloncode.papervault.core.model.AppSettings
+import com.worloncode.papervault.core.model.LockProtection
 import com.worloncode.papervault.core.model.SettingsStore
 import com.worloncode.papervault.core.model.StartScreen
 import com.worloncode.papervault.core.model.ThemeMode
@@ -59,6 +60,21 @@ internal class SettingsController(
             0xFFFF4F8BL, // Bubblegum
         )
     }
+}
+
+/** J01's banner, or null when nothing guards the app and J28's warning stands instead. */
+internal fun lockBanner(protection: LockProtection): String? = when {
+    protection.fingerprint && protection.pin -> "Protected by fingerprint and PIN"
+    protection.fingerprint -> "Protected by fingerprint"
+    protection.pin -> "Protected by PIN"
+    else -> null
+}
+
+/** Under "Lock and privacy": the way in that is offered first, and when the app locks. */
+internal fun lockDetail(protection: LockProtection, minutes: Int): String = when {
+    protection.fingerprint -> "Fingerprint, $minutes minutes"
+    protection.pin -> "PIN, $minutes minutes"
+    else -> "Set one up"
 }
 
 internal fun startScreenLabel(screen: StartScreen): String = when (screen) {

@@ -38,6 +38,7 @@ class SettingsPreviewActivity : ComponentActivity() {
                 Wallpaper {
                     when (id) {
                         "J01" -> SettingsHomeScreen(
+                            protection = com.worloncode.papervault.core.model.LockProtection(),
                             settings = settings,
                             onSearch = {},
                             onAppearance = {},
