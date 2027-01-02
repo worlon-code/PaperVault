@@ -114,6 +114,26 @@ class TransfersTest {
         assertEquals("second", second.readText())
     }
 
+    @Test fun interruptedRecycleWithBothVersionsKeepsBoth() = runBlocking {
+        val root = temp.newFolder("phone")
+        val private = temp.newFolder("private")
+        var now = Tick(7, 1000)
+        val store = DeviceFiles(listOf(root), private, BinClock { now })
+        val source = File(root, "file").apply { writeText("original") }
+        store.delete(listOf(source.path)).collect()
+        val record = File(private, "recycle").listFiles()!!.single()
+        val data = java.util.Properties()
+        record.inputStream().use(data::load)
+        data.setProperty("pending", "true")
+        record.outputStream().use { data.store(it, null) }
+        source.writeText("new version")
+        now = now.copy(elapsed = 1000 + 60 * day)
+        val entry = store.recycled().single()
+        assertTrue(store.bin.details(entry.path)!!.needsDecision)
+        assertEquals("new version", source.readText())
+        assertEquals("original", File(entry.path).readText())
+    }
+
     @Test fun backwardsElapsedTimeCannotAdvanceExpiry() = runBlocking {
         val root = temp.newFolder("phone")
         var now = Tick(7, 0)

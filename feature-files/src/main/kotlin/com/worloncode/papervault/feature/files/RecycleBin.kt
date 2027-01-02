@@ -117,13 +117,13 @@ internal class RecycleBin(private val store: DeviceFiles) {
     fun entries(): List<FileEntry> {
         val now = store.clock.now()
         val active = records().filter { update(it, now) }
-        info = active.associate { it.item.path to Details(it.origin, ((month - it.age + 86399999) / 86400000).coerceAtLeast(0)) }
+        info = active.associate { it.item.path to Details(it.origin, ((month - it.age + 86399999) / 86400000).coerceAtLeast(0), it.data.getProperty("pending") == "true") }
         return active.map {
             store.describe(it.item).copy(modified = it.data.getProperty("moved", "0").toLong())
         }
     }
 
-    data class Details(val original: File, val days: Long)
+    data class Details(val original: File, val days: Long, val needsDecision: Boolean)
     private var info = emptyMap<String, Details>()
     fun details(path: String) = info[path]
 

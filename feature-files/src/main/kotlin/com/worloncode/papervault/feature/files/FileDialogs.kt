@@ -54,8 +54,9 @@ internal fun ColumnScope.BinScreen(state: FileSession, actions: FileActions) {
             val details = state.store.bin.details(entry.path) ?: return@items
             val source = details.original
             val days = details.days
+            val remaining = if (details.needsDecision) "Choose how to restore" else "$days ${if (days == 1L) "day" else "days"} left"
             FileRow(if (entry.isFolder) Lead.Folder else Lead.Type(source.extension), source.name,
-                "$days ${if (days == 1L) "day" else "days"} left · ${source.parentFile?.name}", end = com.worloncode.papervault.core.ui.R.drawable.ic_back,
+                "$remaining · ${source.parentFile?.name}", end = com.worloncode.papervault.core.ui.R.drawable.ic_back,
                 endLabel = "Restore", onEnd = { actions.restore(entry) }) { actions.restore(entry) }
         }
     }

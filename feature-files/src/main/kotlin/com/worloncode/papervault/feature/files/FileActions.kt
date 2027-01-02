@@ -215,8 +215,19 @@ internal class FileActions(private val state: FileSession, private val context: 
             if (recycled.isNotEmpty()) {
                 Messages.show("Moved to My Library", "Undo") {
                     services.jobs.start("Restore originals") { report ->
-                        store.restore(recycled) { Conflict.Skip }.collect(report)
+                        var skipped = 0
+                        for ((index, path) in recycled.withIndex()) {
+                            try {
+                                store.restore(listOf(path)) { skipped++; Conflict.Skip }.collect()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                skipped++
+                            }
+                            report(Progress(index + 1, recycled.size))
+                        }
                         state.refresh()
+                        if (skipped > 0) Messages.show("$skipped originals could not be restored")
                         null
                     }
                 }
