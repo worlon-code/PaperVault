@@ -109,6 +109,16 @@ interface PdfDocument : AutoCloseable {
     val forms: PdfForms
     val security: PdfSecurity
     val redactor: PdfRedactor
+    val marks: PdfMarks
+    val content: PdfContent
+    val links: PdfLinks
+
+    /**
+     * Makes scanned pages searchable: [recognizer] reads the words of each page without text, and
+     * they are added unseen. Returns how many pages gained text. Cancelling stops it with nothing
+     * changed.
+     */
+    suspend fun addTextLayer(recognizer: TextRecognizer): Int
     val signing: PdfSigning
     val export: PdfExport
 
@@ -158,6 +168,12 @@ interface PdfEngine {
      * Writes a new self-signed certificate with its key to [file] (a `.p12`, which the caller keeps
      * private). The password needs 8 characters or more.
      */
+    /**
+     * Writes one PDF from [inputs], in order. The result has no lock, so it is refused with
+     * [NotAllowed] when an input is locked and [allowUnlocked] is false: warn first.
+     */
+    suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean = false)
+
     suspend fun createCertificate(
         file: CertificateFile,
         name: String,
