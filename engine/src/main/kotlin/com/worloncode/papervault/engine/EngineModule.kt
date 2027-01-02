@@ -1,6 +1,8 @@
 package com.worloncode.papervault.engine
 
 import android.content.Context
+import com.worloncode.papervault.core.model.engine.OfficeDocument
+import com.worloncode.papervault.core.model.engine.OfficeEngine
 import com.worloncode.papervault.core.model.engine.CertificateFile
 import com.worloncode.papervault.core.model.engine.PdfDocument
 import com.worloncode.papervault.core.model.engine.PdfEngine
@@ -19,5 +21,12 @@ object EngineModule {
             organization: String?,
             years: Int,
         ): Unit = throw UnsupportedOperationException("The engine is not built yet")
+    }
+
+    /** Track 02: the engine behind [OfficeEngine]. */
+    @Suppress("UNUSED_PARAMETER")
+    fun office(context: Context): OfficeEngine = object : OfficeEngine {
+        override suspend fun open(path: String, password: String?): OfficeDocument =
+            throw UnsupportedOperationException("The engine is not built yet")
     }
 }
