@@ -16,7 +16,7 @@ them is not shown.
 | `PdfEngine.open` | 02 | throws `UnsupportedOperationException` | the unlock screen calls the contract; nothing on `dev-initial` opens that screen yet |
 | Viewer | 07 | placeholder | E25 is only the message `Unlocked with "name"`; the viewer behind it is track 07 |
 
-Each row is also a GitHub issue labelled `track-04`.
+Each row is listed in the pull request as work for later, to be filed as a GitHub issue.
 
 Not built, on purpose:
 
@@ -115,11 +115,15 @@ that opens the file, or null if the person backed out. The screen:
 The order and state changes are in a plain class, `UnlockFlow`, which takes "does this open the
 file" as a function, so that it is tested without the engine. The `ViewModel` only holds it.
 
+A try that is left behind (the person goes to another sheet while it runs) changes nothing. Writes
+run in a `ViewModel` scope, so that turning the screen does not cut them off. An old version the
+phone key cannot read offers no restore.
+
 ## Data
 
 No new tables. `passwords`, `password_history`, `file_passwords` from `core-data`.
 Deleting a password does not clear what `file_passwords` remembers for a file, as in the Flutter
-app; `DocumentDao` has no call for it. Raised as an issue.
+app; `DocumentDao` has no call for it. Listed in the pull request as work for later.
 
 ## Tests (JVM unit tests, made-up data only)
 
@@ -145,7 +149,7 @@ Fake DAOs and a fake cipher in the test source set.
 
 - `Navigator.answer` puts the answered password in the caller's `savedStateHandle` until the
   caller reads it, so Android can hold it in the saved state bundle for that moment. This is
-  track 00's contract; raised as an issue.
+  track 00's contract; listed in the pull request.
 - Deleting a saved password leaves the copy remembered for a file (see Data).
 - `FakeVault`, which other tracks test against, does not answer `AlreadySaved` from `change`.
 - Hashing a very large file delays the first try and the answer by a moment.
