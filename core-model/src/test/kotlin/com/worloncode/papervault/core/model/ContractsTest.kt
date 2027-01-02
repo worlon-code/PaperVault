@@ -26,6 +26,16 @@ class ContractsTest {
     }
 
     @Test
+    fun deletingAPasswordForgetsTheFilesThatUsedIt() = runTest {
+        val vault = FakeVault()
+        val one = (vault.add("one", "1") as SaveResult.Saved).id
+        vault.add("two", "2")
+        vault.remember("/a.pdf", "1")
+        vault.delete(one)
+        assertEquals(listOf("2"), vault.candidatesFor("/a.pdf"))
+    }
+
+    @Test
     fun importNeverOverwritesAName() = runTest {
         val vault = FakeVault()
         vault.add("Bank", "1")
