@@ -11,3 +11,16 @@ The backdrop module is the backdrop library of AndroidLiquidGlass by Kyant0
 Plus Jakarta Sans and DM Serif Display, SIL Open Font License 1.1; see licenses/.
 
 The Gradle wrapper, Apache-2.0.
+
+The engine module is Artefact's document engine (engine/NOTICE-Artefact), MIT OR Apache-2.0. It
+comes from PdfCraft (github.com/storytold/pdfcraft) and builds on WordCraft, DeckCraft, GridCraft,
+LightCraft and craft-libs of storytold and their contributors, MIT OR Apache-2.0, and on patched
+copies of hayro, lopdf and vello (engine/vendor, each with its licence files).
+
+Fonts built into the engine: Inter, Dancing Script, JetBrains Mono, Source Sans 3 and Source Serif
+4, SIL Open Font License 1.1; Ubuntu Light, Ubuntu Font Licence 1.0; the Foxit substitute fonts,
+BSD-style. A CGATS colour profile. Their texts are in engine/src/main/assets/licences/.
+
+The Rust libraries compiled into the engine, with their licences: engine/THIRD-PARTY.md. UniFFI is
+MPL-2.0 (source: github.com/mozilla/uniffi-rs). The Android side uses JNA, Apache-2.0.
+

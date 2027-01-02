@@ -59,7 +59,8 @@ because the caller cannot know the height the engine chose.
 
 These files belong to this track (`00-foundation.md`). They land in `core:` pull requests as
 `../README.md` asks, by who needs them: first `PdfEngine`, `PdfDocument` and `PdfText` with fakes
-(tracks 07 and 09 come first), then each other interface together with its implementation.
+(tracks 07 and 09 come first), then each other interface together with its implementation. Office
+documents have no fake: track 10 starts after this track and uses the real engine.
 
 ## Behaviour
 
