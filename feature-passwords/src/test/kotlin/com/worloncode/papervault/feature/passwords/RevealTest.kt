@@ -1,6 +1,7 @@
 package com.worloncode.papervault.feature.passwords
 
 import com.worloncode.papervault.core.model.IdentityGate
+import com.worloncode.papervault.core.model.PasswordVault
 import com.worloncode.papervault.core.model.SaveResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -37,6 +38,19 @@ class RevealTest {
         assertEquals("blue-kite-7", reveal.shown)
         assertEquals(true, gate.askedTheQuestion)
         reveal.hide()
+        assertNull(reveal.shown)
+    }
+
+    @Test
+    fun `leaving while it is being read shows nothing`() = runBlocking {
+        val id = saved()
+        val slow = object : PasswordVault by vault {
+            override suspend fun reveal(id: Long, oldId: Long?): String? {
+                reveal.hide()
+                return vault.reveal(id, oldId)
+            }
+        }
+        reveal.show(slow, Gate(true), id, "test")
         assertNull(reveal.shown)
     }
 

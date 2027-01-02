@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,6 +93,15 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
     val activity = LocalActivity.current
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (activity?.isChangingConfigurations != true) reveal.hide()
+    }
+    // While one is on screen the window is kept out of screenshots and the recent apps picture.
+    val secureScreen = LocalContext.current.services.settings.settings.collectAsState().value.secureScreen
+    val showing = reveal.shown != null
+    DisposableEffect(activity, showing) {
+        if (showing) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose {
+            if (showing && !secureScreen) activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
     // Writes outlive a turned screen.
     val writes = viewModel { Writes() }.viewModelScope
@@ -174,6 +185,8 @@ internal fun DetailScreen(id: Long, navigator: Navigator, vault: UnlockVault) {
                 restoring = null
                 writes.launch {
                     vault.restoreOld(id, old.id)
+                    // Here too: a screen turned meanwhile does not see the count change.
+                    reveal.hide()
                     version++
                 }
             }

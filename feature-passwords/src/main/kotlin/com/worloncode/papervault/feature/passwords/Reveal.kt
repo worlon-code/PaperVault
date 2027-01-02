@@ -17,12 +17,20 @@ internal class Reveal : ViewModel() {
     var shown by mutableStateOf<String?>(null)
         private set
 
+    /** Goes up on every [hide], so that a value still being read then is not shown. */
+    private var hidden = 0
+
     fun hide() {
+        hidden++
         shown = null
     }
 
     suspend fun show(vault: PasswordVault, identity: IdentityGate, id: Long, reason: String) {
-        shown = read(vault, identity, id, null, reason) ?: return
+        if (!identity.confirm(reason, askSecurityQuestion = true)) return
+        // Counted from here: the check itself may take the app out of sight and back.
+        val asked = hidden
+        val value = vault.reveal(id)
+        if (asked == hidden) shown = value
     }
 
     /** The current password, or the old version [oldId]. Null when refused or unreadable. */
