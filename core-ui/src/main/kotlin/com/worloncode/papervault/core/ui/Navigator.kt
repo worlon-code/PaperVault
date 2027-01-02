@@ -6,10 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import com.worloncode.papervault.core.model.AppServices
 import com.worloncode.papervault.core.model.SaveTarget
+import kotlinx.coroutines.flow.first
 
 /** What one feature asks of another. The owner of the screen answers it. */
 sealed class Request(val route: String) {
@@ -20,7 +22,7 @@ sealed class Request(val route: String) {
     /** Track 05. Answered with a path. */
     data object PickFolder : Request(Route.PickFolder)
 
-    /** Track 00. Answered with [SaveTarget.encode]. */
+    /** Track 00. Answered with an ArrayList of the file name and [SaveTarget.encode]; read it with [saveChoice]. */
     class PickSaveTarget(suggestedName: String) : Request("pickSaveTarget?name=${Uri.encode(suggestedName)}")
 
     /** Track 04: after the saved passwords have failed. Answered with the password that opens it. */
@@ -36,21 +38,43 @@ fun decodeSaveTarget(text: String): SaveTarget =
     if (text.startsWith("phone:")) SaveTarget.Phone(text.removePrefix("phone:"))
     else SaveTarget.Library(text.removePrefix("library:").ifEmpty { null })
 
+data class SaveChoice(val name: String, val target: SaveTarget)
+
+fun saveChoice(answer: ArrayList<String>?): SaveChoice? = answer?.let { SaveChoice(it[0], decodeSaveTarget(it[1])) }
+
 class Navigator(private val controller: NavHostController) {
+    private var revealed: String? = null
+
+    /**
+     * True just after a pop, until the screen underneath has finished coming back. A second tap on the
+     * screen that is sliding away must not act on it. A screen sliding in may still answer or ask.
+     */
+    private val leaving: Boolean
+        get() {
+            val entry = controller.currentBackStackEntry ?: return true
+            return entry.id == revealed && !entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+
     fun go(route: String) = controller.navigate(route) { launchSingleTop = true }
 
     fun back() {
+        if (leaving) return
         controller.popBackStack()
+        revealed = controller.currentBackStackEntry?.id
     }
 
     /** Opens the screen that answers [request]. The caller reads the answer with [ResultEffect]. */
     fun ask(request: Request, key: String) {
+        // The second half: the asked screen is already current, so this is a second tap.
+        val here = controller.currentDestination?.route?.substringBefore('?')
+        if (leaving || here == request.route.substringBefore('?')) return
         controller.currentBackStackEntry?.savedStateHandle?.set(PENDING, key)
         controller.navigate(request.route)
     }
 
     /** Called by the answering screen; pass null for "backed out". */
     fun answer(value: java.io.Serializable?) {
+        if (leaving) return
         controller.previousBackStackEntry?.savedStateHandle?.set(RESULT, value)
         back()
     }
@@ -68,6 +92,8 @@ fun <T> ResultEffect(entry: NavBackStackEntry, key: String, onResult: (T?) -> Un
     LaunchedEffect(entry, key) {
         val state = entry.savedStateHandle
         if (state.get<String>(Navigator.PENDING) == key) {
+            // Wait until the screen is fully back, so that onResult may navigate again.
+            entry.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
             state.remove<String>(Navigator.PENDING)
             latest(state.remove<T>(Navigator.RESULT))
         }

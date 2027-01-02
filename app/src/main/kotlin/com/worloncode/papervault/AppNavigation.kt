@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -82,7 +85,9 @@ fun AppNavigation(services: AppServices, asked: String?, onAsked: () -> Unit) {
             NavHost(
                 controller,
                 startDestination = start,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                // On a tab the bar below has taken the navigation bar's space, so pages must not add it again.
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .then(if (tabs.any { it.first == route }) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
                 enterTransition = { slideInHorizontally(Fluid.push()) { it } + fadeIn(Fluid.fade()) },
                 exitTransition = { fadeOut(Fluid.fade()) },
                 popEnterTransition = { fadeIn(Fluid.fade()) },
