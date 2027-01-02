@@ -51,7 +51,8 @@ class FakeVault : PasswordVault {
     override suspend fun delete(id: Long) {
         state.value = state.value.filter { it.id != id }
         val gone = listOfNotNull(values.remove(id)) + old.remove(id).orEmpty().map { it.second }
-        remembered.values.removeAll(gone.toSet())
+        val held = values.values + old.values.flatten().map { it.second }
+        remembered.values.removeAll(gone.toSet() - held.toSet())
     }
     override suspend fun history(id: Long) = old[id].orEmpty().map { it.first }
     override suspend fun restoreOld(id: Long, oldId: Long) { old[id]?.firstOrNull { it.first.id == oldId }?.let { change(id, it.second) } }

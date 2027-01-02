@@ -42,6 +42,7 @@ import com.worloncode.papervault.core.ui.VaultField
 import com.worloncode.papervault.core.ui.VaultRow
 import com.worloncode.papervault.core.ui.VaultSheet
 import com.worloncode.papervault.core.ui.Warning
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What is typed in the add sheet. Kept here so that no password goes into saved instance state. */
@@ -56,23 +57,30 @@ internal class AddForm : ViewModel() {
     var saving by mutableStateOf(false)
     var saved by mutableStateOf(false)
 
+    /** Goes up when the sheet is cleared, so that a save left behind cannot touch the next one. */
+    private var sheet = 0
+
     /** Runs here, so that turning the screen does not cut a save off. */
-    fun save(vault: PasswordVault) {
+    fun save(vault: PasswordVault, scope: CoroutineScope = viewModelScope) {
         failed = null
         problem = addProblem(name, password, confirm)
         if (problem != null || saving) return
         saving = true
-        viewModelScope.launch {
+        val mine = sheet
+        scope.launch {
             try {
                 val result = vault.add(name.trim(), password, tagsFrom(tags), favorite)
-                if (result is SaveResult.Saved) saved = true else failed = result
+                if (mine == sheet) {
+                    if (result is SaveResult.Saved) saved = true else failed = result
+                }
             } finally {
-                saving = false
+                if (mine == sheet) saving = false
             }
         }
     }
 
     fun clear() {
+        sheet++
         name = ""
         password = ""
         confirm = ""

@@ -6,14 +6,13 @@ screens C01 to C18, E16, E24 to E26 in `../../design/`.
 
 ## What other tracks provide, and what that means today
 
-`dev-initial` holds contracts for things that are not built yet. A control that depends on one of
-them is not shown.
+Some things this track leans on belong to other tracks. As `dev-initial` stands now:
 
-| Needs | Owner | Today on `dev-initial` | In this branch |
+| Needs | Owner | Today on `dev-initial` | Here |
 |---|---|---|---|
 | `IdentityGate.confirm` | 03 | always answers no | Show, Copy and old-password copy are written but hidden by one constant, `IDENTITY_CHECK_READY = false` |
-| Password backup and restore screens | 01 | placeholder | no cloud button, no Backup button (C14), no "Restore a backup" on C17 |
-| `PdfEngine.open` | 02 | throws `UnsupportedOperationException` | the unlock screen calls the contract; nothing on `dev-initial` opens that screen yet |
+| Password backup and restore screens | 01 | built (`feature-backup`); saved-password backup and restore ask the identity check, so both are refused today | the Passwords screens do not link to them yet: no cloud button, no Backup button (C14), no "Restore a backup" on C17 (#29) |
+| `PdfEngine.open` | 02 | built (the Rust engine in `engine`) | the unlock screen calls the contract; nothing on `dev-initial` opens that screen yet |
 | Viewer | 07 | placeholder | E25 is only the message `Unlocked with "name"`; the viewer behind it is track 07 |
 
 Each row is listed in the pull request as work for later, to be filed as a GitHub issue.
@@ -74,7 +73,7 @@ answering screen `unlock?path={path}`.
 | C05 | hidden value, favourite in the top bar, tags, history with restore; Show and Copy when the identity check exists |
 | C06 to C09 | menu sheet, rename, delete and restore-old dialogs |
 | C15, C16 | drawn by track 03 inside `IdentityGate.confirm(reason, askSecurityQuestion = true)` |
-| C17 | when any row is unreadable: a warning with the count above the list, and those rows say they cannot be read. Saving stays on; the approved "Saving is off until you restore" needs restore, which does not exist yet, and blocking saves with no way back would leave the vault unusable |
+| C17 | when any row is unreadable: a warning with the count above the list, and those rows say they cannot be read. Saving stays on; the approved "Saving is off until you restore" needs restore to be reachable from here and to get past the identity check, and blocking saves with no way back would leave the vault unusable |
 | E24 | "n of total", with "Choose a saved password", which stops trying and shows C11 |
 | E16 | shown when every candidate failed: password, "Save this password", "Name it", "Open". No "Choose a saved password": each one has just been tried, so picking one could not work |
 | C11 | saved passwords by name and date, "Enter a new password", "Cancel" |
@@ -123,7 +122,8 @@ phone key cannot read offers no restore.
 
 No new tables. `passwords`, `password_history`, `file_passwords` from `core-data`.
 Deleting a password also removes every `file_passwords` row that holds it or one of its kept old
-values (the last five), unlike the Flutter app (#33). A value the phone key cannot read cannot be
+values (the last five), unlike the Flutter app (#33), except where another saved entry still holds
+that value, now or as a kept old one. A value the phone key cannot read cannot be
 matched, so its copies stay. Every row is locked, so this reads them all; it needs
 `filePasswords` and `forgetPassword` on `DocumentDao` (their own `core:` pull request).
 
@@ -136,7 +136,9 @@ Fake DAOs and a fake cipher in the test source set.
 - add: name taken, already saved, cipher failure writes nothing; values not stored in clear
 - import never overwrites; history keeps five; restore-old swaps correctly
 - list filtering and the add form's checks
-- delete also forgets the files that remembered that password or an old one
+- delete also forgets the files that remembered that password or an old one, unless another
+  entry holds it
+- a save from an add sheet that was dismissed changes nothing on the next one
 - `UnlockFlow`: auto-open, all fail, wrong typed password is not saved, name taken, already
   saved, other failure
 
