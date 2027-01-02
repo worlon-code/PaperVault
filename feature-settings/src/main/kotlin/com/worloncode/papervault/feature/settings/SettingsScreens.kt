@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -358,6 +359,67 @@ internal fun ColorPickerScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** J05: Glass and motion screen. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun GlassAndMotionScreen(onBack: () -> Unit) {
+    var style by remember { mutableStateOf("Default") }
+    var frost by remember { mutableStateOf("50%") }
+    var motion by remember { mutableStateOf("Calm") }
+    var haptics by remember { mutableStateOf(true) }
+    Page("Glass and motion", onBack = onBack) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Default", "Frosted", "Crystal", "Clean").forEach { option ->
+                Chip(option, style == option) { style = option }
+            }
+        }
+        OutlinedTextField(
+            value = frost,
+            onValueChange = { frost = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Frost") },
+            singleLine = true,
+            shape = Panel,
+        )
+        OutlinedTextField(
+            value = motion,
+            onValueChange = { motion = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Motion") },
+            singleLine = true,
+            shape = Panel,
+        )
+        GlassSurface(
+            Panel,
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .pressable { haptics = !haptics }
+                .semantics {
+                    role = Role.Switch
+                    contentDescription = "Haptics"
+                },
+        ) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .background(Vault.colors.glass, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(R.drawable.settings_star), null, Modifier.size(20.dp), tint = Vault.colors.ink)
+                }
+                Text("Haptics", Modifier.weight(1f), style = Vault.type.bodyStrong, color = Vault.colors.ink)
+                Switch(checked = haptics, onCheckedChange = null)
             }
         }
     }

@@ -59,4 +59,7 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onApply = controller::setAccentColor,
         )
     }
+    composable(SettingsRoute.Glass) {
+        GlassAndMotionScreen(onBack = navigator::back)
+    }
 }

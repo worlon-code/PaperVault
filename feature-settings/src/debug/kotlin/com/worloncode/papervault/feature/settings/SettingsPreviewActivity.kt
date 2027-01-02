@@ -69,6 +69,7 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onBack = {},
                             onApply = controller::setAccentColor,
                         )
+                        "J05" -> GlassAndMotionScreen(onBack = {})
                     }
                 }
             }
