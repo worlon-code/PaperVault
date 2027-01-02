@@ -16,14 +16,16 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
         val scope = rememberCoroutineScope()
         val controller = remember(services) { SettingsController(services.settings, scope) }
         val settings by controller.settings.collectAsState()
+        val protection by services.lock.protection.collectAsState()
         SettingsHomeScreen(
             settings = settings,
+            protection = protection,
             onSearch = {},
             onAppearance = { navigator.go(SettingsRoute.Appearance) },
             onStartScreen = { navigator.go(SettingsRoute.Start) },
             onSaveFilesTo = {},
             onReadingAndFiles = {},
-            onLockAndPrivacy = {},
+            onLockAndPrivacy = { navigator.go(Route.LockSettings) },
             onSavedPasswords = {},
             onSignatures = {},
             onBackupAndRestore = { navigator.go(Route.Backup) },

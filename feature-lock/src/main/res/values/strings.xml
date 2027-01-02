@@ -1,4 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lock_title">Welcome</string>
+    <string name="lock_app_name">PaperVault</string>
+    <string name="lock_tagline">Your papers and passwords, on your phone</string>
+    <string name="lock_welcome_title">All your documents</string>
+    <string name="lock_welcome_text">Read, sign and tidy PDFs, Word and Excel without an account</string>
+    <string name="lock_continue">Continue</string>
+
+    <string name="lock_locked_title">PaperVault is locked</string>
+    <string name="lock_touch">Touch the sensor to open</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="lock_unlock_title">Unlock PaperVault</string>
+    <string name="lock_scan">Fingerprint or face</string>
+
+    <string name="lock_enter_pin">Enter PIN</string>
+    <string name="lock_enter_your_pin">Enter your PIN</string>
+    <string name="lock_current_pin">Enter your current PIN</string>
+    <plurals name="lock_wrong_pin">
+        <item quantity="one">Wrong PIN. %d attempt left</item>
+        <item quantity="other">Wrong PIN. %d attempts left</item>
+    </plurals>
+    <string name="lock_set_pin">Set PIN</string>
+    <string name="lock_set_pin_text">Choose 4 digits. Enter them twice.</string>
+    <string name="lock_confirm_pin">Confirm PIN</string>
+    <string name="lock_confirm_pin_text">Enter it once more</string>
+    <string name="lock_pin_differs">The two PINs were not the same. Choose again.</string>
+    <string name="lock_pin_not_saved">The PIN could not be saved.</string>
+    <string name="lock_pin_unreadable">The app PIN cannot be read on this phone. Unlock with the phone\'s screen lock to set a new one.</string>
+    <string name="lock_pin_lost">The app PIN cannot be read on this phone, and the phone has no screen lock.</string>
+    <string name="lock_unlock_phone">Use screen lock</string>
+    <string name="lock_removed_no_screen_lock">The app lock is off: this phone no longer has a screen lock.</string>
+    <string name="lock_digits_typed">%d of 4 digits typed</string>
+    <string name="lock_delete_digit">Delete digit</string>
+
+    <string name="lock_wait_title">Too many attempts</string>
+    <string name="lock_wait_text">Try again in %s</string>
+    <string name="lock_wait_left">%s left</string>
+    <plurals name="lock_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="lock_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+
+    <string name="lock_question_title">Security question</string>
+    <string name="lock_question_text">Asked before a saved password is shown or copied.</string>
+    <string name="lock_question">Question</string>
+    <string name="lock_answer">Answer</string>
+    <string name="lock_your_question">Your question</string>
+    <string name="lock_save_question">Save question</string>
+    <string name="lock_question_not_saved">The question could not be saved.</string>
+    <string name="lock_question_saved">Security question saved</string>
+    <string name="lock_select_question">Select question</string>
+    <string name="lock_ok">OK</string>
+    <string name="lock_verify_title">Security verification</string>
+    <string name="lock_verify">Verify</string>
+    <plurals name="lock_wrong_answer">
+        <item quantity="one">Wrong answer. %d attempt left</item>
+        <item quantity="other">Wrong answer. %d attempts left</item>
+    </plurals>
+    <string name="lock_answer_lost">The saved answer cannot be read on this phone. Change the question in Settings.</string>
+
+    <string name="lock_confirm_title">Confirm it is you</string>
+    <string name="lock_confirm_change">Use your fingerprint or phone PIN</string>
+    <string name="lock_confirm_change_text">Needed to change or reset the security question</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_cancel">Cancel</string>
+
+    <string name="lock_exit_title">Exit app</string>
+    <string name="lock_exit_text">Do you want to close the application?</string>
+    <string name="lock_leave">Leave</string>
+
+    <string name="lock_privacy_title">Lock and privacy</string>
+    <string name="lock_unlock_with">Unlock with</string>
+    <string name="lock_scan_needed">A scan is needed to turn on</string>
+    <string name="lock_scan_none">No fingerprint or face is set up on this phone</string>
+    <string name="lock_scan_unavailable">The sensor is not available now</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_pin_set">Set</string>
+    <string name="lock_pin_not_set">Not set</string>
+    <string name="lock_change">Change</string>
+    <string name="lock_remove_pin">Remove PIN</string>
+    <string name="lock_remove_text_scan">Use your fingerprint, or enter the current PIN.</string>
+    <string name="lock_remove_text">Enter the current PIN.</string>
+    <string name="lock_current_pin_field">Current PIN</string>
+    <string name="lock_remove">Remove</string>
+    <string name="lock_after">Lock after</string>
+    <string name="lock_min">%d min</string>
+    <string name="lock_another_time">Another time</string>
+    <string name="lock_timeout_title">Auto-lock timeout</string>
+    <string name="lock_timeout_range">3 to 30 minutes</string>
+    <string name="lock_done">Done</string>
+    <string name="lock_privacy">Privacy</string>
+    <string name="lock_screenshots">Hide from screenshots</string>
+    <string name="lock_screenshots_text">Also hides the recent apps preview</string>
+    <string name="lock_question_row">Asked before showing passwords</string>
+
+    <string-array name="lock_questions">
+        <item>What was the name of your first school?</item>
+        <item>What is your mother\'s maiden name?</item>
+        <item>What was your childhood nickname?</item>
+        <item>What city were you born in?</item>
+        <item>What was the make of your first car or bike?</item>
+        <item>What was the name of your first pet?</item>
+        <item>What was your favorite childhood food?</item>
+    </string-array>
+    <string-array name="lock_question_names">
+        <item>First school</item>
+        <item>Mother\'s maiden name</item>
+        <item>Childhood nickname</item>
+        <item>City you were born in</item>
+        <item>First car or bike</item>
+        <item>First pet</item>
+        <item>Favourite childhood food</item>
+        <item>Custom question</item>
+    </string-array>
 </resources>
