@@ -40,5 +40,6 @@ private class Services(app: Application) : AppServices {
     override val places by lazy { RoomPlaces(data.documents()) }
     override val saver by lazy { FilesModule.saver(app, files, library) }
     override val pdf by lazy { EngineModule.pdf(app) }
+    override val office by lazy { EngineModule.office(app) }
     override val jobs = JobRunner(CoroutineScope(SupervisorJob() + Dispatchers.Default))
 }
