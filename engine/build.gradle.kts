@@ -9,6 +9,7 @@ plugins {
 val rustChannel = "1.99.0" // rust-toolchain.toml
 val minApi = 29
 val ndk = "28.2.13676358"
+val cargoNdk = "4.1.2"
 
 /** `CARGO`, else the pinned toolchain under `RUSTUP_HOME`, else `cargo` on the path. */
 fun findCargo(): String {
@@ -35,8 +36,18 @@ fun findNdk(sdk: File): String =
 /** Runs cargo with its own folder and `CARGO_HOME/bin` first on the path. */
 abstract class CargoTask : DefaultTask() {
     @get:Inject abstract val execOperations: ExecOperations
-    @get:Input abstract val cargo: Property<String>
+    // Where tools are differs between machines; what they are is in the other inputs.
+    @get:Internal abstract val cargo: Property<String>
     @get:Internal abstract val workspace: DirectoryProperty
+
+    /** The Rust side of the folder: what the built library depends on. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:IgnoreEmptyDirectories
+    @get:NormalizeLineEndings
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Input abstract val toolVersions: Property<String>
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     protected fun cargo(args: List<String>, env: Map<String, String> = emptyMap()) {
@@ -66,8 +77,9 @@ abstract class CargoTask : DefaultTask() {
 }
 
 /** Builds `libartefact.so` for each ABI with cargo-ndk. */
+@CacheableTask
 abstract class CargoNdkBuild : CargoTask() {
-    @get:Input abstract val ndkDir: Property<String>
+    @get:Internal abstract val ndkDir: Property<String>
     @get:Input abstract val abis: ListProperty<String>
     @get:Input abstract val apiLevel: Property<Int>
 
@@ -92,6 +104,7 @@ abstract class CargoNdkBuild : CargoTask() {
 }
 
 /** Generates the Kotlin bindings from the built library. */
+@CacheableTask
 abstract class UniffiBindgen : CargoTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val libraries: DirectoryProperty
 
@@ -109,6 +122,13 @@ abstract class UniffiBindgen : CargoTask() {
         )
     }
 }
+
+// Not the Kotlin side, not what Git ignores, not what has no part in the build.
+val rustSources = fileTree(layout.projectDirectory) {
+    exclude("src/**", "build/**", "target/**", "tool/**", "**/*.p12")
+    exclude("build.gradle.kts", "consumer-rules.pro", "README.md", ".gitignore", ".gitattributes")
+}
+val versions = "rust $rustChannel, cargo-ndk $cargoNdk, ndk $ndk"
 
 android {
     namespace = "com.worloncode.papervault.engine"
@@ -131,17 +151,24 @@ androidComponents {
         // Releases ship arm64 only (docs/RELEASE.md); debug adds x86_64 for the emulator.
         val abiList = providers.gradleProperty("papervault.abis").orNull?.split(',')
             ?: if (variant.buildType == "release") listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64")
+        // A release is always compiled here, never taken from the cache.
+        val release = variant.buildType == "release"
         val native = tasks.register<CargoNdkBuild>("cargoBuild$name") {
+            sources.from(rustSources)
+            toolVersions.set(versions)
             cargo.set(findCargo())
             workspace.set(layout.projectDirectory)
             // AGP's ndkDirectory fails outright where the pinned NDK is missing (a CI runner).
             ndkDir.set(androidComponents.sdkComponents.sdkDirectory.map { findNdk(it.asFile) })
             abis.set(abiList)
             apiLevel.set(minApi)
-            // cargo knows what changed
-            outputs.upToDateWhen { false }
+            outputs.cacheIf { !release }
+            if (release) outputs.upToDateWhen { false }
         }
         val bindings = tasks.register<UniffiBindgen>("uniffiBindgen$name") {
+            sources.from(rustSources)
+            toolVersions.set(versions)
+            outputs.cacheIf { !release }
             cargo.set(findCargo())
             workspace.set(layout.projectDirectory)
             libraries.set(native.flatMap { it.outputDir })

@@ -33,6 +33,10 @@ With rustup, `rust-toolchain.toml` installs the toolchain by itself:
 cargo install cargo-ndk --locked
 ```
 
+The two cargo tasks are cacheable: with the same engine sources, ABIs and tool versions, Gradle
+takes the libraries and bindings from its build cache, and neither runs cargo nor needs Rust.
+Release builds always compile.
+
 `-Ppapervault.abis=x86_64` builds one ABI only, which is faster while working.
 
 ### On the user's PC
