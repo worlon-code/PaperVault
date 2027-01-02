@@ -51,10 +51,11 @@ internal fun ColumnScope.BinScreen(state: FileSession, actions: FileActions) {
     }
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(list, key = { it.path }) { entry ->
-            val source = state.store.bin.original(entry.path)
-            val days = state.store.bin.daysLeft(entry.path)
+            val details = state.store.bin.details(entry.path) ?: return@items
+            val source = details.original
+            val days = details.days
             FileRow(if (entry.isFolder) Lead.Folder else Lead.Type(source.extension), source.name,
-                "$days days left · ${source.parentFile?.name}", end = com.worloncode.papervault.core.ui.R.drawable.ic_back,
+                "$days ${if (days == 1L) "day" else "days"} left · ${source.parentFile?.name}", end = com.worloncode.papervault.core.ui.R.drawable.ic_back,
                 endLabel = "Restore", onEnd = { actions.restore(entry) }) { actions.restore(entry) }
         }
     }
@@ -162,7 +163,7 @@ internal fun FileDialogs(state: FileSession, actions: FileActions) {
                 Chip("Delete for good instead", actions.permanent) { actions.permanent = !actions.permanent }
             }
             if (actions.permanent) Warning("These files will be permanently deleted.")
-            for (item in items) Text(if (sheet == Sheet.Empty) state.store.bin.original(item.path).name else item.name,
+            for (item in items) Text(if (sheet == Sheet.Empty) state.store.bin.details(item.path)?.original?.name.orEmpty() else item.name,
                 style = Vault.type.body, color = Vault.colors.ink)
             SecondaryButton("Cancel", onClick = close)
             PrimaryButton("Delete", danger = true, onClick = actions::delete)

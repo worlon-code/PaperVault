@@ -181,6 +181,12 @@ internal fun BrowserScreen(
         }
     }
     LaunchedEffect(state.folder, state.tab, state.revision, state.hidden, state.recycling) { state.load(context) }
+    LaunchedEffect(state.recycling) {
+        while (state.recycling) {
+            delay(60000)
+            state.refresh()
+        }
+    }
     val title = when {
         state.recycling -> "Recycle bin"
         state.selected.isNotEmpty() -> "${state.selected.size} selected"
@@ -236,7 +242,7 @@ internal fun BrowserScreen(
                         Mode.Files -> {
                             val label = action.ifBlank { "Choose" }
                             val count = state.selected.size
-                            PrimaryButton(if (many) "$label $count files" else label, enabled = count > 0 && !state.answering, onClick = ::confirm)
+                            PrimaryButton(if (many) "$label $count ${if (count == 1) "file" else "files"}" else label, enabled = count > 0 && !state.answering, onClick = ::confirm)
                         }
                         Mode.Manage -> if (state.visible().isNotEmpty() || state.query.isNotBlank()) ActionsBar(state, actions)
                     }

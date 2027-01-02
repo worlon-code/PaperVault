@@ -178,6 +178,7 @@ internal class FileActions(private val state: FileSession, private val context: 
         val entries = current
         val parent = folderId
         val moving = move
+        val recycled = mutableListOf<String>()
         start("Adding to library") { report ->
             if (extract) {
                 val root = store.libraryRoot.apply { mkdirs() }
@@ -205,12 +206,21 @@ internal class FileActions(private val state: FileSession, private val context: 
                     currentCoroutineContext().ensureActive()
                     store.mutations.withLock {
                         check(store.transfers.tree(source) == identity)
-                        store.bin.recycle(source)
+                        recycled.add(store.bin.recycle(source))
                     }
                 }
                 report(Progress(index + 1, entries.size, file.name))
             }
             state.selected.clear()
+            if (recycled.isNotEmpty()) {
+                Messages.show("Moved to My Library", "Undo") {
+                    services.jobs.start("Restore originals") { report ->
+                        store.restore(recycled) { Conflict.Skip }.collect(report)
+                        state.refresh()
+                        null
+                    }
+                }
+            }
         }
     }
 
