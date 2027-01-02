@@ -16,11 +16,12 @@ class TransfersTest {
     @Test fun expiresFromMoveNotFileDateOrForwardClockChange() = runBlocking {
         val root = temp.newFolder("phone")
         val private = temp.newFolder("private")
-        var now = Tick(7, 1000, 1000)
+        var now = Tick(7, 1000, 1767225600000L)
         val clock = BinClock { now }
         val store = DeviceFiles(listOf(root), private, clock)
         val old = File(root, "old.pdf").apply { writeText("example") }
-        assertTrue(old.setLastModified(1))
+        assertTrue(old.setLastModified(946684800000L))
+        assertTrue(old.lastModified() < now.wall - 30 * day)
         store.delete(listOf(old.path)).collect()
         assertFalse(old.exists())
         now = now.copy(wall = now.wall + 365 * day)
