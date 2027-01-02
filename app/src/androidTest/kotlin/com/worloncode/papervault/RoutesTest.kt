@@ -40,6 +40,8 @@ class RoutesTest {
         // Passwords and Settings are real screens now: "No passwords yet" needs a clean install.
         for ((tab, shown) in listOf("Library" to "Track 06 builds this.", "Passwords" to "No passwords yet", "Settings" to "Appearance")) {
             rule.onAllNodesWithText(tab).onFirst().performClick()
+            // The password list is read from the database first, which Compose does not wait for.
+            rule.waitUntil(5_000) { rule.onAllNodesWithText(shown).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithText(shown).assertIsDisplayed()
         }
     }
