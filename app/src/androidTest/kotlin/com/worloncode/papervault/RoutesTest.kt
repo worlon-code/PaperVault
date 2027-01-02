@@ -26,7 +26,7 @@ class RoutesTest {
     @Test
     fun everyLinkOnHomeOpensItsScreen() {
         opens("Files", "Track 05 builds this.")
-        opens("Reader", "Track 07 builds this.")
+        opens("Reader", "Nothing is open")
         opens("PDF tools", "Track 08 builds this.")
         opens("Scan", "Track 09 builds this.")
         opens("Word, Excel, PowerPoint", "Track 10 builds this.")

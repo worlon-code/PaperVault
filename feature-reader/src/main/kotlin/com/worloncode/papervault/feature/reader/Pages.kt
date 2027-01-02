@@ -1,5 +1,6 @@
 package com.worloncode.papervault.feature.reader
 
+import androidx.compose.runtime.key
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -149,23 +150,25 @@ internal fun Pages(model: ReaderModel, sizes: List<PageSize>, mode: ViewMode, lo
             }
         } else {
             val per = if (mode == ViewMode.Two) 2 else 1
-            val pager = rememberPagerState(initialPage = model.page / per) { (sizes.size + per - 1) / per }
-            LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { model.at(it * per) } }
-            val jump = model.jump
-            LaunchedEffect(jump) {
-                if (jump == null || jump.turn == model.shownJump || jump.page !in sizes.indices) return@LaunchedEffect
-                model.shownJump = jump.turn
-                pager.scrollToPage(jump.page / per)
-            }
-            HorizontalPager(pager, Modifier.fillMaxSize().pinch { factor, _ -> zoom = (zoom * factor).coerceIn(1f, MAX_ZOOM) }) { at ->
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Row(
-                        Modifier.verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        for (i in at * per until minOf(at * per + per, sizes.size)) {
-                            PageView(model, i, sizes[i], (viewport * zoom / per).toInt(), (viewport * settled / per).toInt(), look) {
-                                zoom = if (zoom > 1f) 1f else 2f
+            key(per) {
+                val pager = rememberPagerState(initialPage = model.page / per) { (sizes.size + per - 1) / per }
+                LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { model.at(it * per) } }
+                val jump = model.jump
+                LaunchedEffect(jump) {
+                    if (jump == null || jump.turn == model.shownJump || jump.page !in sizes.indices) return@LaunchedEffect
+                    model.shownJump = jump.turn
+                    pager.scrollToPage(jump.page / per)
+                }
+                HorizontalPager(pager, Modifier.fillMaxSize().pinch { factor, _ -> zoom = (zoom * factor).coerceIn(1f, MAX_ZOOM) }) { at ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Row(
+                            Modifier.verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            for (i in at * per until minOf(at * per + per, sizes.size)) {
+                                PageView(model, i, sizes[i], (viewport * zoom / per).toInt(), (viewport * settled / per).toInt(), look) {
+                                    zoom = if (zoom > 1f) 1f else 2f
+                                }
                             }
                         }
                     }
