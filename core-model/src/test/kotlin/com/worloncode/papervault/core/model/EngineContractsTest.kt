@@ -19,6 +19,18 @@ class EngineContractsTest {
     }
 
     @Test
+    fun changesCanBeTakenBackAndStayUntilSaved() = runTest {
+        val document = FakePdfEngine(listOf("a", "b", "c")).open("/a.pdf")
+        document.editor.move(listOf(0), before = 3)
+        assertEquals("a", document.text.page(2))
+        assertEquals(true, document.unsaved)
+        assertEquals(true, document.editor.undo())
+        assertEquals("a", document.text.page(0))
+        document.save(java.io.ByteArrayOutputStream())
+        assertEquals(false, document.unsaved)
+    }
+
+    @Test
     fun foundTextCanBeHighlightedAndCopied() = runTest {
         FakePdfEngine(listOf("one two One")).open("/a.pdf").use { document ->
             val hits = document.text.find(0, "one")
