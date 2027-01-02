@@ -77,6 +77,25 @@ class TransfersTest {
         assertTrue(runCatching { store.copy(listOf(target.path), target.path) { Conflict.Replace }.collect() }.isFailure)
     }
 
+    @Test fun changedChildDuringConfirmationSurvives() = runBlocking {
+        val root = temp.newFolder("phone")
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"))
+        val source = File(root, "docs").apply { mkdir() }
+        File(source, "file").writeText("source")
+        val output = File(root, "output").apply { mkdir() }
+        val old = File(output, "docs").apply { mkdir() }
+        val file = File(old, "file").apply { writeText("before") }
+        val result = runCatching {
+            store.copy(listOf(source.path), output.path) {
+                file.writeText("newer and longer")
+                Conflict.Replace
+            }.collect()
+        }
+        assertTrue(result.isFailure)
+        assertEquals("newer and longer", file.readText())
+        assertEquals("source", File(source, "file").readText())
+    }
+
     @Test fun rejectOverlappingTargetsBeforeAnyWrite() = runBlocking {
         val root = temp.newFolder("phone")
         val store = DeviceFiles(listOf(root), temp.newFolder("private"))

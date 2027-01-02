@@ -48,11 +48,12 @@ internal class FileSaver(private val files: DeviceFiles, private val library: Li
             val destination = files.child(folder, finalName)
             if (prior != null) require(prior.sourcePath == destination.path && !prior.isFolder)
             val stage = Files.createTempFile(folder.toPath(), ".ppv-save-", ".part").toFile()
-            val original = if (destination.exists()) files.describe(destination) else null
+            val original = files.transfers.stamp(destination)
+            require(!destination.isDirectory)
             try {
                 stage.outputStream().use { content(it) }
                 currentCoroutineContext().ensureActive()
-                check((if (destination.exists()) files.describe(destination) else null) == original)
+                check(files.transfers.stamp(destination) == original)
                 if (target is SaveTarget.Phone) {
                     if (original == null) Files.move(stage.toPath(), destination.toPath())
                     else Files.move(stage.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)

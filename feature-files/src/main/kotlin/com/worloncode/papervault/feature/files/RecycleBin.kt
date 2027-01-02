@@ -137,13 +137,14 @@ internal class RecycleBin(private val store: DeviceFiles) {
         val origin = store.mutable(record.origin.path)
         val parent = origin.parentFile!!
         check(parent.isDirectory)
-        val existing = store.transfers.stamp(origin)
-        val source = checkNotNull(store.transfers.stamp(record.item))
-        val choice = if (existing != null) conflict(origin.path) else Conflict.KeepBoth
+        val existing = store.transfers.tree(origin)
+        val source = store.transfers.tree(record.item)
+        require(source.isNotEmpty())
+        val choice = if (existing.isNotEmpty()) conflict(origin.path) else Conflict.KeepBoth
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         require(!Files.isSymbolicLink(record.item.parentFile!!.toPath()))
-        check(store.transfers.stamp(record.item) == source && store.transfers.stamp(origin) == existing)
-        val target = if (existing == null) origin else when (choice) {
+        check(store.transfers.tree(record.item) == source && store.transfers.tree(origin) == existing)
+        val target = if (existing.isEmpty()) origin else when (choice) {
             Conflict.Skip -> return
             Conflict.KeepBoth -> store.child(parent, availableName(origin.name) { File(parent, it).exists() })
             Conflict.Replace -> {

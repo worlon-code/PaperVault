@@ -20,6 +20,20 @@ internal class Transfers(private val store: DeviceFiles) {
         return Stamp(attrs.fileKey(), attrs.size(), attrs.lastModifiedTime().toMillis())
     }
 
+    fun tree(file: File): Map<File, Stamp> {
+        val result = mutableMapOf<File, Stamp>()
+        val queue = ArrayDeque(listOf(file))
+        while (queue.isNotEmpty()) {
+            val next = queue.removeFirst()
+            val current = stamp(next) ?: continue
+            result[next] = current
+            if (next.isDirectory) Files.newDirectoryStream(next.toPath()).use { children ->
+                children.forEach { queue.addLast(it.toFile()) }
+            }
+        }
+        return result
+    }
+
     fun transfer(
         paths: List<String>, into: String, move: Boolean, conflict: suspend (String) -> Conflict,
         bytes: (Long) -> Unit = {},
@@ -36,17 +50,18 @@ internal class Transfers(private val store: DeviceFiles) {
         for ((index, source) in sources.withIndex()) {
             currentCoroutineContext().ensureActive()
             val target = targets[index]
-            val original = stamp(source) ?: error("Source is missing")
-            val previous = stamp(target)
-            val choice = if (previous != null) conflict(target.path) else Conflict.KeepBoth
+            val original = tree(source)
+            check(original.isNotEmpty())
+            val previous = tree(target)
+            val choice = if (previous.isNotEmpty()) conflict(target.path) else Conflict.KeepBoth
             var emitResult = ""
             if (choice != Conflict.Skip) {
                 store.mutations.withLock {
-                    check(stamp(source) == original && stamp(target) == previous)
+                    check(tree(source) == original && tree(target) == previous)
                     val destination = if (choice == Conflict.KeepBoth) {
                         store.child(folder, availableName(source.name) { File(folder, it).exists() })
                     } else target
-                    val replace = choice == Conflict.Replace && previous != null
+                    val replace = choice == Conflict.Replace && previous.isNotEmpty()
                     currentCoroutineContext().ensureActive()
                     if (move && store.volume(source) == store.volume(folder)) {
                         publish(source, destination, replace)
@@ -56,11 +71,11 @@ internal class Transfers(private val store: DeviceFiles) {
                             val verified = mutableMapOf<File, Stamp>()
                             copyTree(source, stage, bytes, verified)
                             currentCoroutineContext().ensureActive()
-                            check(verified.all { (file, saved) -> stamp(file) == saved } && stamp(target) == previous)
+                            check(verified == original && tree(source) == original && tree(target) == previous)
                             publish(stage, destination, replace)
                             if (move) {
                                 currentCoroutineContext().ensureActive()
-                                check(verified.all { (file, saved) -> stamp(file) == saved })
+                                check(tree(source) == original)
                                 store.bin.recycle(source)
                             }
                         } finally {

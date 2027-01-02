@@ -143,7 +143,7 @@ internal class FileActions(private val state: FileSession, private val context: 
     fun transfer() {
         val entries = current
         val destination = checkNotNull(target)
-        val completed = mutableListOf<Triple<FileEntry, FileEntry, Transfers.Stamp>>()
+        val completed = mutableListOf<Triple<FileEntry, FileEntry, Map<File, Transfers.Stamp>>>()
         val moving = move
         val title = if (moving) "Moving" else "Copying"
         start(title) { progress ->
@@ -151,7 +151,7 @@ internal class FileActions(private val state: FileSession, private val context: 
             flow.collect { item ->
                 if (item.current.isNotEmpty()) {
                     store.entry(item.current)?.let { entry ->
-                        val stamp = checkNotNull(store.transfers.stamp(File(entry.path)))
+                        val stamp = store.transfers.tree(File(entry.path))
                         completed.add(Triple(entries[item.done - 1], entry, stamp))
                     }
                 }
@@ -166,7 +166,7 @@ internal class FileActions(private val state: FileSession, private val context: 
                             store.mutations.withLock {
                                 val from = store.mutable(moved.path)
                                 val to = store.mutable(original.path)
-                                check(store.transfers.stamp(from) == stamp && !to.exists())
+                                check(store.transfers.tree(from) == stamp && !to.exists())
                                 java.nio.file.Files.move(from.toPath(), to.toPath())
                             }
                         }
