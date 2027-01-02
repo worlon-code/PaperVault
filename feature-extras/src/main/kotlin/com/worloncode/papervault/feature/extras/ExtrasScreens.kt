@@ -3,11 +3,15 @@ package com.worloncode.papervault.feature.extras
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -205,6 +209,75 @@ internal fun NotesHomeScreen(
             }
             SecondaryButton("Cancel") { showNewSheet = false }
         }
+    }
+}
+
+/** I02: Note editor screen. */
+@Composable
+internal fun NoteEditorScreen(
+    note: NoteEntity,
+    onBack: () -> Unit,
+    onShare: (String, String) -> Unit,
+    onSave: (String, String) -> Unit,
+    onDone: (String, String) -> Unit,
+) {
+    var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
+    var body by rememberSaveable(note.id) { mutableStateOf(note.body) }
+
+    LaunchedEffect(title, body) {
+        if (title != note.title || body != note.body) {
+            onSave(title, body)
+        }
+    }
+
+    Page(
+        title = title.ifBlank { "Note" },
+        onBack = {
+            onSave(title, body)
+            onBack()
+        },
+        actions = {
+            GlassCircle(painterResource(R.drawable.extras_share), "Share note") {
+                onShare(title, body)
+            }
+            GlassCircle(painterResource(R.drawable.extras_check), "Done editing") {
+                onDone(title, body)
+            }
+        },
+        scroll = false,
+    ) {
+        GlassSurface(Panel, Modifier.fillMaxWidth().weight(1f), fill = Vault.colors.frost) {
+            Column(
+                Modifier.fillMaxSize().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BasicTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = Vault.type.title.copy(color = Vault.colors.ink),
+                    cursorBrush = SolidColor(Vault.colors.accent),
+                    singleLine = true,
+                    decorationBox = { inner ->
+                        if (title.isEmpty()) Text("Title", style = Vault.type.title, color = Vault.colors.inkSoft)
+                        inner()
+                    },
+                )
+                HorizontalDivider(color = Vault.colors.line)
+                BasicTextField(
+                    value = body,
+                    onValueChange = { body = it },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    textStyle = Vault.type.body.copy(color = Vault.colors.ink),
+                    cursorBrush = SolidColor(Vault.colors.accent),
+                    decorationBox = { inner ->
+                        if (body.isEmpty()) Text("Write a note…", style = Vault.type.body, color = Vault.colors.inkSoft)
+                        inner()
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 

@@ -50,6 +50,13 @@ class NotesPreviewActivity : ComponentActivity() {
                             onCreateNote = {},
                             onCreateTodo = {},
                         )
+                        "I02" -> NoteEditorScreen(
+                            note = sampleNotes[2].copy(body = "Agenda\n• Review Q1 budget\n• Confirm delivery dates"),
+                            onBack = {},
+                            onShare = { _, _ -> },
+                            onSave = { _, _ -> },
+                            onDone = { _, _ -> },
+                        )
                     }
                 }
             }
