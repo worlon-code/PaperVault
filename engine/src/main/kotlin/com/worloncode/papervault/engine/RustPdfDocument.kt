@@ -1,6 +1,14 @@
 package com.worloncode.papervault.engine
 
 import com.worloncode.papervault.core.model.engine.Allowed
+import com.worloncode.papervault.core.model.engine.CertificateFile
+import com.worloncode.papervault.core.model.engine.OfficeFormat
+import com.worloncode.papervault.core.model.engine.PdfExport
+import com.worloncode.papervault.core.model.engine.PdfSignature
+import com.worloncode.papervault.core.model.engine.PdfSigning
+import com.worloncode.papervault.core.model.engine.SignRequest
+import com.worloncode.papervault.core.model.engine.SignatureState
+import com.worloncode.papervault.core.model.engine.WrongPassword
 import com.worloncode.papervault.core.model.engine.EngineFailed
 import com.worloncode.papervault.core.model.engine.FieldKind
 import com.worloncode.papervault.core.model.engine.FieldValue
@@ -52,7 +60,7 @@ internal class RustPdfDocument(
     private val commands: CoroutineDispatcher,
     private val renders: CoroutineDispatcher,
     private val closing: CoroutineScope,
-) : PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor {
+) : PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor, PdfSigning, PdfExport {
     private val id = opened.id
 
     // The name stays the one the file was opened with: saving goes through temporary files.
@@ -91,6 +99,8 @@ internal class RustPdfDocument(
     override val forms: PdfForms get() = this
     override val security: PdfSecurity get() = this
     override val redactor: PdfRedactor get() = this
+    override val signing: PdfSigning get() = this
+    override val export: PdfExport get() = this
 
     override fun size(page: Int): PageSize = now.pages[page].let { PageSize(it.width, it.height) }
 
@@ -171,14 +181,15 @@ internal class RustPdfDocument(
     override suspend fun saveUnprotectedCopy(to: OutputStream): Unit = throw NotAllowed()
 
     /** The engine writes only to paths: give it one in [scratch] and copy the result. */
-    private fun throughFile(to: OutputStream, write: (File) -> Unit) {
+    private fun throughFile(to: OutputStream, suffix: String = ".tmp", write: (File) -> Unit) {
         scratch.mkdirs()
-        val file = File.createTempFile("out", ".tmp", scratch)
+        val file = File.createTempFile("out", suffix, scratch)
         try {
             // The engine writes a new file itself, so it must not exist.
             file.delete()
             write(file)
-            file.inputStream().use { it.copyTo(to) }
+            // A tool may decide to write nothing.
+            if (file.exists()) file.inputStream().use { it.copyTo(to) }
             to.flush()
         } finally {
             file.delete()
@@ -333,6 +344,73 @@ internal class RustPdfDocument(
     override suspend fun apply() {
         checkNotSigned()
         change("redact_apply")
+    }
+
+    override suspend fun signatures(): List<PdfSignature> = call(commands) {
+        val list = tool("sign_list").getJSONArray("signatures")
+        (0 until list.length()).map { list.getJSONObject(it) }.filter { it.getBoolean("signed") }.map { s ->
+            val rect = s.optJSONArray("rect")
+            PdfSignature(
+                field = s.getString("field"),
+                signer = s.textOrNull("signer").orEmpty(),
+                state = when (s.getString("status")) {
+                    "valid" -> SignatureState.Valid
+                    "unknown" -> SignatureState.Unknown
+                    else -> SignatureState.Invalid
+                },
+                summary = s.textOrNull("summary").orEmpty(),
+                date = s.textOrNull("date"),
+                reason = s.textOrNull("reason"),
+                location = s.textOrNull("location"),
+                page = if (s.isNull("page")) null else s.getInt("page") - 1,
+                rect = rect?.let { r -> pageRect((0 until 4).map { r.getDouble(it).toFloat() }) },
+                changedAfter = s.getString("modification") == "disallowed",
+            )
+        }
+    }
+
+    private fun JSONObject.textOrNull(key: String): String? = if (isNull(key)) null else getString(key)
+
+    override suspend fun sign(certificate: CertificateFile, request: SignRequest, to: OutputStream) {
+        val args = JSONObject().put("id", File(certificate.path).absolutePath).put("password", certificate.password)
+        request.reason?.let { args.put("reason", it) }
+        request.location?.let { args.put("location", it) }
+        request.place?.let { place ->
+            size(place.page)
+            val r = place.rect
+            args.put("page", place.page + 1)
+            args.put("rect", JSONArray(listOf(r.left, r.top, r.right, r.bottom).map { it.toDouble() }))
+            place.imagePath?.let { args.put("graphic", JSONObject().put("image", File(it).absolutePath)) }
+        }
+        call(commands) {
+            throughFile(to, ".pdf") {
+                try {
+                    tool("sign_document", args.put("out", it.path))
+                } catch (e: MobileException) {
+                    if (e.message.orEmpty().contains("password is incorrect")) throw WrongPassword()
+                    throw e
+                }
+            }
+            now = session.document(id)
+            unsaved = false
+        }
+    }
+
+    override suspend fun office(format: OfficeFormat, to: OutputStream) = call(commands) {
+        throughFile(to, "." + format.extension) { tool("doc_export_office", JSONObject().put("path", it.path)) }
+    }
+
+    override suspend fun text(to: OutputStream) = call(commands) {
+        throughFile(to, ".txt") { tool("doc_export_text", JSONObject().put("path", it.path)) }
+    }
+
+    override suspend fun reducedCopy(to: OutputStream): Boolean {
+        checkNotSigned()
+        return call(commands) {
+            var written = false
+            throughFile(to, ".pdf") { written = tool("doc_reduce", JSONObject().put("path", it.path)).getBoolean("written") }
+            written
+        }
     }
 
     override suspend fun page(page: Int): String = onPage(page) { session.pagePlainText(id, it) }

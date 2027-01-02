@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** [PdfEngine] on the Rust engine: one session for the app. [scratch] is the engine's own folder. */
 internal class RustPdfEngine(private val scratch: File) : PdfEngine {
@@ -55,4 +56,25 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
             }
             RustPdfDocument(session, info, scratch, commands, renders, closing)
         }
+
+    override suspend fun createCertificate(
+        file: CertificateFile,
+        name: String,
+        email: String?,
+        organization: String?,
+        years: Int,
+    ) = withContext(commands) {
+        require(name.isNotBlank()) { "A name is needed" }
+        require(file.password.length >= 8) { "The password needs 8 characters or more" }
+        val args = JSONObject().put("name", name).put("password", file.password).put("years", years)
+        args.put("path", File(file.path).absolutePath)
+        email?.let { args.put("email", it) }
+        organization?.let { args.put("organization", it) }
+        try {
+            session.execute("sign_id_create", args.toString())
+        } catch (e: MobileException) {
+            throw EngineFailed(e.message ?: "The certificate could not be made", e)
+        }
+        Unit
+    }
 }
