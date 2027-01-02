@@ -45,6 +45,9 @@ interface DocumentDao {
     @Query("SELECT * FROM file_passwords WHERE path = :path") suspend fun passwordByPath(path: String): FilePasswordRow?
     @Query("SELECT * FROM file_passwords WHERE hash = :hash LIMIT 1") suspend fun passwordByHash(hash: String): FilePasswordRow?
     @Query("SELECT * FROM file_passwords WHERE name = :name LIMIT 1") suspend fun passwordByName(name: String): FilePasswordRow?
+    /** Every remembered password: each is locked, so finding one value means reading them all. */
+    @Query("SELECT * FROM file_passwords") suspend fun filePasswords(): List<FilePasswordRow>
+    @Query("DELETE FROM file_passwords WHERE path = :path") suspend fun forgetPassword(path: String)
     @Query("SELECT * FROM reading_places WHERE path = :path") suspend fun place(path: String): PlaceRow?
     @Upsert suspend fun putPlace(row: PlaceRow)
 }

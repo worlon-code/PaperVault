@@ -26,11 +26,50 @@ class ContractsTest {
     }
 
     @Test
+    fun deletingAPasswordForgetsTheFilesThatUsedIt() = runTest {
+        val vault = FakeVault()
+        val one = (vault.add("one", "1") as SaveResult.Saved).id
+        vault.add("two", "2")
+        vault.remember("/a.pdf", "1")
+        vault.delete(one)
+        assertEquals(listOf("2"), vault.candidatesFor("/a.pdf"))
+    }
+
+    @Test
     fun importNeverOverwritesAName() = runTest {
         val vault = FakeVault()
         vault.add("Bank", "1")
         vault.import(PasswordEntry(0, "Bank"), "2")
         assertEquals(listOf("Bank", "Bank (2)"), vault.entries.first().map { it.name })
+    }
+
+    @Test
+    fun changingToAnotherEntrysPasswordIsRefused() = runTest {
+        val vault = FakeVault()
+        vault.add("one", "1")
+        val two = (vault.add("two", "2") as SaveResult.Saved).id
+        assertEquals(SaveResult.AlreadySaved("one"), vault.change(two, "1"))
+        assertEquals("2", vault.reveal(two))
+        assertEquals(emptyList<OldPassword>(), vault.history(two))
+    }
+
+    @Test
+    fun changingToTheSameValueKeepsNoOldOne() = runTest {
+        val vault = FakeVault()
+        val id = (vault.add("one", "1") as SaveResult.Saved).id
+        assertEquals(SaveResult.Saved(id), vault.change(id, "1"))
+        assertEquals(emptyList<OldPassword>(), vault.history(id))
+        assertEquals(SaveResult.Unavailable, vault.change(99, "3"))
+    }
+
+    @Test
+    fun anOldPasswordCanBeRestoredEvenWhenAnotherEntryHasIt() = runTest {
+        val vault = FakeVault()
+        val one = (vault.add("one", "1") as SaveResult.Saved).id
+        vault.change(one, "new")
+        vault.add("two", "1")
+        vault.restoreOld(one, vault.history(one).single().id)
+        assertEquals("1", vault.reveal(one))
     }
 
     @Test

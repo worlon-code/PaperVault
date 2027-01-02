@@ -31,15 +31,18 @@ class RoutesTest {
         opens("Scan", "Track 09 builds this.")
         opens("Word, Excel, PowerPoint", "Track 10 builds this.")
         opens("Notes and more", "Track 11 builds this.")
-        opens("Backup and restore", "Track 01 builds this.")
+        opens("Backup and restore", "File on this phone")
         opens("Welcome", "Track 03 builds this.")
     }
 
     @Test
     fun theBottomBarOpensEachTab() {
-        for ((tab, placeholder) in listOf("Library" to "Track 06 builds this.", "Passwords" to "Track 04 builds this.", "Settings" to "Track 03 builds this.")) {
+        // Passwords and Settings are real screens now: "No passwords yet" needs a clean install.
+        for ((tab, shown) in listOf("Library" to "Track 06 builds this.", "Passwords" to "No passwords yet", "Settings" to "Appearance")) {
             rule.onAllNodesWithText(tab).onFirst().performClick()
-            rule.onNodeWithText(placeholder).assertIsDisplayed()
+            // The password list is read from the database first, which Compose does not wait for.
+            rule.waitUntil(5_000) { rule.onAllNodesWithText(shown).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText(shown).assertIsDisplayed()
         }
     }
 }

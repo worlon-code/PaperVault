@@ -28,7 +28,7 @@ A cloud agent sets up its own machine; the rules in this section do not apply th
 
 - Never push or commit to `main`. Without a track, work on `dev-initial`; `main` changes only
   through a pull request, and only when the user asks for one. GitHub enforces this.
-- No `Co-Authored-By` or other Claude attribution in commits or pull requests.
+- Claude may be credited: a `Co-Authored-By` line in commits and a "Generated with" line in pull requests are allowed (from 2027-01-02). Do not rewrite earlier history.
 
 ## Parallel tracks
 

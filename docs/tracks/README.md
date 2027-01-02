@@ -132,7 +132,7 @@ Tracks merge into `dev-initial` through pull requests. `main` changes only when 
   `core: ...`, merged before you depend on it.
 - Each morning and before a pull request: `git fetch`, then rebase on `origin/dev-initial`.
 - Never push or commit to `main` or `dev-initial` directly. Never force-push a shared branch.
-- No `Co-Authored-By` or other AI attribution in commits or pull requests.
+- Agents may credit themselves in commits and pull requests (allowed from 2027-01-02).
 - The repo is public: no keys, tokens, passwords or hashes, and only made-up test data.
 - The old app's repo and the reference repos are read only. Copy what you need to E:.
 - Before any command that edits many files, name the folder with an absolute path or

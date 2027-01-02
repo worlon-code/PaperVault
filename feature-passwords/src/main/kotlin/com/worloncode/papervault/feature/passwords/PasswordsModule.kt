@@ -4,10 +4,10 @@ import android.content.Context
 import com.worloncode.papervault.core.data.AppDatabase
 import com.worloncode.papervault.core.model.PasswordVault
 import com.worloncode.papervault.core.model.SecretCipher
-import com.worloncode.papervault.core.model.fake.FakeVault
 
 object PasswordsModule {
-    /** Track 04: return the vault over [database] and [cipher]. Until then nothing is kept. */
+    /** The saved passwords, kept in [database] and locked by [cipher]. */
     @Suppress("UNUSED_PARAMETER")
-    fun vault(context: Context, database: AppDatabase, cipher: SecretCipher): PasswordVault = FakeVault()
+    fun vault(context: Context, database: AppDatabase, cipher: SecretCipher): PasswordVault =
+        RoomPasswordVault(database.passwords(), database.documents(), cipher)
 }

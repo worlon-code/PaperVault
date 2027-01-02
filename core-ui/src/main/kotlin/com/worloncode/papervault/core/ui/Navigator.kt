@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import com.worloncode.papervault.core.model.AppServices
@@ -25,7 +26,10 @@ sealed class Request(val route: String) {
     /** Track 00. Answered with an ArrayList of the file name and [SaveTarget.encode]; read it with [saveChoice]. */
     class PickSaveTarget(suggestedName: String) : Request("pickSaveTarget?name=${Uri.encode(suggestedName)}")
 
-    /** Track 04: after the saved passwords have failed. Answered with the password that opens it. */
+    /**
+     * Track 04: after the saved passwords have failed. Answered with the password that opens it, which
+     * is never saved: if Android ends the app before the caller has it, ask again.
+     */
     class UnlockFile(path: String) : Request("unlock?path=${Uri.encode(path)}")
 }
 
@@ -75,13 +79,18 @@ class Navigator(private val controller: NavHostController) {
     /** Called by the answering screen; pass null for "backed out". */
     fun answer(value: java.io.Serializable?) {
         if (leaving) return
-        controller.previousBackStackEntry?.savedStateHandle?.set(RESULT, value)
+        controller.previousBackStackEntry?.let { caller ->
+            // Whatever the unlock screen answers with is a password.
+            val secret = if (controller.currentDestination?.route == Route.Unlock) secretOf(caller) else null
+            leaveAnswer(caller.savedStateHandle, secret, value)
+        }
         back()
     }
 
     internal companion object {
         const val PENDING = "ask.pending"
         const val RESULT = "ask.result"
+        const val SECRET = "ask.secret"
     }
 }
 
@@ -95,7 +104,8 @@ fun <T> ResultEffect(entry: NavBackStackEntry, key: String, onResult: (T?) -> Un
             // Wait until the screen is fully back, so that onResult may navigate again.
             entry.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
             state.remove<String>(Navigator.PENDING)
-            latest(state.remove<T>(Navigator.RESULT))
+            @Suppress("UNCHECKED_CAST")
+            collectAnswer(state, secretOf(entry)) { latest(it as T?) }
         }
     }
 }
@@ -106,3 +116,5 @@ interface ServicesProvider {
 }
 
 val Context.services: AppServices get() = (applicationContext as ServicesProvider).services
+
+private fun secretOf(entry: NavBackStackEntry) = ViewModelProvider(entry)[SecretAnswer::class.java]

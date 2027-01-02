@@ -53,6 +53,20 @@ class NavigatorTest {
     }
 
     @Test
+    fun aPasswordReachesTheCallerWithoutBeingSaved() {
+        show()
+        compose.runOnIdle { navigator.ask(Request.UnlockFile("a.pdf"), "folder") }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            navigator.answer("hunter2")
+            val state = controller.currentBackStackEntry!!.savedStateHandle
+            assertEquals(false, state.keys().any { state.get<Any>(it) == "hunter2" })
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals("hunter2", got) }
+    }
+
+    @Test
     fun aSecondTapOnTheLeavingScreenDoesNothing() {
         show()
         compose.runOnIdle {
