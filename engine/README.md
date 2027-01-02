@@ -14,7 +14,10 @@ modules use the `PdfEngine` contract in `core-model`; none of them sees Rust.
 
 From Artefact (github.com/ArtefactApp/Artefact), commit `811c5516`, folder `engine/`; MIT OR
 Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE-Artefact`). Not copied: the OCR models and
-the icons' app code. Changed here: the package of the Kotlin bindings (`mobile/uniffi.toml`).
+the icons' app code. Changed here:
+
+- the package of the Kotlin bindings (`mobile/uniffi.toml`);
+- `mobile/src/lib.rs` reports a lock it cannot open as `UnsupportedLock`.
 
 ## What a build needs
 

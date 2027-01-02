@@ -62,6 +62,9 @@ pub enum MobileError {
     /// The password given doesn't open the document.
     #[error("the password is incorrect")]
     WrongPassword,
+    /// Locked in a way the engine cannot open (a certificate, an unknown handler).
+    #[error("this kind of lock cannot be opened")]
+    UnsupportedLock,
     /// A page could not be drawn.
     #[error("{0}")]
     Render(String),
@@ -1179,6 +1182,8 @@ fn open_error(e: ToolError) -> MobileError {
         MobileError::NeedsPassword
     } else if message == OpenError::WrongPassword.to_string() {
         MobileError::WrongPassword
+    } else if message.contains("unsupported security") || message.contains("encryption not supported") {
+        MobileError::UnsupportedLock
     } else {
         MobileError::Open(message)
     }

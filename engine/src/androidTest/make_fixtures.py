@@ -1,5 +1,8 @@
 """Writes the made-up test PDFs in assets/: a red square, plain and with the open password
-"open sesame" (RC4 128-bit, revision 3), so the engine is tested against a file it did not write."""
+"open sesame" (RC4 128-bit, revision 3), so the engine is tested against a file it did not write.
+
+Also in assets/, copied from the Flutter app's made-up test files: damaged/*.pdf (test/fixtures/damaged)
+and certificate-locked.pdf (test/fixtures/pubsec/aes256.pdf, written by pyHanko)."""
 import hashlib, pathlib
 
 PAD = bytes.fromhex("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A")
@@ -27,7 +30,7 @@ def md5(data):
 
 def pdf(password=None):
     ident, perms = md5(b"papervault fixture"), -4
-    content = b"1 0 0 rg 50 50 100 100 re f"
+    content = b"1 0 0 rg 50 50 100 100 re f BT /F1 12 Tf 0 0 0 rg 50 250 Td (Hello engine) Tj ET"
     encrypt = None
     if password:
         padded = (password.encode() + PAD)[:32]
@@ -46,7 +49,7 @@ def pdf(password=None):
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Contents 4 0 R >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Contents 4 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content),
     ] + ([encrypt] if encrypt else [])
     out, offsets = bytearray(b"%PDF-1.6\n"), []
