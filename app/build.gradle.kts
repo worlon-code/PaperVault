@@ -51,6 +51,7 @@ android {
 
 dependencies {
     implementation(project(":core-ui"))
+    debugImplementation(libs.androidx.fragment)
     implementation(project(":core-data"))
     implementation(project(":core-backup"))
     implementation(project(":engine"))
