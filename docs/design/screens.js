@@ -1309,7 +1309,7 @@ sheet Signatures
 row check|Signed by A. Rao|Not changed since signing
 row warn|Signed by B. Das|Changed after signing
 btn2 Close
-@F20|Lock for a person|Stage 3|certificate_unlock, pdf_pubsec
+@F20|Lock for a person|Parked|certificate_unlock, pdf_pubsec
 top back|Lock with certificate
 row key|recipient.cer|Only this person can open it|x
 btn2 Choose certificate

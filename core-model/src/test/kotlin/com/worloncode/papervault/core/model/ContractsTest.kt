@@ -53,6 +53,15 @@ class ContractsTest {
     }
 
     @Test
+    fun aFileNameCannotReachAnotherFolderAndKeepsItsKind() {
+        for (bad in listOf("", "  ", ".", "..", "a/b.pdf", "../x.pdf", "a\\b")) assertEquals(bad, false, isValidFileName(bad))
+        assertEquals(true, isValidFileName("Statement (2).pdf"))
+        assertEquals("Statement.pdf", keepExtension("Statement", "x.pdf"))
+        assertEquals("Statement.PDF", keepExtension("Statement.PDF", "x.pdf"))
+        assertEquals("notes", keepExtension("notes", "untitled"))
+    }
+
+    @Test
     fun secretsAreBlankedInLogs() {
         assertEquals("password=***, PIN: ***", redact("password=hunter2, PIN: 1234"))
         assertEquals("{\"password\":***}", redact("{\"password\":\"a b, c\"}"))

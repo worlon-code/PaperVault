@@ -242,7 +242,7 @@ Made from `screens.js`. "From" is the Flutter screen, approved drawing or projec
 | F17 | Certificate password | Stage 3 | certificate_dialogs |
 | F18 | Where to show it | Stage 3 | certificate_dialogs, Artefact DigitalSign |
 | F19 | Signature check | Stage 3 | viewer_certificate, pdf_signature_check |
-| F20 | Lock for a person | Stage 3 | certificate_unlock, pdf_pubsec |
+| F20 | Lock for a person | Parked (issue 5) | certificate_unlock, pdf_pubsec |
 | F21 | Open a certificate-locked file | Stage 3 | certificate_unlock |
 | F22 | Fill form fields | Stage 3 | PdfFormFillDialog |
 | F23 | Tap to fill boxes | Stage 3 | viewer_tap_fill, FieldBoxOverlay |
