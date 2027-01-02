@@ -89,14 +89,14 @@ def docx(path):
         "[Content_Types].xml": types([("word/document.xml", "wordprocessingml.document.main"),
                                       ("word/styles.xml", "wordprocessingml.styles")]),
         "_rels/.rels": rels(("officeDocument", "word/document.xml")),
-        "word/_rels/document.xml.rels": rels(("styles", "styles.xml")),
+        "word/_rels/document.xml.rels": rels(("styles", "styles.xml"), ("customXml", "../customXml/item1.xml")),
         "word/styles.xml": f'<w:styles {w}><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>'
                            '<w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>',
         "word/document.xml": f"<w:document {w}><w:body>"
                              + para("Heading", '<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>')
                              + para("The first paragraph")
                              + para("ends here") + "</w:body></w:document>",
-        "custom/keep.xml": "<keep>not to be touched</keep>",
+        "customXml/item1.xml": "<keep>not to be touched</keep>",
     })
 
 def xlsx(path):
