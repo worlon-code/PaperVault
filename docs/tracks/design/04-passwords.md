@@ -69,7 +69,7 @@ answering screen `unlock?path={path}`.
 | Screen | Built as |
 |---|---|
 | C01 | search by name or tag; chips All, Favorites, then each tag; rows with star and a menu button; Add |
-| C02 | empty state with "Add password" |
+| C02 | empty state with "Add password". The approved line "Tap + to add a password" is left out: the screen has no + button |
 | C03, C04, C18 | add sheet; "A password with this key name is already saved." and "This password is already saved as ..." dialogs |
 | C05 | hidden value, favourite in the top bar, tags, history with restore; Show and Copy when the identity check exists |
 | C06 to C09 | menu sheet, rename, delete and restore-old dialogs |
@@ -158,7 +158,7 @@ All under `feature-passwords/src/`; `passwords/` is `main/kotlin/com/worloncode/
 - create `passwords/RoomPasswordVault.kt` (with `UnlockVault`), `passwords/Forms.kt` (list
   filtering and form checks), `passwords/UnlockFlow.kt`, `passwords/UnlockScreen.kt`,
   `passwords/ListScreen.kt`, `passwords/DetailScreen.kt`, `passwords/Parts.kt` (secret field,
-  dialog, rows), `main/res/drawable/ic_eye.xml`, `ic_star.xml`
+  dialog, rows), `main/res/drawable/passwords_eye.xml`, `passwords_star.xml`, `passwords_lock.xml`, `passwords_undo.xml` (prefixed, as are the strings, because modules' resources are merged)
 - create `test/kotlin/.../passwords/`: `Fakes.kt`, `RoomPasswordVaultTest.kt`, `FormsTest.kt`,
   `UnlockFlowTest.kt`
 
@@ -173,6 +173,9 @@ None added. `feature-passwords` already has `core-ui`, `core-data` and JUnit.
 3. Manager screens. Checkpoint: `test lintDebug assembleDebug`.
 
 ## Not checked
+
+`app/src/androidTest/.../RoutesTest.kt` still expects the placeholder on the Passwords tab. It is
+outside this track's folder and CI does not run it.
 
 No emulator in this work: no screen is compared with its picture, and the Keystore, Room on a
 device and the keyboard behaviour need a device check.

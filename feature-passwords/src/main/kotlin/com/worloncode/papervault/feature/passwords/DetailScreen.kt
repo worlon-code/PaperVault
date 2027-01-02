@@ -1,0 +1,173 @@
+package com.worloncode.papervault.feature.passwords
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.PersistableBundle
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.worloncode.papervault.core.design.Candy
+import com.worloncode.papervault.core.design.Capsule
+import com.worloncode.papervault.core.design.GlassCircle
+import com.worloncode.papervault.core.design.GlassSurface
+import com.worloncode.papervault.core.design.PrimaryButton
+import com.worloncode.papervault.core.design.SecondaryButton
+import com.worloncode.papervault.core.design.Vault
+import com.worloncode.papervault.core.model.OldPassword
+import com.worloncode.papervault.core.model.PasswordVault
+import com.worloncode.papervault.core.ui.LoadingRows
+import com.worloncode.papervault.core.ui.Messages
+import com.worloncode.papervault.core.ui.Navigator
+import com.worloncode.papervault.core.ui.Page
+import com.worloncode.papervault.core.ui.R as CoreR
+import com.worloncode.papervault.core.ui.RowShape
+import com.worloncode.papervault.core.ui.services
+import kotlinx.coroutines.launch
+
+internal const val ITEM_ROUTE = "passwords/item"
+
+/**
+ * Showing or copying a saved password needs the identity check, which track 03 builds. Until then
+ * the check always says no, so those buttons are not drawn. Set to true when it is built.
+ */
+internal const val IDENTITY_CHECK_READY = false
+
+/** Asks the identity check, then puts the password on the clipboard, marked as sensitive. */
+@Composable
+internal fun rememberCopy(vault: PasswordVault): (Long, Long?) -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val reason = stringResource(R.string.passwords_reveal_reason)
+    val copied = stringResource(R.string.passwords_copied)
+    return { id, oldId ->
+        scope.launch {
+            if (context.services.identity.confirm(reason, askSecurityQuestion = true)) {
+                vault.reveal(id, oldId)?.let {
+                    copy(context, it)
+                    Messages.show(copied)
+                }
+            }
+        }
+        Unit
+    }
+}
+
+private fun copy(context: Context, value: String) {
+    val clip = ClipData.newPlainText("", value)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+}
+
+/** C05 and C09. */
+@Composable
+internal fun DetailScreen(id: Long, navigator: Navigator, vault: PasswordVault) {
+    val loaded by vault.entries.collectAsState(initial = null)
+    val entry = loaded?.firstOrNull { it.id == id }
+    var history by remember { mutableStateOf(emptyList<OldPassword>()) }
+    var version by remember { mutableIntStateOf(0) }
+    var restoring by rememberSaveable { mutableStateOf<Long?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(id, version) { history = vault.history(id) }
+    // Deleted while open: nothing is left to show.
+    LaunchedEffect(loaded != null, entry == null) { if (loaded != null && entry == null) navigator.back() }
+
+    Page(
+        entry?.name ?: stringResource(R.string.passwords_title),
+        onBack = navigator::back,
+        actions = {
+            if (entry != null) {
+                GlassCircle(
+                    painterResource(R.drawable.passwords_star),
+                    stringResource(if (entry.favorite) R.string.passwords_remove_favorite else R.string.passwords_add_favorite),
+                    tint = if (entry.favorite) Candy.Tangerine else null,
+                ) { scope.launch { vault.setFavorite(id, !entry.favorite) } }
+            }
+        },
+    ) {
+        if (entry == null) {
+            LoadingRows(2)
+            return@Page
+        }
+        var shown by remember { mutableStateOf<String?>(null) }
+        GlassSurface(RowShape, Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                Text(stringResource(R.string.passwords_password), style = Vault.type.caption, color = Vault.colors.inkSoft)
+                val hidden = stringResource(if (entry.readable) R.string.passwords_hidden else R.string.passwords_unreadable_row)
+                Text(shown ?: hidden, style = Vault.type.body, color = Vault.colors.ink)
+            }
+        }
+        if (IDENTITY_CHECK_READY && entry.readable) {
+            val context = LocalContext.current
+            val reason = stringResource(R.string.passwords_reveal_reason)
+            val copy = rememberCopy(vault)
+            PrimaryButton(stringResource(R.string.passwords_copy)) { copy(id, null) }
+            SecondaryButton(stringResource(if (shown == null) R.string.passwords_show else R.string.passwords_hide)) {
+                if (shown != null) shown = null
+                else scope.launch {
+                    if (context.services.identity.confirm(reason, askSecurityQuestion = true)) shown = vault.reveal(id)
+                }
+            }
+        }
+        if (entry.tags.isNotEmpty()) {
+            Section(stringResource(R.string.passwords_section_tags))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                entry.tags.forEach { tag ->
+                    GlassSurface(Capsule) {
+                        Text(tag, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = Vault.type.label, color = Vault.colors.ink)
+                    }
+                }
+            }
+        }
+        if (history.isNotEmpty()) {
+            Section(stringResource(R.string.passwords_history))
+            val copy = rememberCopy(vault)
+            history.forEach { old ->
+                ItemRow(
+                    stringResource(R.string.passwords_dots),
+                    stringResource(R.string.passwords_changed, dayOf(old.changedAt)),
+                    onClick = { restoring = old.id },
+                ) {
+                    if (IDENTITY_CHECK_READY) {
+                        RowButton(CoreR.drawable.ic_copy, stringResource(R.string.passwords_copy_old)) { copy(id, old.id) }
+                    }
+                    RowButton(R.drawable.passwords_undo, stringResource(R.string.passwords_restore_old)) { restoring = old.id }
+                }
+            }
+        }
+    }
+
+    history.firstOrNull { it.id == restoring }?.let { old ->
+        PasswordDialog(stringResource(R.string.passwords_restore_title), { restoring = null }) {
+            DialogText(stringResource(R.string.passwords_restore_text, dayOf(old.changedAt)))
+            SecondaryButton(stringResource(R.string.passwords_cancel)) { restoring = null }
+            PrimaryButton(stringResource(R.string.passwords_restore)) {
+                restoring = null
+                scope.launch {
+                    vault.restoreOld(id, old.id)
+                    version++
+                }
+            }
+        }
+    }
+}
