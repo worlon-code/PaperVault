@@ -17,6 +17,15 @@ interface PdfEditor {
     /** Inserts the pages of the PDF at [path], all of them or [pages]. It must not be locked. */
     suspend fun insertFrom(path: String, before: Int, pages: List<Int>? = null)
 
+    /** Cuts the shown part of [pages] in by these many points from each side. Nothing is removed. */
+    suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float)
+
+    /**
+     * Writes [pages] as a new PDF, leaving this one as it is. The copy has no lock, so a
+     * password-locked file is refused with [NotAllowed] unless [allowUnlocked]: warn first.
+     */
+    suspend fun extract(pages: kotlin.collections.List<Int>, to: java.io.OutputStream, allowUnlocked: Boolean = false)
+
     /** False when there is nothing to take back. */
     suspend fun undo(): Boolean
 

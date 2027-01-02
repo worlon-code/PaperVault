@@ -25,6 +25,10 @@ import com.worloncode.papervault.core.model.engine.PageLink
 import com.worloncode.papervault.core.model.engine.PageRect
 import com.worloncode.papervault.core.model.engine.PageSize
 import com.worloncode.papervault.core.model.engine.PdfAttachment
+import com.worloncode.papervault.core.model.engine.PdfContent
+import com.worloncode.papervault.core.model.engine.PdfLinks
+import com.worloncode.papervault.core.model.engine.PdfMarks
+import com.worloncode.papervault.core.model.engine.TextRecognizer
 import com.worloncode.papervault.core.model.engine.PdfComment
 import com.worloncode.papervault.core.model.engine.PdfDocument
 import com.worloncode.papervault.core.model.engine.PdfInfo
@@ -94,6 +98,17 @@ internal class RustPdfDocument(
     override val redactor: PdfRedactor get() = this
     override val signing: PdfSigning get() = this
     override val export: PdfExport get() = this
+
+    // Contracts first (#24): the engine behind these follows in the track's next pull request.
+    override val marks: PdfMarks get() = notBuilt()
+    override val content: PdfContent get() = notBuilt()
+    override val links: PdfLinks get() = notBuilt()
+
+    override suspend fun addTextLayer(recognizer: TextRecognizer): Int = notBuilt()
+
+    override suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float): Unit = notBuilt()
+
+    override suspend fun extract(pages: List<Int>, to: OutputStream, allowUnlocked: Boolean): Unit = notBuilt()
 
     override fun size(page: Int): PageSize = now.pages[page].let { PageSize(it.width, it.height) }
 
@@ -445,3 +460,5 @@ internal class RustPdfDocument(
     }
 
 }
+
+private fun notBuilt(): Nothing = throw UnsupportedOperationException("Not built yet (#24)")
