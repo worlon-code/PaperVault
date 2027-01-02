@@ -33,21 +33,33 @@ Not built, on purpose:
 - Values and tags are stored only as `SecretCipher` output. Tags are joined with a line break
   before locking (a tag cannot hold one: the field is a single line split at commas).
 - Nothing is logged. No value appears in an exception message or a `toString`.
-- Writes run one at a time (a mutex), so that "name taken" and "already saved" cannot race.
-- `add`: a used name answers `NameTaken`; then a value equal to a readable saved one answers
-  `AlreadySaved(name)`; if the cipher throws, `Unavailable` and nothing is written.
+- Writes to the vault run one at a time (a mutex), so that "name taken" and "already saved"
+  cannot race.
+- `add`: a used name (exact match, case kept) answers `NameTaken`; then a value equal to a
+  readable saved one answers `AlreadySaved(name)`.
 - `import`: keeps name, date, favourite and tags. A used name becomes `name (2)`, `name (3)`...
   Nothing is overwritten. Which entries to bring in is track 01's review screen.
 - `rename`: another row's name answers `NameTaken`.
-- `change` and `restoreOld`: the value being replaced goes to history; only the newest five are
-  kept. Changing to the same value writes nothing. `change` answers `AlreadySaved` if another row
-  holds the value. `restoreOld` does not (the person chose that exact version).
+- `change` answers `AlreadySaved` if another row holds the value, and writes nothing for the same
+  value. `change` and `restoreOld` write in this order: the current value into history, then the
+  new one into the row, then old history beyond the newest five is removed. A stop between two
+  steps can leave an extra history row and never loses a value, so no transaction is needed.
+  `restoreOld` of a version that cannot be read does nothing. The restored version stays in
+  history, as in the Flutter app.
+- If the cipher cannot lock (`add`, `import`, `change`), the answer is `Unavailable` and nothing
+  is written. `remember` never throws: a failure there must not undo an unlock.
 - `readable` is false when the cipher cannot read the row. Such a row is never a candidate.
 - `remember(file, password)`: one row per path in `file_passwords`, with the file's name and
-  SHA-256. If the file cannot be read, the hash is left empty.
+  SHA-256 (`null` if the file cannot be read).
 - `candidatesFor(file, given)`: this file's remembered password (looked up by path, then content
   hash, then name), then `given`, then favourites, then every other one; empty ones and repeats
-  left out (`passwordOrder` in `core-model`). The file is hashed only when the path is unknown.
+  left out (`passwordOrder` in `core-model`). The file is hashed only when the path is unknown;
+  with no hash, the hash lookup is skipped.
+
+The unlock screen needs names and single values to *use*, not to show. `RoomPasswordVault` also
+implements an interface internal to this module, `UnlockVault`: `tries(file)` (each candidate
+with the saved name that holds it, if any) and `useValue(id)`. Neither puts a value on screen or
+on the clipboard, so neither asks `IdentityGate`; `reveal` stays the only way to see one.
 
 ## Screens
 
@@ -58,39 +70,47 @@ answering screen `unlock?path={path}`.
 |---|---|
 | C01 | search by name or tag; chips All, Favorites, then each tag; rows with star and a menu button; Add |
 | C02 | empty state with "Add password" |
-| C03, C04, C18 | add sheet; "A password with this key name is already saved." and "This password is already saved as ..." dialogs; "Passwords do not match" under the field |
+| C03, C04, C18 | add sheet; "A password with this key name is already saved." and "This password is already saved as ..." dialogs |
 | C05 | hidden value, favourite in the top bar, tags, history with restore; Show and Copy when the identity check exists |
 | C06 to C09 | menu sheet, rename, delete and restore-old dialogs |
 | C15, C16 | drawn by track 03 inside `IdentityGate.confirm(reason, askSecurityQuestion = true)` |
 | C17 | when any row is unreadable: a warning with the count above the list, and those rows say they cannot be read. Saving stays on; the approved "Saving is off until you restore" needs restore, which does not exist yet, and blocking saves with no way back would leave the vault unusable |
-| E24 | tries every candidate, showing "n of total" |
-| E16 | typed password, "Save this password" and "Name it", "Choose a saved password" |
+| E24 | "n of total", with "Choose a saved password", which stops trying and shows C11 |
+| E16 | shown when every candidate failed: password, "Save this password", "Name it", "Open". No "Choose a saved password": each one has just been tried, so picking one could not work |
 | C11 | saved passwords by name and date, "Enter a new password", "Cancel" |
-| C12, E26 | password sheet; a wrong one says "That password does not open this file" |
-| C13 | typed password already saved: use it, or change what was typed |
+| C12, E26 | the same form as a sheet over C11, with "Back to saved passwords"; a wrong one says "That password does not open this file" |
+| C13 | the typed password is already saved (possible when trying was stopped): use it, or change what was typed |
 
-Sheets and dialogs are not drawn while the app is locked, as `VaultSheet` already does.
-Secret fields are masked, with autocorrect off and a password keyboard. A typed secret lives in a
-`ViewModel`, never in saved instance state.
+The add form refuses: a blank name, an empty password, and two passwords that differ
+("Passwords do not match"). Names and tags are trimmed; blank and repeated tags are dropped;
+a saved password is kept exactly as typed.
+
+`VaultField` cannot mask, so the module has its own `SecretField` (masked, eye button,
+autocorrect off, password keyboard). Its dialogs, like `VaultSheet`, are not drawn while the app
+is locked. A typed secret lives in a `ViewModel`, not in saved instance state.
 
 ## The unlock screen
 
 A caller that gets `NeedsPassword` asks `Request.UnlockFile(path)` and gets back a password
 that opens the file, or null if the person backed out. The screen:
 
-1. Tries `candidatesFor(path)` in order with `PdfEngine.open(path, candidate)`, closing each
-   document at once. A caller may already have tried them; trying again is harmless, and it
-   means a caller that only asks still follows the rule.
+1. Tries each candidate in order with `PdfEngine.open(path, candidate)`, closing each document
+   at once. A caller may already have tried them; doing it again costs time on a large vault,
+   and means a caller that only asks still follows the rule. Back cancels it
+   (`CancellationException` is passed on, never caught).
 2. On the first that opens: `remember`, show `Unlocked with "name"` when it is a saved one,
    answer.
-3. If none opens: E16. With nothing saved, E16 leaves out "Your saved passwords did not open it"
-   and "Choose a saved password".
-4. A typed password (trimmed, as the Flutter app does) is saved only after it opens the file.
-   With "Save this password" on, a name is required. A used name is said and the screen stays;
-   a value already saved shows C13; an unusable phone key says it could not be saved and opens
-   the file anyway.
-5. `WrongPassword` or `NeedsPassword` means wrong password. Any other failure (damaged file,
-   certificate lock, no engine) says the file could not be opened and offers only Back.
+3. If none opens: E16. With nothing saved, E16 leaves out "Your saved passwords did not open it".
+4. A typed password is tried exactly as typed, then without leading and trailing spaces if that
+   differs (the Flutter app trims, and spaces can be part of a PDF password). It is saved only
+   after it opens the file. With "Save this password" on, a name is required. A used name is
+   said and the screen stays; a value already saved shows C13; an unusable phone key says it
+   could not be saved and opens the file anyway.
+5. Whatever opened the file is remembered for that file, also with "Save this password" off, as
+   the behaviour rules say ("A password that opened a file is remembered for it"). The switch is
+   only about the saved list.
+6. `WrongPassword` or `NeedsPassword` means wrong password. Any other failure (damaged file,
+   certificate lock, no engine) stops, says the file could not be opened and offers only Back.
 
 The order and state changes are in a plain class, `UnlockFlow`, which takes "does this open the
 file" as a function, so that it is tested without the engine. The `ViewModel` only holds it.
@@ -113,14 +133,44 @@ Fake DAOs and a fake cipher in the test source set.
 - `UnlockFlow`: auto-open, all fail, wrong typed password is not saved, name taken, already
   saved, other failure
 
+## Alternatives considered
+
+- **Answer the caller with "opened" and let it call `candidatesFor`**, so that no password passes
+  through navigation. Rejected: `Route.Unlock` already promises the password.
+- **Transactions for history.** `core-data` offers no transaction call for these DAOs; the write
+  order above makes one unnecessary.
+- **Matching files by path only.** Simpler, but a renamed or moved file would be asked for again.
+
+## Risks
+
+- `Navigator.answer` puts the answered password in the caller's `savedStateHandle` until the
+  caller reads it, so Android can hold it in the saved state bundle for that moment. This is
+  track 00's contract; raised as an issue.
+- Deleting a saved password leaves the copy remembered for a file (see Data).
+- `FakeVault`, which other tracks test against, does not answer `AlreadySaved` from `change`.
+- Hashing a very large file delays the first try and the answer by a moment.
+
+## Files
+
+All under `feature-passwords/src/`; `passwords/` is `main/kotlin/com/worloncode/papervault/feature/passwords/`.
+
+- modify `passwords/PasswordsModule.kt`, `passwords/PasswordsGraph.kt`, `main/res/values/strings.xml`
+- create `passwords/RoomPasswordVault.kt` (with `UnlockVault`), `passwords/Forms.kt` (list
+  filtering and form checks), `passwords/UnlockFlow.kt`, `passwords/UnlockScreen.kt`,
+  `passwords/ListScreen.kt`, `passwords/DetailScreen.kt`, `passwords/Parts.kt` (secret field,
+  dialog, rows), `main/res/drawable/ic_eye.xml`, `ic_star.xml`
+- create `test/kotlin/.../passwords/`: `Fakes.kt`, `RoomPasswordVaultTest.kt`, `FormsTest.kt`,
+  `UnlockFlowTest.kt`
+
 ## Dependencies
 
 None added. `feature-passwords` already has `core-ui`, `core-data` and JUnit.
 
 ## Order
 
-Vault and its tests first (other tracks call it), then the unlock screen, then the manager
-screens.
+1. Vault and its tests (other tracks call it). Checkpoint: `:feature-passwords:test` passes.
+2. `UnlockFlow`, its tests, and the unlock screen. Same checkpoint.
+3. Manager screens. Checkpoint: `test lintDebug assembleDebug`.
 
 ## Not checked
 
