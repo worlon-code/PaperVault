@@ -1,6 +1,6 @@
 # Plan: app lock and identity check (track 03, first part)
 
-Status: design, not yet reviewed.
+Status: design, in EGM review.
 
 ## Why
 
@@ -20,14 +20,16 @@ says "No app lock set" (issue 22).
 
 A03 belongs to track 01 and exists already; A02 leads to it.
 
-Not in this part, each to become an issue labelled `track-03` unless one already covers it:
+Not in this part. A04, A16 and A05 get their own issues labelled `track-03`:
 
 - **A04** (file access): the permission is declared on `feat/05-files`, not yet in `dev-initial`.
 - **A16** (notifications): the app posts no notification yet, so the screen would claim what the
   app does not do.
 - **A05** (what's new): there is no release yet; it comes with the update screens.
 - **The other settings screens** (J02, J12 to J32 except J28) are the second part of this track,
-  with their own design. The developer password (J15) needs a decision from the user first.
+  with their own design. Decided by the user: the developer password is a salted slow hash put
+  into the release build from a GitHub secret and never committed; without it developer mode stays
+  off; developer tools also require the identity check.
 - **Show and Copy** (issue 28) is a change in `feature-passwords`, made after this is merged.
 
 Rules: `docs/plans/behaviour-rules.md` (Lock and privacy), `docs/tracks/03-lock-settings.md`.
@@ -36,8 +38,10 @@ Old app, for behaviour: `lib/features/authentication/`, `lib/services/security_q
 
 ## Modules and pull requests
 
-`core:` pull request, small, opened first. I may not merge it, so `feat/03-lock` merges the core
-branch into itself and the feature pull request names it as a dependency.
+A small `core:` pull request of its own, opened first. I may not merge it, so `feat/03-lock`
+merges the core branch into itself and the feature pull request names it as a dependency. It holds
+empty stand-ins in `feature-lock` for what the app hosts (A01, A02, the A10 dialog), so it builds
+and behaves as today without the rest.
 
 | Module | Change |
 |---|---|
@@ -101,7 +105,7 @@ One limiter for PIN and answer, everywhere: unlock, change, remove, identity che
 saved before the screen answers, so killing the app does not reset it.
 
 - After 5 wrong tries, wait 30 seconds (A15). Each later run of 5 doubles the wait, up to 15
-  minutes. **The doubling is my addition**; the rules only propose a wait.
+  minutes.
 - A right PIN, right answer or recognised fingerprint resets the count.
 - After a reboot, a wait still pending starts again in full.
 - A12 shows the tries left. No PIN recovery exists, as in the old app.
@@ -138,9 +142,11 @@ and verified before the old one is replaced.
 ### Identity check (`confirm(reason, askSecurityQuestion)`)
 
 1. **Who:** the fingerprint or face if the phone has one enrolled (C15, system prompt over it). Else
-   the app PIN if one is set. Else nothing to check, as in the old app.
-2. **If `askSecurityQuestion`:** C16. If no question is set yet, A09 sets it up first, guarded like
-   a change (below), and C16 then follows.
+   the app PIN if one is set.
+2. **Security question:** C16, if `askSecurityQuestion` is true, **or if step 1 had nothing to
+   check** (decided by the user: Drive backups are then guarded by the answer too; the old app asked
+   nothing). If no question is set yet, A09 sets it up first, guarded like a change (below), and C16
+   then follows.
 
 - It returns true only when every step passed. Cancel, Back, the app locking, the screen going away
   for good, or the caller being cancelled give false.
@@ -188,8 +194,9 @@ A new activity added by another track would not be covered. Only `MainActivity` 
 - A 4-digit PIN is guarded by the wait and the Keystore key, not by its length.
 - Fingerprint results are not bound to a Keystore key: weak biometrics (face) cannot be.
 - The lock guards the screens. It does not encrypt the documents.
-- On a phone with no fingerprint and no app PIN, the identity check for Drive backups passes, and
-  for saved passwords only the security question stands.
+- On a phone with no fingerprint and no app PIN, only the security answer stands, for saved
+  passwords and for Drive backups. If the phone also has no screen lock, whoever holds it first can
+  set the question.
 
 ## Tests
 
@@ -200,7 +207,7 @@ JVM, in `feature-lock`, written first:
 - Limiter: 5 tries, 30 seconds, doubling and cap; survives a rebuild from storage; reboot.
 - Lock: cold start; under and over the time; exemption used once and expiring after 30 seconds;
   no protection never locks.
-- Identity: each path above; cancel; second caller; lock during a request; first set-up.
+- Identity: each path above, including no fingerprint and no PIN with `askSecurityQuestion` false; cancel; second caller; lock during a request; first set-up.
 
 `feature-settings`: J01 texts for none, fingerprint, PIN, both.
 
