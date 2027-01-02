@@ -31,7 +31,7 @@ class RoutesTest {
         opens("Scan", "Track 09 builds this.")
         opens("Word, Excel, PowerPoint", "Track 10 builds this.")
         opens("Notes and more", "Track 11 builds this.")
-        opens("Backup and restore", "Track 01 builds this.")
+        opens("Backup and restore", "File on this phone")
         opens("Welcome", "Track 03 builds this.")
     }
 
