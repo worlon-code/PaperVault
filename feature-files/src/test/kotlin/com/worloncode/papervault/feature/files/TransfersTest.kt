@@ -1,0 +1,97 @@
+package com.worloncode.papervault.feature.files
+
+import com.worloncode.papervault.core.model.Conflict
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class TransfersTest {
+    @get:Rule val temp = TemporaryFolder()
+    private val day = 86400000L
+
+    @Test fun expiresFromMoveNotFileDateOrForwardClockChange() = runBlocking {
+        val root = temp.newFolder("phone")
+        val private = temp.newFolder("private")
+        var now = Tick(7, 1000, 1000)
+        val clock = BinClock { now }
+        val store = DeviceFiles(listOf(root), private, clock)
+        val old = File(root, "old.pdf").apply { writeText("example") }
+        assertTrue(old.setLastModified(1))
+        store.delete(listOf(old.path)).collect()
+        assertFalse(old.exists())
+        now = now.copy(wall = now.wall + 365 * day)
+        assertEquals(1, store.recycled().size)
+        now = now.copy(elapsed = 1000 + 30 * day - 1)
+        assertEquals(1, DeviceFiles(listOf(root), private, clock).recycled().size)
+        now = now.copy(elapsed = 1000 + 30 * day)
+        assertTrue(store.recycled().isEmpty())
+    }
+
+    @Test fun rebootDoesNotCauseEarlyExpiry() = runBlocking {
+        val root = temp.newFolder("phone")
+        val private = temp.newFolder("private")
+        var now = Tick(7, 1000, 1000)
+        val store = DeviceFiles(listOf(root), private, BinClock { now })
+        val file = File(root, "file").apply { writeText("sample") }
+        store.delete(listOf(file.path)).collect()
+        now = now.copy(elapsed = 1000 + 10 * day)
+        assertEquals(1, store.recycled().size)
+        now = Tick(8, 500, 900 * day)
+        assertEquals(1, store.recycled().size)
+        now = now.copy(elapsed = 500 + 20 * day - 1)
+        assertEquals(1, store.recycled().size)
+        now = now.copy(elapsed = 500 + 20 * day)
+        assertTrue(store.recycled().isEmpty())
+    }
+
+    @Test fun separateRecycledCopiesRestoreIndependently() = runBlocking {
+        val root = temp.newFolder("phone")
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"))
+        val file = File(root, "file.txt")
+        for (text in listOf("one", "two")) {
+            file.writeText(text)
+            store.delete(listOf(file.path)).collect()
+        }
+        val entries = store.recycled()
+        assertEquals(2, entries.size)
+        assertNotEquals(entries.first().path, entries.last().path)
+        store.restore(entries.map { it.path }) { Conflict.KeepBoth }.collect()
+        assertEquals(setOf("one", "two"), root.listFiles()!!.filter { it.isFile }.map { it.readText() }.toSet())
+    }
+
+    @Test fun copyMoveAndRename() = runBlocking {
+        val root = temp.newFolder("phone")
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"))
+        val target = File(root, "out").apply { mkdir() }
+        val file = File(root, "file.txt").apply { writeText("demo") }
+        store.copy(listOf(file.path), target.path) { Conflict.KeepBoth }.collect()
+        assertEquals("demo", File(target, file.name).readText())
+        store.move(listOf(file.path), target.path) { Conflict.KeepBoth }.collect()
+        assertFalse(file.exists())
+        val renamed = store.rename(File(target, "file (2).txt").path, "test.txt")
+        assertEquals("demo", File(renamed.path).readText())
+        assertTrue(runCatching { store.copy(listOf(target.path), target.path) { Conflict.Replace }.collect() }.isFailure)
+    }
+
+    @Test fun cancelDuringCopyPreservesBothSides() = runBlocking {
+        val root = temp.newFolder("phone")
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"))
+        val target = File(root, "out").apply { mkdir() }
+        val source = File(root, "file").apply { writeBytes(ByteArray(200000)) }
+        val previous = File(target, "file").apply { writeText("keep") }
+        val task = launch {
+            store.transfers.transfer(listOf(source.path), target.path, false, { Conflict.Replace }) {
+                cancel()
+            }.collect()
+        }
+        task.join()
+        assertTrue(task.isCancelled)
+        assertEquals("keep", previous.readText())
+        assertEquals(200000L, source.length())
+        assertEquals(1, target.listFiles()!!.size)
+    }
+}

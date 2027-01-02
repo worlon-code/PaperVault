@@ -56,7 +56,14 @@ copies. A failed removal reports both locations and offers no destructive Undo.
 Undo checks the moved entry and the original name before moving it back. Recycle
 uses a unique location on the same volume and records the original path and date.
 Restore uses the same collision rules. Confirm permanent deletion and emptying the
-bin in the app. Show the 30-day retention period. After 30 days offer confirmed removal. Never purge automatically.
+bin in the app. N35 automatically removes expired entries without a second confirmation. Count 30 days
+from the completed move, independent of file dates and wall-clock changes. Store the
+boot count, monotonic elapsed time and accrued age in the private record. On each
+store startup, bin refresh and remount add elapsedRealtime differences only within
+the same boot. On reboot preserve the last accrued age and start a new interval.
+Unobserved time across boots can delay expiry. Missing or inconsistent timing data
+must never cause early removal. Test old timestamps, a forward clock jump, restart
+and the exact expiry boundary with synthetic files.
 A missing volume keeps its entries until it returns. Before recycling, write a
 private pending record with the original path, volume, date and unique bin path.
 A restart or remount reconciles the record against the actual locations. For

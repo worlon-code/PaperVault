@@ -1,22 +1,30 @@
 package com.worloncode.papervault.feature.files
 
 import android.content.Context
-import com.worloncode.papervault.core.model.Conflict
-import com.worloncode.papervault.core.model.FileStore
-import com.worloncode.papervault.core.model.LibraryStore
-import com.worloncode.papervault.core.model.SaveService
-import com.worloncode.papervault.core.model.SaveTarget
-import com.worloncode.papervault.core.model.fake.EmptyFiles
+import android.os.Environment
+import android.os.SystemClock
+import android.os.storage.StorageManager
+import android.provider.Settings
+import com.worloncode.papervault.core.model.*
 
 object FilesModule {
-    /** Track 05: return the real file store. */
-    @Suppress("UNUSED_PARAMETER")
-    fun store(context: Context): FileStore = EmptyFiles()
-
-    /** Track 05: save to a phone folder or into the library. */
-    @Suppress("UNUSED_PARAMETER")
-    fun saver(context: Context, files: FileStore, library: LibraryStore): SaveService = object : SaveService {
-        override suspend fun save(name: String, target: SaveTarget, conflict: Conflict, content: suspend (java.io.OutputStream) -> Unit): String? =
-            throw UnsupportedOperationException("Saving is not built yet")
+    internal fun roots(context: Context): List<java.io.File> {
+        val primary = Environment.getExternalStorageDirectory()
+        val secondary = context.getSystemService(StorageManager::class.java).storageVolumes.mapNotNull {
+            if (it.isPrimary || it.state != Environment.MEDIA_MOUNTED) null
+            else if (android.os.Build.VERSION.SDK_INT >= 30) it.directory
+            else it.uuid?.let { id -> java.io.File("/storage", id) }
+        }
+        return listOf(primary) + secondary
     }
+
+    fun store(context: Context): FileStore {
+        val app = context.applicationContext
+        return DeviceFiles(roots(app), app.filesDir, BinClock {
+            Tick(Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, -1), SystemClock.elapsedRealtime())
+        })
+    }
+
+    fun saver(context: Context, files: FileStore, library: LibraryStore): SaveService =
+        FileSaver(files as DeviceFiles, library)
 }
