@@ -151,7 +151,7 @@ internal fun ListScreen(navigator: Navigator, vault: PasswordVault) {
 
     entry(menu)?.let { picked ->
         VaultSheet(picked.name, { menu = null }) {
-            if (IDENTITY_CHECK_READY && picked.readable) {
+            if (picked.readable) {
                 VaultRow(stringResource(R.string.passwords_copy)) {
                     copy(picked.id, null)
                     menu = null
