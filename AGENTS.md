@@ -20,6 +20,12 @@ the screens and files involved, the options, what must be settled and what count
 repo is public, so put nothing private in it. Then mark the screens `Parked` in
 `docs/design/screens.js`, run `node tool/make_tracks.js`, and do not build them.
 
+**Close an issue when it is fixed.** Close it once the fix is merged into `dev-initial` and tested, with a
+comment naming the pull request and how it was checked: `gh issue close N --comment "..."`. Pull
+requests into `dev-initial` do not close issues by themselves (GitHub does that only on `main`), so
+name the issue in the pull request and close it after the merge. If only part is fixed, say which part
+in a comment and leave it open.
+
 Label an issue `track-NN` for each track it concerns. Before you start a track, read the open issues
 with its label: `gh issue list --label track-NN`.
 
