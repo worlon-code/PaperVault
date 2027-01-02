@@ -1,6 +1,14 @@
 package com.worloncode.papervault.engine
 
+import com.worloncode.papervault.core.model.engine.Allowed
 import com.worloncode.papervault.core.model.engine.EngineFailed
+import com.worloncode.papervault.core.model.engine.FieldKind
+import com.worloncode.papervault.core.model.engine.FieldValue
+import com.worloncode.papervault.core.model.engine.FormWidget
+import com.worloncode.papervault.core.model.engine.PdfEditor
+import com.worloncode.papervault.core.model.engine.PdfForms
+import com.worloncode.papervault.core.model.engine.PdfRedactor
+import com.worloncode.papervault.core.model.engine.PdfSecurity
 import com.worloncode.papervault.core.model.engine.NotAllowed
 import com.worloncode.papervault.core.model.engine.OutlineEntry
 import com.worloncode.papervault.core.model.engine.PageArea
@@ -30,6 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import com.worloncode.papervault.engine.core.TextRange as CoreRange
 
@@ -38,37 +47,52 @@ private const val MAX_PIXELS = 16L * 1024 * 1024
 
 internal class RustPdfDocument(
     private val session: MobileSession,
-    private val opened: DocumentInfo,
+    opened: DocumentInfo,
     private val scratch: File,
     private val commands: CoroutineDispatcher,
     private val renders: CoroutineDispatcher,
     private val closing: CoroutineScope,
-) : PdfDocument, PdfText {
+) : PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor {
     private val id = opened.id
+
+    // The name stays the one the file was opened with: saving goes through temporary files.
+    private val name = opened.name
+
+    @Volatile private var now = opened
+
+    @Volatile override var unsaved = false
+        private set
 
     // Calls hold it shared; closing takes it alone, so it waits for the calls in progress.
     private val inUse = ReentrantReadWriteLock()
 
     @Volatile private var closed = false
 
-    override val info = PdfInfo(
-        name = opened.name,
-        title = opened.title,
-        author = opened.author,
-        signed = opened.signed,
-        passwordLocked = opened.encrypted,
-        readOnlyReason = opened.readOnlyReason,
-        canPrint = opened.allowsPrinting,
-        canCopy = opened.allowsCopying,
-        canComment = opened.allowsAnnotation,
-        canFillForms = opened.allowsFormFilling,
-        fields = opened.fields.toInt(),
-    )
+    override val info: PdfInfo
+        get() = now.let {
+            PdfInfo(
+                name = name,
+                title = it.title,
+                author = it.author,
+                signed = it.signed,
+                passwordLocked = it.encrypted,
+                readOnlyReason = it.readOnlyReason,
+                canPrint = it.allowsPrinting,
+                canCopy = it.allowsCopying,
+                canComment = it.allowsAnnotation,
+                canFillForms = it.allowsFormFilling,
+                fields = it.fields.toInt(),
+            )
+        }
 
-    override val pages: Int = opened.pages.size
+    override val pages: Int get() = now.pages.size
     override val text: PdfText get() = this
+    override val editor: PdfEditor get() = this
+    override val forms: PdfForms get() = this
+    override val security: PdfSecurity get() = this
+    override val redactor: PdfRedactor get() = this
 
-    override fun size(page: Int): PageSize = opened.pages[page].let { PageSize(it.width, it.height) }
+    override fun size(page: Int): PageSize = now.pages[page].let { PageSize(it.width, it.height) }
 
     private suspend fun <T> call(dispatcher: CoroutineDispatcher, block: () -> T): T = withContext(dispatcher) {
         inUse.read {
@@ -136,10 +160,12 @@ internal class RustPdfDocument(
     }
 
     override suspend fun save(to: OutputStream) = call(commands) {
-        val args = JSONObject().put("doc", id.toLong())
+        val args = JSONObject()
         // Saving to a new path rewrites the file, which would break its signatures.
-        if (opened.signed) args.put("full", false)
-        throughFile(to) { session.execute("doc_save", args.put("path", it.path).toString()) }
+        if (now.signed) args.put("full", false)
+        throughFile(to) { tool("doc_save", args.put("path", it.path)) }
+        unsaved = false
+        now = session.document(id)
     }
 
     override suspend fun saveUnprotectedCopy(to: OutputStream): Unit = throw NotAllowed()
@@ -157,6 +183,156 @@ internal class RustPdfDocument(
         } finally {
             file.delete()
         }
+    }
+
+    // Changes. Pages are counted from 1 by the engine's tools.
+
+    private fun tool(name: String, args: JSONObject = JSONObject()): JSONObject = try {
+        JSONObject(session.execute(name, args.put("doc", id.toLong()).toString()))
+    } catch (e: MobileException) {
+        val message = e.message.orEmpty()
+        if (listOf("permission", "signed", "not allow", "read-only").any { message.contains(it, ignoreCase = true) }) {
+            throw NotAllowed(message)
+        }
+        throw e
+    }
+
+    private suspend fun change(name: String, args: JSONObject = JSONObject()): JSONObject = call(commands) {
+        val result = tool(name, args)
+        now = session.document(id)
+        unsaved = true
+        result
+    }
+
+    /** Refuses what can only be done by rewriting a file, which would break its signatures. */
+    private fun checkNotSigned() {
+        if (now.signed) throw NotAllowed("This document is signed: that would break its signatures")
+    }
+
+    private fun numbers(pages: List<Int>) = JSONArray(pages.map { size(it); it + 1 })
+
+    override suspend fun rotate(pages: List<Int>, degrees: Int) {
+        require(degrees % 90 == 0) { "degrees must be a multiple of 90" }
+        change("page_rotate", JSONObject().put("pages", numbers(pages)).put("degrees", degrees))
+    }
+
+    override suspend fun delete(pages: List<Int>) {
+        change("page_delete", JSONObject().put("pages", numbers(pages)))
+    }
+
+    override suspend fun move(pages: List<Int>, before: Int) {
+        change("page_move", JSONObject().put("pages", numbers(pages)).put("to", before + 1))
+    }
+
+    override suspend fun insertBlank(before: Int, size: PageSize) {
+        val args = JSONObject().put("at", before + 1)
+        change("page_insert_blank", args.put("width", size.width.toDouble()).put("height", size.height.toDouble()))
+    }
+
+    override suspend fun insertFrom(path: String, before: Int, pages: List<Int>?) {
+        val args = JSONObject().put("path", File(path).absolutePath).put("at", before + 1)
+        if (pages != null) args.put("pages", JSONArray(pages.map { it + 1 }))
+        change("page_insert_file", args)
+    }
+
+    override suspend fun undo(): Boolean = step("edit_undo", now.undo)
+
+    override suspend fun redo(): Boolean = step("edit_redo", now.redo)
+
+    private suspend fun step(name: String, possible: String?): Boolean {
+        if (possible == null) return false
+        change(name)
+        return true
+    }
+
+    override suspend fun widgets(): List<FormWidget> = call(commands) {
+        session.widgets(id).map {
+            FormWidget(
+                field = it.field,
+                kind = when (it.kind) {
+                    "checkbox" -> FieldKind.CheckBox
+                    "radio" -> FieldKind.Radio
+                    "combo" -> FieldKind.Combo
+                    "list" -> FieldKind.List
+                    "button" -> FieldKind.Button
+                    "signature" -> FieldKind.Signature
+                    else -> FieldKind.Text
+                },
+                page = it.page.toInt(),
+                rect = pageRect(it.rect),
+                value = it.value,
+                export = it.export,
+                on = it.on,
+                options = it.options.chunked(2).map { pair -> pair[0] to pair[1] },
+                readOnly = it.readOnly,
+                multiline = it.multiline,
+                password = it.password,
+                maxLength = it.maxLength?.toInt(),
+                editable = it.editable,
+                multiSelect = it.multiSelect,
+            )
+        }
+    }
+
+    override suspend fun fill(values: Map<String, FieldValue>) {
+        val json = JSONObject()
+        values.forEach { (field, value) ->
+            json.put(
+                field,
+                when (value) {
+                    is FieldValue.Text -> value.text
+                    is FieldValue.Check -> value.on
+                    is FieldValue.Radio -> value.export ?: JSONObject.NULL
+                    is FieldValue.Choice -> JSONArray(value.values)
+                },
+            )
+        }
+        change("form_fill", JSONObject().put("values", json))
+    }
+
+    override suspend fun flatten() {
+        checkNotSigned()
+        change("doc_flatten", JSONObject().put("fields", true).put("comments", false))
+    }
+
+    override suspend fun protect(openPassword: String?, ownerPassword: String?, allowed: Allowed) {
+        require(!openPassword.isNullOrEmpty() || !ownerPassword.isNullOrEmpty()) { "A password is needed" }
+        checkNotSigned()
+        val args = JSONObject()
+        if (!openPassword.isNullOrEmpty()) args.put("open_password", openPassword)
+        if (!ownerPassword.isNullOrEmpty()) {
+            args.put("permissions_password", ownerPassword)
+            args.put("printing", if (allowed.print) "high" else "none")
+            args.put("copy", allowed.copy)
+            args.put("changes", if (allowed.change) "any-except-extract" else "none")
+        }
+        change("doc_protect", args)
+    }
+
+    override suspend fun unprotect() {
+        checkNotSigned()
+        change("doc_unprotect")
+    }
+
+    override suspend fun mark(page: Int, area: PageRect) {
+        size(page)
+        checkNotSigned()
+        val rect = JSONArray(listOf(area.left, area.top, area.right, area.bottom).map { it.toDouble() })
+        change("redact_mark", JSONObject().put("page", page + 1).put("rect", rect))
+    }
+
+    override suspend fun markText(words: List<String>, pages: List<Int>?, matchCase: Boolean): Int {
+        checkNotSigned()
+        val before = comments().count { it.type == "Redact" }
+        val args = JSONObject().put("words", JSONArray(words)).put("case_sensitive", matchCase)
+        if (pages != null) args.put("pages", numbers(pages))
+        change("redact_mark", args)
+        return comments().count { it.type == "Redact" } - before
+    }
+
+    override suspend fun apply() {
+        checkNotSigned()
+        change("redact_apply")
     }
 
     override suspend fun page(page: Int): String = onPage(page) { session.pagePlainText(id, it) }
