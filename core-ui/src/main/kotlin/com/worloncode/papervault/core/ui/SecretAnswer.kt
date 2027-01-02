@@ -21,9 +21,12 @@ internal class SecretAnswer : ViewModel() {
 
 /** Leaves [answer] for the asking screen. Of a password, [state] only learns that there is one. */
 internal fun leaveAnswer(state: SavedStateHandle, secret: SecretAnswer?, answer: Serializable?) {
+    // One answer at a time: an earlier one nobody collected must not be handed out in its place.
     if (secret == null) {
+        state.remove<Boolean>(Navigator.SECRET)
         state[Navigator.RESULT] = answer
     } else {
+        state.remove<Any>(Navigator.RESULT)
         secret.keep(answer)
         state[Navigator.SECRET] = answer != null
     }

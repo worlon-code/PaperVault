@@ -39,6 +39,15 @@ class SecretAnswerTest {
     }
 
     @Test
+    fun aPasswordNobodyCollectedIsNotGivenToTheNextQuestion() {
+        val secret = SecretAnswer()
+        leaveAnswer(state, secret, "hunter2")
+        leaveAnswer(state, null, "Download")
+        collectAnswer(state, secret) { got.add(it) }
+        assertEquals(listOf<Any?>("Download"), got)
+    }
+
+    @Test
     fun otherAnswersStillSurviveAsSavedState() {
         leaveAnswer(state, null, "Download")
         collectAnswer(state, SecretAnswer()) { got.add(it) }
