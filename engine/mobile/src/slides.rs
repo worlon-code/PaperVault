@@ -195,9 +195,9 @@ impl OfficeDoc for SlideDeck {
             .filter_map(|l| {
                 let r = l.rect;
                 let rect = vec![r.x0 as f32, r.y0 as f32, r.x1 as f32, r.y1 as f32];
-                let jump = |to: usize| Some(LinkInfo { rect: rect.clone(), uri: None, page: Some(to as u32), top: None });
+                let jump = |to: usize| Some(LinkInfo { index: 0, rect: rect.clone(), uri: None, page: Some(to as u32), top: None });
                 match &l.link.action {
-                    Action::Url { url } if is_web_link(url) => Some(LinkInfo { rect, uri: Some(url.clone()), page: None, top: None }),
+                    Action::Url { url } if is_web_link(url) => Some(LinkInfo { index: 0, rect, uri: Some(url.clone()), page: None, top: None }),
                     Action::Slide { slide } => self.pres.slide_index(*slide).and_then(jump),
                     Action::NextSlide if i < last => jump(i + 1),
                     Action::PreviousSlide if i > 0 => jump(i - 1),

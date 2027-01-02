@@ -419,7 +419,7 @@ fn collect_links(draws: &[Draw], out: &mut Vec<LinkInfo>) {
                 let top = glyphs.iter().map(|g| g.2).fold(f32::INFINITY, f32::min) - size * ASCENT;
                 let bottom = glyphs.iter().map(|g| g.2).fold(f32::NEG_INFINITY, f32::max) + size * DESCENT;
                 // a link set in several runs: one rectangle per run, all going to the same place
-                out.push(LinkInfo { rect: vec![first.1, top, x1, bottom], uri: Some(uri.clone()), page: None, top: None });
+                out.push(LinkInfo { index: 0, rect: vec![first.1, top, x1, bottom], uri: Some(uri.clone()), page: None, top: None });
             }
             Draw::Figure { draws, .. } => collect_links(draws, out),
             Draw::Clip { items, .. } => collect_links(items, out),

@@ -12,10 +12,7 @@ tracks 07 (reader), 08 (tools), 09 (scan) and 10 (office) never see Rust. See `.
 **Not in this design:** screens; OCR (track 09, Tesseract); locking a file for a certificate (F20: a
 future feature, https://github.com/worlon-code/PaperVault/issues/5); repair, print, compress
 to a target size, measuring and certificate import (added to the contracts when track 08 builds
-their screens). **Not built yet** (https://github.com/worlon-code/PaperVault/issues/24, after this
-track's first pull request and before track 08): marks (highlight, drawing), watermark and page
-numbers, combine, split, extract, crop, text and picture edits, link editing, and the text layer
-that makes scans searchable.
+their screens). The editing calls of issue 24 were built after the first pull request; see "Editing" below.
 
 Two kinds of locked PDF are named apart here: **password-locked** (the engine handles it) and
 **certificate-locked** (`Adobe.PubSec`, which this track adds for opening only).
@@ -45,10 +42,13 @@ Split by who uses them. No tool names, JSON or types generated from Rust appear 
 
 | Interface | Used by | Holds |
 |---|---|---|
-| `PdfEngine` | all | `open` (with a password, or a `.p12` and its password), `createCertificate` |
-| `PdfDocument` | 07 | title, signed, locked, permissions, fields; page sizes; `render` (whole page or part); outline, links, attachments, comments; `save`, `saveUnprotectedCopy`; `close` |
+| `PdfEngine` | all | `open` (with a password, or a `.p12` and its password), `combine`, `createCertificate` |
+| `PdfDocument` | 07, 09 | `addTextLayer`, title, signed, locked, permissions, fields; page sizes; `render` (whole page or part); outline, links, attachments, comments; `save`, `saveUnprotectedCopy`; `close` |
 | `PdfText` | 07, 09 | page text, search hits with rectangles, glyph ranges for selection, paragraphs for read aloud |
-| `PdfEditor` | 08 | turn, delete, move and insert pages; undo, redo |
+| `PdfEditor` | 08 | turn, delete, move, insert, crop and extract pages; undo, redo |
+| `PdfMarks` | 08, 07 | highlight, underline, strike, draw, note, write text, put a picture, watermark, page numbers, remove a comment |
+| `PdfContent` | 08 | rewrite a paragraph; move, replace and remove a picture |
+| `PdfLinks` | 08 | add and remove web and page links |
 | `PdfForms` | 08 | list, fill, flatten |
 | `PdfRedactor` | 08 | mark an area or words, apply |
 | `PdfSecurity` | 08 | set and remove passwords |
@@ -93,6 +93,31 @@ documents have no fake: track 10 starts after this track and uses the real engin
 - After signing, the document counts as unsaved until the signed file reaches the caller.
 - **Redaction** is done only after `apply` and a full rewrite, which drops the removed text.
 - The caller copies `content://` files into its own storage first; the engine takes paths.
+
+## Editing (issue 24)
+
+Each call uses a tool the engine already has. Two things changed in `mobile/`: a link carries its
+annotation index, and recognizing text runs outside the engine's lock.
+
+- **Password-locked files** stay locked when saved. `combine` and `extract` write a new file with no
+  lock, so they refuse a locked input unless the caller passes `allowUnlocked` after warning; that
+  copy has neither the password nor the owner's restrictions. `insertFrom` refuses a locked source.
+  A certificate-locked file refuses every change, `extract` included, and `combine` cannot take one.
+- **Signed files.** Changes that can be appended (comments, page changes, watermark, text and
+  picture edits, links, the text layer) are saved as incremental updates: the signed bytes stay, and
+  the signature check may then report changes, so the screen warns. Changes that need a full rewrite
+  (redaction, passwords, flatten, the smaller copy) are refused with `NotAllowed`. Files written by
+  `extract` and `combine` do not carry valid signatures.
+- **Indexes** of comments, pictures and links move with every change: list them again.
+- **No partial output** from the engine: `combine` and `extract` write a temporary file first. A
+  caller's stream that fails midway keeps what it had taken.
+- **Progress and cancel** exist for the text layer only: the recognizer is called once per page it
+  reads. Cancelling, even while the last page is read, applies nothing. The other calls have no
+  progress; callers run them as jobs with no percentage.
+- **Text layer.** `PdfDocument.addTextLayer` takes a recognizer (track 09 supplies Tesseract). The
+  engine renders each page that has no text, places the words unseen and returns how many pages
+  gained text. Edits wait meanwhile; drawing does not.
+- **Split** is `extract` once per part. Editing a link is removing and adding it.
 
 ## Opening certificate-locked files (F21)
 

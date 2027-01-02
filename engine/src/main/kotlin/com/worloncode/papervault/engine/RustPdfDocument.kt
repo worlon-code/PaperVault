@@ -36,6 +36,8 @@ import com.worloncode.papervault.core.model.engine.PdfText
 import com.worloncode.papervault.engine.core.DocumentInfo
 import com.worloncode.papervault.engine.core.MobileException
 import com.worloncode.papervault.engine.core.MobileSession
+import com.worloncode.papervault.engine.core.PageRecognizer
+import com.worloncode.papervault.engine.core.RecognizedWord as EngineWord
 import java.io.File
 import java.io.OutputStream
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -43,6 +45,9 @@ import kotlin.concurrent.read
 import kotlin.concurrent.write
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -84,8 +89,8 @@ internal class RustPdfDocument(
                 readOnlyReason = if (certificateLocked) "Locked for a certificate" else it.readOnlyReason,
                 canPrint = it.allowsPrinting,
                 canCopy = it.allowsCopying,
-                canComment = it.allowsAnnotation,
-                canFillForms = it.allowsFormFilling,
+                canComment = it.allowsAnnotation && !certificateLocked,
+                canFillForms = it.allowsFormFilling && !certificateLocked,
                 fields = it.fields.toInt(),
             )
         }
@@ -98,17 +103,10 @@ internal class RustPdfDocument(
     override val redactor: PdfRedactor get() = this
     override val signing: PdfSigning get() = this
     override val export: PdfExport get() = this
-
-    // Contracts first (#24): the engine behind these follows in the track's next pull request.
-    override val marks: PdfMarks get() = notBuilt()
-    override val content: PdfContent get() = notBuilt()
-    override val links: PdfLinks get() = notBuilt()
-
-    override suspend fun addTextLayer(recognizer: TextRecognizer): Int = notBuilt()
-
-    override suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float): Unit = notBuilt()
-
-    override suspend fun extract(pages: List<Int>, to: OutputStream, allowUnlocked: Boolean): Unit = notBuilt()
+    private val onPages by lazy { RustContent(this) }
+    override val marks: PdfMarks get() = onPages
+    override val content: PdfContent get() = onPages
+    override val links: PdfLinks get() = onPages
 
     override fun size(page: Int): PageSize = now.pages[page].let { PageSize(it.width, it.height) }
 
@@ -138,7 +136,9 @@ internal class RustPdfDocument(
     }
 
     override suspend fun links(page: Int): List<PageLink> = onPage(page) { p ->
-        session.links(id, p).map { PageLink(pageRect(it.rect), it.uri, it.page?.toInt(), it.top) }
+        session.links(id, p).map {
+            PageLink(pageRect(it.rect), it.uri, it.page?.toInt(), it.top, it.index.toInt())
+        }
     }
 
     override suspend fun comments(): List<PdfComment> = call(commands) {
@@ -216,17 +216,17 @@ internal class RustPdfDocument(
 
     // Changes. Pages are counted from 1 by the engine's tools.
 
+    /** A tool that only reads. */
+    internal suspend fun read(name: String, args: JSONObject): JSONObject = call(commands) { tool(name, args) }
+
     private fun tool(name: String, args: JSONObject = JSONObject()): JSONObject = try {
         JSONObject(session.execute(name, args.put("doc", id.toLong()).toString()))
     } catch (e: MobileException) {
-        val message = e.message.orEmpty()
-        if (listOf("permission", "signed", "not allow", "don't allow", "can't be edited", "read-only").any { message.contains(it, ignoreCase = true) }) {
-            throw NotAllowed(message)
-        }
+        throwIfRefused(e)
         throw e
     }
 
-    private suspend fun change(name: String, args: JSONObject = JSONObject()): JSONObject = call(commands) {
+    internal suspend fun change(name: String, args: JSONObject = JSONObject()): JSONObject = call(commands) {
         checkWritable()
         val result = tool(name, args)
         now = session.document(id)
@@ -239,7 +239,7 @@ internal class RustPdfDocument(
         if (now.signed) throw NotAllowed("This document is signed: that would break its signatures")
     }
 
-    private fun numbers(pages: List<Int>) = JSONArray(pages.map { size(it); it + 1 })
+    internal fun numbers(pages: List<Int>) = JSONArray(pages.map { size(it); it + 1 })
 
     override suspend fun rotate(pages: List<Int>, degrees: Int) {
         require(degrees % 90 == 0) { "degrees must be a multiple of 90" }
@@ -251,7 +251,10 @@ internal class RustPdfDocument(
     }
 
     override suspend fun move(pages: List<Int>, before: Int) {
-        change("page_move", JSONObject().put("pages", numbers(pages)).put("to", before + 1))
+        require(before in 0..this.pages) { "No page $before" }
+        // The tool counts where to put them after they have been taken out.
+        val to = before - pages.distinct().count { it < before } + 1
+        change("page_move", JSONObject().put("pages", numbers(pages)).put("to", to))
     }
 
     override suspend fun insertBlank(before: Int, size: PageSize) {
@@ -260,9 +263,78 @@ internal class RustPdfDocument(
     }
 
     override suspend fun insertFrom(path: String, before: Int, pages: List<Int>?) {
+        require(pages == null || pages.isNotEmpty() && pages.all { it >= 0 }) { "No pages" }
+        // Its lock would not come with its pages, even a lock that opens without a password.
+        val locked = call(commands) {
+            try {
+                session.hasLock(File(path).absolutePath)
+            } catch (e: MobileException.NeedsPassword) {
+                true
+            }
+        }
+        if (locked) throw NotAllowed("A locked file cannot be inserted")
         val args = JSONObject().put("path", File(path).absolutePath).put("at", before + 1)
         if (pages != null) args.put("pages", JSONArray(pages.map { it + 1 }))
         change("page_insert_file", args)
+    }
+
+    override suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float) {
+        require(left >= 0 && top >= 0 && right >= 0 && bottom >= 0) { "A crop only cuts inwards" }
+        // The tool takes fractions of each page, so pages of one size go together. All are checked
+        // before any is cropped.
+        val bySize = pages.groupBy { size(it) }
+        require(bySize.keys.all { left + right < it.width && top + bottom < it.height }) {
+            "Nothing of a page would be left"
+        }
+        for ((size, same) in bySize) {
+            val kept = listOf(left / size.width, top / size.height, 1 - right / size.width, 1 - bottom / size.height)
+            val args = JSONObject().put("pages", numbers(same)).put("box", "crop")
+            change("page_set_box", args.put("rect_fractions", JSONArray(kept.map { it.toDouble() })))
+        }
+    }
+
+    override suspend fun extract(pages: List<Int>, to: OutputStream, allowUnlocked: Boolean) = call(commands) {
+        checkWritable()
+        require(pages.isNotEmpty()) { "No pages" }
+        if (now.encrypted && !allowUnlocked) throw NotAllowed("The copy would have no password")
+        val args = JSONObject().put("pages", numbers(pages)).put("open", false)
+        throughFile(to, ".pdf", write = { tool("page_extract", args.put("out", it.path)) })
+    }
+
+    override suspend fun addTextLayer(recognizer: TextRecognizer): Int {
+        val caller = currentCoroutineContext()
+        return call(commands) {
+            checkWritable()
+            var failure: Throwable? = null
+            val reader = object : PageRecognizer {
+                override fun words(rgba: ByteArray, width: UInt, height: UInt): List<EngineWord>? {
+                    if (!caller.isActive) return null
+                    return try {
+                        val w = width.toInt()
+                        val h = height.toInt()
+                        recognizer.words(PageImage(w, h, toArgb(rgba, w, h, w, h)))
+                            .map { EngineWord(it.text, it.left, it.top, it.right, it.bottom) }
+                            // Cancelled while reading the page: nothing is to be applied.
+                            .takeIf { caller.isActive }
+                    } catch (e: Throwable) {
+                        // Must not cross into Rust: keep it for the caller.
+                        failure = e
+                        null
+                    }
+                }
+            }
+            val added = try {
+                session.recognizeWithModel(id, reader)
+            } catch (e: MobileException) {
+                caller.ensureActive()
+                failure?.let { throw it }
+                throwIfRefused(e)
+                throw e
+            }
+            now = session.document(id)
+            if (added > 0u) unsaved = true
+            added.toInt()
+        }
     }
 
     override suspend fun undo(): Boolean = step("edit_undo", now.undo)
@@ -460,5 +532,3 @@ internal class RustPdfDocument(
     }
 
 }
-
-private fun notBuilt(): Nothing = throw UnsupportedOperationException("Not built yet (#24)")
