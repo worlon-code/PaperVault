@@ -519,3 +519,13 @@ internal fun AboutScreen(
     }
 }
 
+/** J11: Open-source licences screen. */
+@Composable
+internal fun LicencesScreen(onBack: () -> Unit) {
+    Page("Licences", onBack = onBack) {
+        SettingsRow("Artefact", "MIT or Apache-2.0", R.drawable.settings_file, trailing = null) {}
+        SettingsRow("Plus Jakarta Sans", "OFL-1.1", R.drawable.settings_file, trailing = null) {}
+        SettingsRow("AndroidLiquidGlass", "Apache-2.0", R.drawable.settings_file, trailing = null) {}
+    }
+}
+

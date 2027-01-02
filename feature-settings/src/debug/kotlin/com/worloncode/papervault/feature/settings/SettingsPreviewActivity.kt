@@ -82,6 +82,7 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onCheckOnStartup = controller::setAutoCheckUpdates,
                             onLicences = {},
                         )
+                        "J11" -> LicencesScreen(onBack = {})
                     }
                 }
             }

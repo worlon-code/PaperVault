@@ -84,4 +84,7 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onLicences = { navigator.go(SettingsRoute.Licences) },
         )
     }
+    composable(SettingsRoute.Licences) {
+        LicencesScreen(onBack = navigator::back)
+    }
 }
