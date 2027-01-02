@@ -19,13 +19,12 @@ screens approved for it.
 | AndroidX, Jetpack Compose, Room | The Android Open Source Project | Apache-2.0 | The app's building blocks |
 | Kotlin and kotlinx.coroutines | JetBrains and contributors | Apache-2.0 | Language and concurrency |
 | Gradle wrapper | Gradle Inc. | Apache-2.0 | Building |
-
-## Added when its track lands
-
-Artefact's document engine (track 02) brings the PdfCraft, WordCraft, DeckCraft, GridCraft and
-LightCraft engines of storytold and their contributors, and other libraries. Copy their entries
-from Artefact's `NOTICE` and `ATTRIBUTION.md` here and into the app's credits screen (J11) in the
-same pull request that adds the code.
+| [Artefact](https://github.com/ArtefactApp/Artefact)'s document engine | Chethan616 and contributors | MIT or Apache-2.0 | PDF and office work (`engine`) |
+| [PdfCraft](https://github.com/storytold/pdfcraft), WordCraft, DeckCraft, GridCraft, LightCraft | storytold and contributors | MIT or Apache-2.0 | What that engine is made of |
+| [hayro](https://github.com/LaurenzV/hayro), [lopdf](https://github.com/J-F-Liu/lopdf), [vello](https://github.com/linebender/vello) | Their authors | MIT or Apache-2.0 | Reading and drawing PDF pages |
+| [UniFFI](https://github.com/mozilla/uniffi-rs) and [JNA](https://github.com/java-native-access/jna) | Mozilla; JNA's authors | MPL-2.0; Apache-2.0 | Calling Rust from Kotlin |
+| Inter, Dancing Script, JetBrains Mono, Source Sans 3, Source Serif 4 | Their authors | OFL-1.1 | Fonts for documents |
+| Other Rust libraries | Their authors | see [engine/THIRD-PARTY.md](engine/THIRD-PARTY.md) | Inside the engine |
 
 The full notices are in [NOTICE](NOTICE). Naming a project here does not mean it endorses
 PaperVault.

@@ -1,0 +1,5 @@
+# The same bytes in every checkout, so the build cache hits across them.
+* text=auto eol=lf
+# Keep test documents byte for byte.
+*.pdf binary
+*.p12 binary
