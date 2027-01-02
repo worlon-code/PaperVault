@@ -139,7 +139,7 @@ internal fun BackupScaffold(
                 Screen.Home -> Home(state)
                 Screen.Pick -> Picker(state, onPick)
                 Screen.Create, Screen.Open, Screen.DrivePhrase -> Passphrase(state)
-                Screen.Ready -> Ready(onSave = onSave, onShare = onShare)
+                Screen.Ready -> Ready(state.leftOut, onSave = onSave, onShare = onShare)
                 Screen.Damaged -> {
                     StatusIcon(R.drawable.backup_warning)
                     MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", onAction = state::back)

@@ -41,4 +41,13 @@ class DriveBackupsTest {
         assertEquals(before, store.files.keys)
         assertTrue(runCatching { backups.delete(unknown) }.isFailure)
     }
+
+    @Test fun anIncompleteBackupDeletesNothing() = runBlocking {
+        val store = Store()
+        val backups = DriveBackups(store, "phone", "id")
+        val first = Instant.parse("2026-01-02T01:23:45Z")
+        repeat(3) { backups.upload(byteArrayOf(1), first.plusSeconds(it.toLong())) }
+        repeat(2) { backups.upload(byteArrayOf(2), first.plusSeconds(3L + it), prune = false) }
+        assertEquals(5, backups.list().size)
+    }
 }

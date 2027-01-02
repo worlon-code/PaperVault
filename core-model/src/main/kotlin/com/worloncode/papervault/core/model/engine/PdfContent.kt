@@ -29,7 +29,7 @@ data class PageNumbers(
     val size: Float = 10f,
 )
 
-/** Comments, drawings and things put on a page. */
+/** Comments, drawings and things put on a page. Indexes move with every change: list again. */
 interface PdfMarks {
     /** Highlights, underlines or strikes the lines [areas] cover (a selection's rectangles). */
     suspend fun markText(page: Int, areas: List<PageRect>, style: MarkupStyle, color: Int? = null)
@@ -76,7 +76,7 @@ interface PdfContent {
     suspend fun removePicture(page: Int, index: Int)
 }
 
-/** Links of a page; [PdfDocument.links] lists them, and [removeLink] takes their place in that list. */
+/** Links of a page; [PdfDocument.links] lists them, and [removeLink] takes a [PageLink.index]. */
 interface PdfLinks {
     suspend fun addWeb(page: Int, area: PageRect, address: String)
 
