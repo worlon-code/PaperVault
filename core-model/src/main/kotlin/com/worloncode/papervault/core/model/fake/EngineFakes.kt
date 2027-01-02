@@ -22,10 +22,119 @@ class FakePdfEngine(
     }
 }
 
-private class FakePdfDocument(name: String, private val texts: List<String>, locked: Boolean) : PdfDocument, PdfText {
-    override val info = PdfInfo(name, passwordLocked = locked)
-    override val pages = texts.size
+private class FakePdfDocument(name: String, original: List<String>, locked: Boolean) :
+    PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor {
+    private var texts = original
+    private val before = mutableListOf<List<String>>()
+    private val after = mutableListOf<List<String>>()
+    private val marked = mutableListOf<Pair<Int, String>>()
+    private val filled = mutableMapOf("name" to "")
+    override var info = PdfInfo(name, passwordLocked = locked, fields = 1)
+        private set
+    override val pages get() = texts.size
     override val text: PdfText = this
+    override val editor: PdfEditor = this
+    override val forms: PdfForms = this
+    override val security: PdfSecurity = this
+    override val redactor: PdfRedactor = this
+    override var unsaved = false
+        private set
+
+    private fun change(to: List<String>) {
+        before.add(texts)
+        after.clear()
+        texts = to
+        unsaved = true
+    }
+
+    override suspend fun rotate(pages: List<Int>, degrees: Int) {
+        require(degrees % 90 == 0)
+        change(texts)
+    }
+
+    override suspend fun delete(pages: List<Int>) {
+        require(pages.size < texts.size) { "A document keeps at least one page" }
+        change(texts.filterIndexed { i, _ -> i !in pages })
+    }
+
+    override suspend fun move(pages: List<Int>, before: Int) {
+        val moved = pages.sorted().map { texts[it] }
+        val rest = texts.indices.filter { it !in pages }
+        val at = rest.count { it < before }
+        val kept = rest.map { texts[it] }
+        change(kept.take(at) + moved + kept.drop(at))
+    }
+
+    override suspend fun insertBlank(before: Int, size: PageSize) =
+        change(texts.take(before) + "" + texts.drop(before))
+
+    override suspend fun insertFrom(path: String, before: Int, pages: List<Int>?) =
+        change(texts.take(before) + "Inserted page" + texts.drop(before))
+
+    override suspend fun undo(): Boolean {
+        val last = before.removeLastOrNull() ?: return false
+        after.add(texts)
+        texts = last
+        unsaved = true
+        return true
+    }
+
+    override suspend fun redo(): Boolean {
+        val next = after.removeLastOrNull() ?: return false
+        before.add(texts)
+        texts = next
+        unsaved = true
+        return true
+    }
+
+    override suspend fun widgets() =
+        listOf(FormWidget("name", FieldKind.Text, 0, PageRect(36f, 60f, 236f, 80f), filled["name"]))
+
+    override suspend fun fill(values: Map<String, FieldValue>) {
+        values.forEach { (field, value) ->
+            require(field in filled) { "No field $field" }
+            filled[field] = (value as FieldValue.Text).text
+        }
+        unsaved = true
+    }
+
+    override suspend fun flatten() {
+        info = info.copy(fields = 0)
+        unsaved = true
+    }
+
+    override suspend fun protect(openPassword: String?, ownerPassword: String?, allowed: Allowed) {
+        require(openPassword != null || ownerPassword != null)
+        info = info.copy(passwordLocked = true)
+        unsaved = true
+    }
+
+    override suspend fun unprotect() {
+        info = info.copy(passwordLocked = false)
+        unsaved = true
+    }
+
+    override suspend fun mark(page: Int, area: PageRect) {
+        marked.add(page to texts[page])
+    }
+
+    override suspend fun markText(words: List<String>, pages: List<Int>?, matchCase: Boolean): Int {
+        var count = 0
+        for (page in pages ?: texts.indices.toList()) for (word in words) {
+            if (texts[page].contains(word, ignoreCase = !matchCase)) {
+                marked.add(page to word)
+                count++
+            }
+        }
+        return count
+    }
+
+    override suspend fun apply() {
+        var next = texts
+        marked.forEach { (page, word) -> next = next.mapIndexed { i, t -> if (i == page) t.replace(word, "", true) else t } }
+        marked.clear()
+        change(next)
+    }
 
     override fun size(page: Int): PageSize {
         texts[page]
@@ -43,7 +152,10 @@ private class FakePdfDocument(name: String, private val texts: List<String>, loc
     override suspend fun comments() = emptyList<PdfComment>()
     override suspend fun attachments() = emptyList<PdfAttachment>()
     override suspend fun saveAttachment(index: Int, to: OutputStream) = throw IndexOutOfBoundsException("No attachments")
-    override suspend fun save(to: OutputStream) = to.write("%PDF-1.7 fake\n%%EOF\n".toByteArray())
+    override suspend fun save(to: OutputStream) {
+        to.write("%PDF-1.7 fake\n%%EOF\n".toByteArray())
+        unsaved = false
+    }
     override suspend fun saveUnprotectedCopy(to: OutputStream) = throw NotAllowed()
     override fun close() = Unit
 
