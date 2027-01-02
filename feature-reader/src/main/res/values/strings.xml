@@ -1,4 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reader_title">Reader</string>
+    <string name="reader_preview_label">PaperVault Quick Preview</string>
+
+    <string name="reader_page_of">%1$d / %2$d</string>
+    <string name="reader_page">Page %1$d</string>
+    <string name="reader_search">Find in document</string>
+    <string name="reader_more">More</string>
+    <string name="reader_save">Save</string>
+    <string name="reader_sign">Sign</string>
+    <string name="reader_fill">Fill</string>
+    <string name="reader_all_tools">All tools</string>
+    <string name="reader_tools">Tools</string>
+    <string name="reader_light_pages">Light pages</string>
+    <string name="reader_print">Print</string>
+    <string name="reader_read_aloud">Read aloud</string>
+    <string name="reader_comments">Comments</string>
+    <string name="reader_view">View</string>
+    <string name="reader_dark">Dark reading</string>
+    <string name="reader_reading_mode">Reading mode</string>
+    <string name="reader_open_with">Open with</string>
+    <string name="reader_remove_password">Remove password</string>
+    <string name="reader_pages">Pages</string>
+    <string name="reader_go_to_page">Go to page</string>
+    <string name="reader_page_field">Page (of %1$d)</string>
+    <string name="reader_go">Go</string>
+    <string name="reader_attached">Attached files</string>
+    <string name="reader_saved">Saved</string>
+    <string name="reader_save_failed">Could not save the file</string>
+    <string name="reader_share_failed">Could not share the file</string>
+    <string name="reader_no_app">No app on this phone can do that</string>
+
+    <string name="reader_loading">Loading PDF</string>
+    <string name="reader_not_found">File not found</string>
+    <string name="reader_not_found_detail">It was moved or deleted</string>
+    <string name="reader_damaged">This file could not be opened</string>
+    <string name="reader_damaged_detail">It may be damaged</string>
+    <string name="reader_unreadable">This file cannot be read</string>
+    <string name="reader_unreadable_detail">Check that PaperVault may read it, then try again</string>
+    <string name="reader_certificate">This file needs a certificate</string>
+    <string name="reader_certificate_detail">PaperVault cannot open it here yet</string>
+    <string name="reader_unsupported">This kind of lock cannot be opened yet</string>
+    <string name="reader_locked">This file needs a password</string>
+    <string name="reader_enter_password">Enter password</string>
+    <string name="reader_page_failed">This page could not be drawn</string>
+
+    <string name="reader_find_count">%1$s · %2$d of %3$d</string>
+    <string name="reader_find_none">No results</string>
+    <string name="reader_find_searching">Searching…</string>
+    <string name="reader_find_hint">Find</string>
+    <string name="reader_previous">Previous</string>
+    <string name="reader_next">Next</string>
+
+    <string name="reader_chip_pages">Pages</string>
+    <string name="reader_chip_bookmarks">Bookmarks</string>
+    <string name="reader_chip_mine">Mine</string>
+    <string name="reader_bookmark_this">Bookmark this page</string>
+    <string name="reader_bookmark_this_detail">Add or remove your own</string>
+    <string name="reader_bookmarked">Bookmarked</string>
+    <string name="reader_no_bookmarks">This document has no bookmarks</string>
+    <string name="reader_no_mine">You have not bookmarked a page yet</string>
+
+    <string name="reader_no_attachments">No attached files</string>
+    <string name="reader_save_all">Save all</string>
+
+    <string name="reader_continued">Continued at page %1$d</string>
+    <string name="reader_first_page">First page</string>
+    <string name="reader_open_link">Open this link?</string>
+
+    <string name="reader_copy">Copy</string>
+    <string name="reader_translate">Translate</string>
+    <string name="reader_read_from_here">Read from here</string>
+    <string name="reader_copied">Copied</string>
+
+    <string name="reader_no_comments">No comments in this document</string>
+    <string name="reader_export_highlights">Export highlights</string>
+    <string name="reader_text">Text</string>
+    <string name="reader_markdown">Markdown</string>
+    <string name="reader_export">Export</string>
+
+    <string name="reader_view_continuous">Continuous</string>
+    <string name="reader_view_single">Single page</string>
+    <string name="reader_view_two">Two pages</string>
+    <string name="reader_lock_brightness">Lock brightness</string>
+    <string name="reader_keep_on">Keep screen on</string>
+    <string name="reader_on">On</string>
+    <string name="reader_off">Off</string>
+
+    <string name="reader_unlocked_copy">This file is locked</string>
+    <string name="reader_unlocked_copy_detail">What you %1$s will not be protected by the password.</string>
+    <string name="reader_do_save">save</string>
+    <string name="reader_do_share">share</string>
+    <string name="reader_do_export">export</string>
+    <string name="reader_do_print">print</string>
+    <string name="reader_do_copy">copy</string>
+    <string name="reader_do_translate">send to be translated</string>
+    <string name="reader_do_read">read aloud</string>
+    <string name="reader_continue">Continue</string>
+    <string name="reader_print_too_long">Too many pages for one print. Choose up to 400.</string>
+
+    <string name="reader_speed">%1$s×</string>
+    <string name="reader_back_15">-15 s</string>
+    <string name="reader_forward_15">+15 s</string>
+    <string name="reader_pause">Pause</string>
+    <string name="reader_play">Play</string>
+    <string name="reader_stop">Stop</string>
+    <string name="reader_language">Language</string>
+    <string name="reader_no_speech">This phone has no voice for reading aloud</string>
+    <string name="reader_no_text">There is no text to read</string>
+    <string name="reader_settings">Settings</string>
+
+    <string name="reader_open_count">%1$d open</string>
+    <string name="reader_open_one">1 open</string>
+    <string name="reader_nothing_open">Nothing is open</string>
+    <string name="reader_open_library">Open My Library</string>
+    <string name="reader_add">Open another</string>
+    <string name="reader_close_tab">Close %1$s</string>
+    <string name="reader_close_all">Close all</string>
+    <string name="reader_locked_short">Locked</string>
+
+    <string name="reader_preview">Quick Preview</string>
+    <string name="reader_preview_detail">PDF · %1$d pages · %2$s</string>
+    <string name="reader_preview_detail_one">PDF · 1 page · %1$s</string>
+    <string name="reader_preview_save_copy">Save a copy</string>
+    <string name="reader_preview_close">Close</string>
+    <string name="reader_preview_password">Password</string>
+    <string name="reader_preview_unlock">Unlock</string>
+    <string name="reader_preview_enter">Enter the password</string>
+    <string name="reader_preview_failed_saved">Your saved passwords did not open it</string>
+    <string name="reader_preview_wrong">Wrong password</string>
+    <string name="reader_preview_cannot">Cannot show this file</string>
+    <string name="reader_preview_app_locked">Unlock PaperVault first</string>
+    <string name="reader_preview_open_app">Open PaperVault</string>
 </resources>
