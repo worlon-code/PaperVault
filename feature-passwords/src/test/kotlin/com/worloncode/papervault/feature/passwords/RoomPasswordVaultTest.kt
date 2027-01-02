@@ -157,6 +157,29 @@ class RoomPasswordVaultTest {
         assertEquals(listOf("made-up-other"), vault.candidatesFor("/gone/old.pdf"))
     }
 
+    @Test fun `deleting keeps the files whose password another entry still holds`() = runBlocking {
+        val id = add("Bank", "made-up-one")
+        vault.change(id, "made-up-two")
+        add("Work", "made-up-one")
+        vault.import(PasswordEntry(0, "Copy"), "made-up-two")
+        vault.remember("/gone/old.pdf", "made-up-one")
+        vault.remember("/gone/new.pdf", "made-up-two")
+        vault.delete(id)
+        assertEquals(setOf("/gone/old.pdf", "/gone/new.pdf"), documents.remembered.keys)
+    }
+
+    @Test fun `a value another entry only keeps as an old one still counts as held`() = runBlocking {
+        val id = add("Bank", "made-up-one")
+        vault.change(id, "made-up-two")
+        val work = add("Work", "made-up-one")
+        vault.change(work, "made-up-three")
+        vault.remember("/gone/old.pdf", "made-up-one")
+        vault.delete(id)
+        assertEquals(setOf("/gone/old.pdf"), documents.remembered.keys)
+        vault.delete(work)
+        assertTrue(documents.remembered.isEmpty())
+    }
+
     @Test fun `an unreadable password can still be deleted and forgets nothing else`() = runBlocking {
         val id = add("Bank", "made-up-one")
         add("Work", "made-up-other")

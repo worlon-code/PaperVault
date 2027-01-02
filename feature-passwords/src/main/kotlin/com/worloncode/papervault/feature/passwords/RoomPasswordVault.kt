@@ -98,13 +98,15 @@ internal class RoomPasswordVault(
     }
 
     /**
-     * Also forgets every file that remembered this password or one of its kept old ones. A value the
-     * phone key cannot read cannot be matched. Leaving the screen does not stop it part way.
+     * Also forgets every file that remembered this password or one of its kept old ones, unless
+     * another saved entry still holds that value, now or as a kept old one. A value the phone key
+     * cannot read cannot be matched. Leaving the screen does not stop it part way.
      */
     override suspend fun delete(id: Long) = withContext(NonCancellable) {
         write {
             val row = passwords.byId(id) ?: return@write
-            val gone = (listOf(row.locked) + passwords.history(id).map { it.locked }).mapNotNull(::open).toSet()
+            val held = passwords.all().filter { it.id != id }.flatMap { valuesOf(it) }.toSet()
+            val gone = valuesOf(row) - held
             // The copies first: if Android ends the app here, the password is still there to delete.
             documents.filePasswords().filter { open(it.locked) in gone }.forEach { documents.forgetPassword(it.path) }
             passwords.delete(id)
@@ -171,6 +173,10 @@ internal class RoomPasswordVault(
     }
 
     private suspend fun <T> write(block: suspend () -> T): T = withContext(io) { writing.withLock { block() } }
+
+    /** The current value and the kept old ones, without those this phone's key cannot read. */
+    private suspend fun valuesOf(row: PasswordRow): Set<String> =
+        (listOf(row.locked) + passwords.history(row.id).map { it.locked }).mapNotNull(::open).toSet()
 
     private fun entry(row: PasswordRow) = PasswordEntry(
         id = row.id,
