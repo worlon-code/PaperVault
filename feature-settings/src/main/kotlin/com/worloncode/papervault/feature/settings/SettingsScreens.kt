@@ -34,7 +34,9 @@ import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
 import com.worloncode.papervault.core.model.StartScreen
 import com.worloncode.papervault.core.model.ThemeMode
+import com.worloncode.papervault.core.ui.Warning
 import com.worloncode.papervault.core.ui.MessageState
+import com.worloncode.papervault.core.ui.Warning
 import com.worloncode.papervault.core.ui.Page
 import kotlin.math.roundToInt
 
@@ -204,12 +206,13 @@ internal fun SettingsHomeScreen(
                     Text("Search settings", style = Vault.type.body, color = Vault.colors.inkSoft)
                 }
             }
-            StatusBanner("Protected by fingerprint and PIN")
+            // The lock is not built yet (track 03), so nothing protects the app. Say so.
+            Warning("No app lock set")
             SettingsRow("Appearance", "Theme, colour, text, glass, language", R.drawable.settings_eye, onClick = onAppearance)
             SettingsRow("Start screen", startScreenLabel(settings.startScreen), R.drawable.settings_home, onClick = onStartScreen)
             SettingsRow("Save files to", "Download/PaperVault", R.drawable.settings_folder, onClick = onSaveFilesTo)
             SettingsRow("Reading and opening files", null, R.drawable.settings_file, onClick = onReadingAndFiles)
-            SettingsRow("Lock and privacy", "Fingerprint, ${settings.autoLockMinutes} minutes", R.drawable.settings_lock, onClick = onLockAndPrivacy)
+            SettingsRow("Lock and privacy", null, R.drawable.settings_lock, onClick = onLockAndPrivacy)
             SettingsRow("Saved passwords", null, R.drawable.settings_key, onClick = onSavedPasswords)
             SettingsRow("Signatures", null, R.drawable.settings_pen, onClick = onSignatures)
             SettingsRow("Backup and restore", null, R.drawable.settings_cloud, onClick = onBackupAndRestore)
@@ -320,7 +323,7 @@ internal fun AppearanceScreen(
                 }
             }
         }
-        SettingsRow("Glass and motion", null, R.drawable.settings_eye, onClick = onGlassAndMotion)
+        // Glass and motion (J05) is not offered until its choices can be saved.
         SettingsRow("Language", "System", R.drawable.settings_file, onClick = onLanguage)
     }
 }
