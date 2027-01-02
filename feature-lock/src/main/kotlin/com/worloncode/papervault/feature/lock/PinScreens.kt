@@ -64,7 +64,7 @@ internal fun PinCheck(
         if (fingerprint != null) SecondaryButton(stringResource(R.string.lock_use_fingerprint), onClick = fingerprint)
         if (back != null) SecondaryButton(stringResource(R.string.lock_cancel), onClick = back)
     }
-    Centred {
+    Centred(top = wait == 0L) {
         Mark(R.drawable.lock_ic_lock, if (wait > 0) 104.dp else 56.dp)
         if (wait > 0) {
             // The whole wait, so that the bar starts full however the screen was reached.

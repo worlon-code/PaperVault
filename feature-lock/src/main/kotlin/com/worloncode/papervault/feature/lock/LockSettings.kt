@@ -44,7 +44,6 @@ import com.worloncode.papervault.core.ui.LeadTile
 import com.worloncode.papervault.core.ui.Messages
 import com.worloncode.papervault.core.ui.Page
 import com.worloncode.papervault.core.ui.RowShape
-import com.worloncode.papervault.core.ui.VaultSheet
 import com.worloncode.papervault.core.ui.Warning
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -264,7 +263,7 @@ private fun TimeChoice(chosen: Int, onChoose: (Int) -> Unit) {
 @Composable
 private fun TimeSheet(current: Int, onDismiss: () -> Unit, onDone: (Int) -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(current) }
-    VaultSheet(stringResource(R.string.lock_timeout_title), onDismiss) {
+    LockSheet(stringResource(R.string.lock_timeout_title), onDismiss) {
         Text(stringResource(R.string.lock_timeout_range), style = Vault.type.caption, color = Vault.colors.inkSoft)
         Slider(minutes.toFloat(), { minutes = it.roundToInt() }, valueRange = 3f..30f, steps = 26)
         Text(pluralStringResource(R.plurals.lock_minutes, minutes, minutes), style = Vault.type.body, color = Vault.colors.ink)

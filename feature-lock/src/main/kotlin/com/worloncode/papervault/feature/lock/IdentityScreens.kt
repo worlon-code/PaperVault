@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.fragment.app.FragmentActivity
 import com.worloncode.papervault.core.design.SecondaryButton
 import com.worloncode.papervault.core.design.Vault
-import com.worloncode.papervault.core.ui.VaultSheet
 
 /**
  * A sheet behind the system prompt (C15, J33). It closes by Cancel, by swiping it away, or by the
@@ -38,7 +37,7 @@ internal fun ConfirmSheet(
 ) {
     var attempt by rememberSaveable { mutableIntStateOf(0) }
     var problem by remember { mutableStateOf<String?>(null) }
-    VaultSheet(stringResource(R.string.lock_confirm_title), onCancel) {
+    LockSheet(stringResource(R.string.lock_confirm_title), onCancel) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Gap()
             Mark(R.drawable.lock_ic_fingerprint, label = stringResource(R.string.lock_try_again)) { attempt++ }

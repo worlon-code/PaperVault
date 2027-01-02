@@ -29,7 +29,6 @@ import com.worloncode.papervault.core.design.pressable
 import com.worloncode.papervault.core.ui.Page
 import com.worloncode.papervault.core.ui.RowShape
 import com.worloncode.papervault.core.ui.VaultField
-import com.worloncode.papervault.core.ui.VaultSheet
 import com.worloncode.papervault.core.ui.Warning
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -74,7 +73,7 @@ internal fun NewQuestion(store: LockStore, onBack: () -> Unit, onSaved: () -> Un
     }
     if (picking) {
         var pick by remember { mutableIntStateOf(chosen) }
-        VaultSheet(stringResource(R.string.lock_select_question), { picking = false }) {
+        LockSheet(stringResource(R.string.lock_select_question), { picking = false }) {
             names.forEachIndexed { i, name ->
                 Row(
                     Modifier.fillMaxWidth().pressable { pick = i },

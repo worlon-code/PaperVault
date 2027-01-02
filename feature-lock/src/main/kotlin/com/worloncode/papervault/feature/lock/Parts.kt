@@ -20,8 +20,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -73,11 +76,12 @@ internal fun Headline(title: String, text: String? = null) {
 
 /** A whole screen with its content in the middle. It scrolls when the phone is held sideways. */
 @Composable
-internal fun Centred(content: @Composable ColumnScope.() -> Unit) {
+internal fun Centred(top: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+        // A screen with the number keys starts at the top, so that they do not move under the finger.
+        verticalArrangement = Arrangement.spacedBy(14.dp, if (top) Alignment.Top else Alignment.CenterVertically),
         content = content,
     )
 }
@@ -157,6 +161,23 @@ internal fun LockDialog(title: String, onDismiss: () -> Unit, content: @Composab
                 Text(title, style = Vault.type.title, color = Vault.colors.ink)
                 content()
             }
+        }
+    }
+}
+
+/** Like core-ui's VaultSheet, but opened in full, so that the button under the list is seen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LockSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val locked by LocalContext.current.services.lock.locked.collectAsState()
+    if (locked) return
+    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Vault.colors.frost) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(title, style = Vault.type.title, color = Vault.colors.ink)
+            content()
         }
     }
 }
