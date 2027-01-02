@@ -34,4 +34,19 @@ fun NavGraphBuilder.settingsGraph(navigator: Navigator, services: AppServices) {
             onPasswords = { navigator.go(Route.Passwords) },
         )
     }
+    composable(SettingsRoute.Appearance) {
+        val scope = rememberCoroutineScope()
+        val controller = remember(services) { SettingsController(services.settings, scope) }
+        val settings by controller.settings.collectAsState()
+        AppearanceScreen(
+            settings = settings,
+            onBack = navigator::back,
+            onThemeMode = controller::setThemeMode,
+            onAccentColor = controller::setAccentColor,
+            onMoreColors = { navigator.go(SettingsRoute.Color) },
+            onFontAdjust = controller::setFontSizeAdjustment,
+            onGlassAndMotion = { navigator.go(SettingsRoute.Glass) },
+            onLanguage = {},
+        )
+    }
 }

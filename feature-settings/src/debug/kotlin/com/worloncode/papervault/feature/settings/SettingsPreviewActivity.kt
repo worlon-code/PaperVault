@@ -54,6 +54,16 @@ class SettingsPreviewActivity : ComponentActivity() {
                             onLibrary = {},
                             onPasswords = {},
                         )
+                        "J03" -> AppearanceScreen(
+                            settings = settings,
+                            onBack = {},
+                            onThemeMode = controller::setThemeMode,
+                            onAccentColor = controller::setAccentColor,
+                            onMoreColors = {},
+                            onFontAdjust = controller::setFontSizeAdjustment,
+                            onGlassAndMotion = {},
+                            onLanguage = {},
+                        )
                     }
                 }
             }

@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +24,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.worloncode.papervault.core.design.*
 import com.worloncode.papervault.core.model.AppSettings
+import com.worloncode.papervault.core.model.ThemeMode
+import com.worloncode.papervault.core.ui.Page
+import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsRow(
@@ -210,6 +215,102 @@ internal fun SettingsHomeScreen(
                 onSettings = {},
             )
         }
+    }
+}
+
+@Composable
+internal fun AccentSwatchRow(
+    selectedColor: Long,
+    onSelect: (Long) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingsController.PresetAccents.forEachIndexed { index, argb ->
+            val isSelected = (selectedColor and 0xFFFFFFL) == (argb and 0xFFFFFFL)
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .pressable { onSelect(argb) }
+                    .semantics {
+                        role = Role.RadioButton
+                        selected = isSelected
+                        contentDescription = "Accent colour ${index + 1}"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Color(argb))
+                        .then(
+                            if (isSelected) Modifier.border(3.dp, Vault.colors.ink, CircleShape)
+                            else Modifier.border(1.dp, Vault.colors.rim, CircleShape),
+                        ),
+                )
+            }
+        }
+    }
+}
+
+/** J03: Appearance screen. */
+@Composable
+internal fun AppearanceScreen(
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onThemeMode: (ThemeMode) -> Unit,
+    onAccentColor: (Long) -> Unit,
+    onMoreColors: () -> Unit,
+    onFontAdjust: (Int) -> Unit,
+    onGlassAndMotion: () -> Unit,
+    onLanguage: () -> Unit,
+) {
+    Page("Appearance", onBack = onBack) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("System", settings.themeMode == ThemeMode.System) { onThemeMode(ThemeMode.System) }
+            Chip("Light", settings.themeMode == ThemeMode.Light) { onThemeMode(ThemeMode.Light) }
+            Chip("Dark", settings.themeMode == ThemeMode.Dark) { onThemeMode(ThemeMode.Dark) }
+        }
+        Text("Accent colour", Modifier.padding(top = 6.dp), style = Vault.type.label, color = Vault.colors.inkSoft)
+        AccentSwatchRow(settings.accentColor, onAccentColor)
+        SecondaryButton("More colours", onClick = onMoreColors)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Text size, Smaller to Default", Modifier.weight(1f), style = Vault.type.label, color = Vault.colors.inkSoft)
+            Text("${settings.fontSizeAdjustment}", style = Vault.type.caption, color = Vault.colors.inkSoft)
+        }
+        Slider(
+            value = settings.fontSizeAdjustment.toFloat(),
+            onValueChange = { onFontAdjust(it.roundToInt()) },
+            valueRange = SettingsController.MIN_FONT_ADJUST.toFloat()..SettingsController.MAX_FONT_ADJUST.toFloat(),
+            steps = 6,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        GlassSurface(Panel, Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .background(Candy.Tomato.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("PDF", style = Vault.type.caption, color = Candy.Tomato)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Sample: Bank statement.pdf", style = Vault.type.bodyStrong, color = Vault.colors.ink)
+                    Text("240 KB", style = Vault.type.caption, color = Vault.colors.inkSoft)
+                }
+            }
+        }
+        SettingsRow("Glass and motion", null, R.drawable.settings_eye, onClick = onGlassAndMotion)
+        SettingsRow("Language", "System", R.drawable.settings_file, onClick = onLanguage)
     }
 }
 
