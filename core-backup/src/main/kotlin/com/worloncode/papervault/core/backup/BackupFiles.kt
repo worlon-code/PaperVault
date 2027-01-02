@@ -79,6 +79,8 @@ class BackupFiles : BackupCodec {
             throw e
         } catch (_: Exception) {
             throw BackupUnreadable()
+        } catch (_: StackOverflowError) {
+            throw BackupUnreadable()
         }
     }
 

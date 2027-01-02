@@ -131,7 +131,7 @@ internal fun BackupScaffold(
             when (state.screen) {
                 Screen.Welcome -> {
                     StatusIcon(R.drawable.backup_cloud)
-                    MessageState("Coming from PDF Manager?", "Restore your backup from Google Drive or a file")
+                    MessageState("Coming from PDF Manager?", "Bring a backup file, or restore a PaperVault backup from Google Drive. Backups that PDF Manager put on Drive cannot be read here: export a file there first.")
                     PrimaryButton("Restore from Google Drive") { state.show(Screen.Connect) }
                     SecondaryButton("Restore from a file") { state.show(Screen.Pick) }
                     SecondaryButton("Start fresh", onClick = onStartFresh)
@@ -142,7 +142,7 @@ internal fun BackupScaffold(
                 Screen.Ready -> Ready(onSave = onSave, onShare = onShare)
                 Screen.Damaged -> {
                     StatusIcon(R.drawable.backup_warning)
-                    MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", state::back)
+                    MessageState("This backup could not be opened", "Wrong passphrase or corrupted backup", "Try again", onAction = state::back)
                 }
                 Screen.Passwords, Screen.Rename -> PasswordReview(state)
                 Screen.Documents, Screen.Choose, Screen.Replace, Screen.Restored -> LibraryReview(state)

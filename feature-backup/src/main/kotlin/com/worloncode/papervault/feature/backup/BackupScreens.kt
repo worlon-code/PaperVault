@@ -73,9 +73,9 @@ internal fun Passphrase(state: BackupState) {
     DialogTitle("Backup passphrase")
     if (creating) Detail("Drive: 12 characters or more. Documents file: 8 or more. It cannot be recovered.")
     Field("Passphrase", key, true) { key = it }
-    if (creating && state.screen == Screen.Create) Field("Confirm passphrase", confirm, true) { confirm = it }
+    if (creating) Field("Confirm passphrase", confirm, true) { confirm = it }
     SecondaryButton("Cancel", onClick = state::back)
-    PrimaryButton("OK", enabled = !creating || key.isNotBlank() && key.length >= minimum && (state.screen == Screen.DrivePhrase || key == confirm)) {
+    PrimaryButton("OK", enabled = !creating || key.isNotBlank() && key.length >= minimum && key == confirm) {
         when (state.screen) {
             Screen.Create -> state.create(key)
             Screen.Open -> state.open(key)

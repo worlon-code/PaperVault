@@ -106,6 +106,7 @@ internal class BackupState(private val services: AppServices, application: Appli
                 show(previous)
             }
             Screen.Working -> services.jobs.cancel(operation)
+            Screen.Restored -> finishDocuments()
             Screen.Drive -> if (choosing) toggleChoosing() else reset(if (selected != null) Screen.Drive else Screen.Home)
             else -> reset(if (selected != null || screen == Screen.Summary && account != null) Screen.Drive else Screen.Home)
         }
@@ -131,6 +132,11 @@ internal class BackupState(private val services: AppServices, application: Appli
                 show(origin)
                 error = "Not enough memory to process this backup."
             } catch (_: BackupUnreadable) {
+                show(Screen.Damaged)
+            } catch (_: OutOfMemoryError) {
+                show(origin)
+                error = "Not enough memory to process this backup."
+            } catch (_: StackOverflowError) {
                 show(Screen.Damaged)
             } catch (_: java.io.IOException) {
                 show(if (origin in listOf(Screen.Confirm, Screen.DrivePhrase, Screen.Delete, Screen.Disconnect)) Screen.Offline else origin)
@@ -185,7 +191,8 @@ internal class BackupState(private val services: AppServices, application: Appli
     }
 
     fun save(uri: Uri) = work("Saving") {
-        app.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(checkNotNull(output)) }
+        val bytes = checkNotNull(output)
+        app.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
         reset()
     }
 
@@ -454,8 +461,13 @@ internal class BackupState(private val services: AppServices, application: Appli
                         return
                     }
                     "Digital signature" -> {
-                        services.signatures.setOwn(checkNotNull(data.signature), checkNotNull(data.certificate))
-                        summary += name to "Restored"
+                        // Replacing it cannot be undone, so the one already here stays.
+                        if (services.signatures.own() != null) {
+                            summary += name to "Kept the signature already on this phone"
+                        } else {
+                            services.signatures.setOwn(checkNotNull(data.signature), checkNotNull(data.certificate))
+                            summary += name to "Restored"
+                        }
                     }
                     "Drawn signatures" -> {
                         val count = restoreDrawn(Payloads.drawn(checkNotNull(data.drawn)))

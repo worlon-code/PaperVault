@@ -13,8 +13,13 @@ class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPasswor
         SavedPassword(entry, checkNotNull(vault.reveal(entry.id)))
     }
 
+    /** The vault as a restore sees it: an unreadable password holds its name with an unknown secret. */
+    private suspend fun existing() = vault.entries.first().map { entry ->
+        SavedPassword(entry, vault.reveal(entry.id) ?: "\u0000unreadable:${entry.id}")
+    }
+
     suspend fun review(): PasswordPlan {
-        val local = snapshot()
+        val local = existing()
         conflicts.clear()
         val names = local.map { it.entry.name }.toSet()
         val bySecret = local.associateBy { it.secret }
@@ -27,7 +32,7 @@ class PasswordPlan(private val vault: PasswordVault, val rows: List<SavedPasswor
     }
 
     suspend fun apply(choices: Map<Int, String> = emptyMap()): Int {
-        val known = snapshot().associate { it.entry.name to it.secret }.toMutableMap()
+        val known = existing().associate { it.entry.name to it.secret }.toMutableMap()
         val originalSecrets = known.values.toSet()
         var count = 0
         for ((index, row) in rows.withIndex()) {
@@ -142,7 +147,7 @@ class LibraryPlan(private val local: List<LibraryItem>, val data: DocumentBackup
             val current = matches[item.id] ?: item
             current.copy(id = parents.getValue(item.id), name = item.name, parentId = parents[item.parentId])
         }.distinctBy { it.id } else result(selected)
-        if (replace) return LibraryUndo(library.replaceAll(next), next)
+        if (replace) return LibraryUndo(library.replaceAll(next), library.all())
         val changes = next.filter { it !in local }
         if (changes.isNotEmpty()) library.put(changes)
         return LibraryUndo(local, library.all())
