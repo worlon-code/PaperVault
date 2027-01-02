@@ -39,6 +39,7 @@ internal class FileSession(val mode: Mode, extensions: List<String>, many: Boole
     var week by mutableStateOf(false)
     var large by mutableStateOf(false)
     var order by mutableStateOf(Order.Name)
+    var answering by mutableStateOf(false)
     var ascending by mutableStateOf(true)
     var list by mutableStateOf<List<FileEntry>?>(null)
     var failure by mutableStateOf(false)
@@ -82,15 +83,15 @@ internal class FileSession(val mode: Mode, extensions: List<String>, many: Boole
         browser.kind = type
         browser.large = large
         browser.week = week
-        browser.order = if (tab == Tab.Recent) Order.Date else order
-        browser.ascending = if (tab == Tab.Recent) false else ascending
+        browser.order = order
+        browser.ascending = ascending
         return browser.visible(list.orEmpty())
     }
 
     fun back(roots: List<File>, close: () -> Unit) {
         when {
             sheet != null -> sheet = null
-            selected.isNotEmpty() -> selected.clear()
+            selected.isNotEmpty() && mode == Mode.Manage -> selected.clear()
             query.isNotEmpty() -> query = ""
             recycling -> enter(null)
             tab != Tab.Folder -> tab = Tab.Folder
@@ -152,10 +153,34 @@ internal fun BrowserScreen(
     val context = LocalContext.current
     val state = remember { FileSession(mode, extensions, many, services) }
     val roots = remember(state.revision) { FilesModule.roots(context) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { state.refresh() }
     val scope = rememberCoroutineScope()
     val back = { state.back(roots, close) }
     val actions = remember { FileActions(state, context.applicationContext, navigator) }
     BackHandler(onBack = back)
+    fun confirm() {
+        if (state.answering) return
+        state.answering = true
+        scope.launch {
+            try {
+                val paths = state.selected.map { it.path }
+                val answer = if (mode == Mode.Folder) {
+                    val folder = checkNotNull(state.folder)
+                    check(services.files.entry(folder.path)?.isFolder == true)
+                    folder.path
+                } else {
+                    check(paths.isNotEmpty() && paths.all { services.files.entry(it)?.let(state.browser::accepts) == true })
+                    ArrayList(paths)
+                }
+                navigator.answer(answer)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                state.error = "A file or folder is no longer available"
+                state.answering = false
+            }
+        }
+    }
     LaunchedEffect(state.folder, state.tab, state.revision, state.hidden, state.recycling) { state.load(context) }
     val title = when {
         state.recycling -> "Recycle bin"
@@ -179,7 +204,10 @@ internal fun BrowserScreen(
                 if (mode != Mode.Folder) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Tab.entries.forEach { tab ->
-                            Chip(tab.name, tab == state.tab) { state.tab = tab }
+                            Chip(tab.name, tab == state.tab) {
+                                state.tab = tab
+                                if (tab == Tab.Recent) { state.order = Order.Date; state.ascending = false }
+                            }
                         }
                     }
                 }
@@ -205,18 +233,11 @@ internal fun BrowserScreen(
                 }
                 if (!state.failure && state.list != null) {
                     when (mode) {
-                        Mode.Folder -> PrimaryButton("Use this folder (${folder.name})") { navigator.answer(folder.path) }
+                        Mode.Folder -> PrimaryButton("Use this folder (${folder.name})", enabled = !state.answering, onClick = ::confirm)
                         Mode.Files -> {
                             val label = action.ifBlank { "Choose" }
                             val count = state.selected.size
-                            PrimaryButton(if (many) "$label $count files" else label, enabled = count > 0) {
-                                scope.launch {
-                                    val paths = state.selected.map { it.path }
-                                    if (paths.all { services.files.entry(it)?.let(state.browser::accepts) == true }) {
-                                        navigator.answer(ArrayList(paths))
-                                    } else state.error = "A file is no longer available"
-                                }
-                            }
+                            PrimaryButton(if (many) "$label $count files" else label, enabled = count > 0 && !state.answering, onClick = ::confirm)
                         }
                         Mode.Manage -> ActionsBar(state, actions)
                     }
@@ -272,7 +293,8 @@ private fun Entries(state: FileSession, entries: List<FileEntry>, actions: FileA
     val context = LocalContext.current
     val date = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val click: (FileEntry) -> Unit = { entry ->
-        if (entry.isFolder) state.enter(File(entry.path))
+        if (entry.isFolder && state.mode == Mode.Manage && state.choosing) state.select(entry)
+        else if (entry.isFolder) state.enter(File(entry.path))
         else if (state.choosing) state.select(entry)
         else actions.open(entry)
     }

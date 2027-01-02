@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.provider.Settings
 import com.worloncode.papervault.core.model.*
+import kotlinx.coroutines.*
 
 object FilesModule {
     internal fun roots(context: Context): List<java.io.File> {
@@ -20,9 +21,19 @@ object FilesModule {
 
     fun store(context: Context): FileStore {
         val app = context.applicationContext
-        return DeviceFiles(roots(app), app.filesDir, BinClock {
+        val store = DeviceFiles(roots(app), app.filesDir, BinClock {
             Tick(Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, -1), SystemClock.elapsedRealtime())
         })
+        store.mounted = { roots(app) }
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            while (isActive) {
+                try { store.recycled() } catch (e: CancellationException) { throw e } catch (_: Exception) {
+                    // Try again when the volume is available.
+                }
+                delay(3600000)
+            }
+        }
+        return store
     }
 
     fun saver(context: Context, files: FileStore, library: LibraryStore): SaveService =

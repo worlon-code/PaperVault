@@ -31,9 +31,11 @@ internal class Transfers(private val store: DeviceFiles) {
             folder.toPath().startsWith(source.toPath()) ||
                 sources.any { other -> other != source && other.toPath().startsWith(source.toPath()) }
         })
+        val targets = sources.map { store.child(folder, it.name) }
+        require(targets.none { target -> sources.any { it.toPath().startsWith(target.toPath()) } })
         for ((index, source) in sources.withIndex()) {
             currentCoroutineContext().ensureActive()
-            val target = store.child(folder, source.name)
+            val target = targets[index]
             val original = stamp(source) ?: error("Source is missing")
             val previous = stamp(target)
             val choice = if (previous != null) conflict(target.path) else Conflict.KeepBoth
@@ -45,6 +47,7 @@ internal class Transfers(private val store: DeviceFiles) {
                         store.child(folder, availableName(source.name) { File(folder, it).exists() })
                     } else target
                     val replace = choice == Conflict.Replace && previous != null
+                    currentCoroutineContext().ensureActive()
                     if (move && store.volume(source) == store.volume(folder)) {
                         publish(source, destination, replace)
                     } else {
@@ -55,6 +58,7 @@ internal class Transfers(private val store: DeviceFiles) {
                             check(stamp(source) == original && stamp(target) == previous)
                             publish(stage, destination, replace)
                             if (move) {
+                                currentCoroutineContext().ensureActive()
                                 check(stamp(source) == original)
                                 store.bin.recycle(source)
                             }

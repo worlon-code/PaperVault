@@ -17,10 +17,12 @@ import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
 
 internal class DeviceFiles(
-    private val volumes: List<File>,
+    private val initialVolumes: List<File>,
     val privateRoot: File,
     val clock: BinClock = BinClock { Tick(0, System.nanoTime() / 1000000) },
 ) : FileStore {
+    var mounted: () -> List<File> = { initialVolumes }
+    private val volumes get() = mounted()
     val libraryRoot = File(privateRoot, "library")
     val mutations = Mutex()
     val transfers = Transfers(this)

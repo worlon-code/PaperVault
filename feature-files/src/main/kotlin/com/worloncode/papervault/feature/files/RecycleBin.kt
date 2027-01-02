@@ -1,6 +1,7 @@
 package com.worloncode.papervault.feature.files
 
 import com.worloncode.papervault.core.model.*
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -83,7 +84,7 @@ internal class RecycleBin(private val store: DeviceFiles) {
     }
 
     private fun update(record: Record, now: Tick): Boolean {
-        if (!record.volume.isDirectory || Files.isSymbolicLink(record.item.parentFile!!.toPath())) return false
+        if (!record.volume.isDirectory || Files.isSymbolicLink(record.item.parentFile!!.toPath()) || Files.isSymbolicLink(record.item.toPath())) return false
         if (!record.item.exists()) {
             if (record.origin.exists()) record.info.delete()
             return false
@@ -92,7 +93,8 @@ internal class RecycleBin(private val store: DeviceFiles) {
             start(record, now)
             return true
         }
-        if (record.age !in 0..month || record.elapsed < 0 || now.elapsed < 0) return true
+        if (record.data.getProperty("pending") != "false" || record.age !in 0..month || record.elapsed < 0 || now.elapsed < 0) return true
+        if (now.boot < 0 || record.boot == now.boot && now.elapsed < record.elapsed) return true
         if (record.boot == now.boot && now.boot >= 0 && now.elapsed >= record.elapsed) {
             record.age += minOf(month - record.age, now.elapsed - record.elapsed)
         }
@@ -130,7 +132,13 @@ internal class RecycleBin(private val store: DeviceFiles) {
         val origin = store.mutable(record.origin.path)
         val parent = origin.parentFile!!
         check(parent.isDirectory)
-        val target = if (!origin.exists()) origin else when (conflict(origin.path)) {
+        val existing = if (origin.exists()) store.describe(origin) else null
+        val source = store.describe(record.item)
+        val choice = if (existing != null) conflict(origin.path) else Conflict.KeepBoth
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        require(!Files.isSymbolicLink(record.item.parentFile!!.toPath()))
+        check(store.describe(record.item) == source && (if (origin.exists()) store.describe(origin) else null) == existing)
+        val target = if (existing == null) origin else when (choice) {
             Conflict.Skip -> return
             Conflict.KeepBoth -> store.child(parent, availableName(origin.name) { File(parent, it).exists() })
             Conflict.Replace -> {

@@ -77,6 +77,39 @@ class TransfersTest {
         assertTrue(runCatching { store.copy(listOf(target.path), target.path) { Conflict.Replace }.collect() }.isFailure)
     }
 
+    @Test fun rejectOverlappingTargetsBeforeAnyWrite() = runBlocking {
+        val root = temp.newFolder("phone")
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"))
+        val a = File(root, "a").apply { mkdir() }
+        val b = File(root, "b").apply { mkdir() }
+        val first = File(a, "report").apply { writeText("first") }
+        val second = File(b, "report").apply { writeText("second") }
+        val result = runCatching {
+            store.move(listOf(first.path, second.path), b.path) { Conflict.Replace }.collect()
+        }
+        assertTrue(result.isFailure)
+        assertEquals("first", first.readText())
+        assertEquals("second", second.readText())
+        assertTrue(runCatching { store.copy(listOf(second.path), b.path) { Conflict.Replace }.collect() }.isFailure)
+        assertEquals("second", second.readText())
+    }
+
+    @Test fun backwardsElapsedTimeCannotAdvanceExpiry() = runBlocking {
+        val root = temp.newFolder("phone")
+        var now = Tick(7, 0)
+        val store = DeviceFiles(listOf(root), temp.newFolder("private"), BinClock { now })
+        val file = File(root, "old").apply { writeText("sample") }
+        store.delete(listOf(file.path)).collect()
+        now = Tick(7, 20 * day)
+        assertEquals(1, store.recycled().size)
+        now = Tick(7, day)
+        assertEquals(1, store.recycled().size)
+        now = Tick(7, 12 * day)
+        assertEquals(1, store.recycled().size)
+        now = Tick(7, 30 * day)
+        assertTrue(store.recycled().isEmpty())
+    }
+
     @Test fun cancelDuringCopyPreservesBothSides() = runBlocking {
         val root = temp.newFolder("phone")
         val store = DeviceFiles(listOf(root), temp.newFolder("private"))

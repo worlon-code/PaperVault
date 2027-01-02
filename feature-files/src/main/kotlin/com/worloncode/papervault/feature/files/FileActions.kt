@@ -108,10 +108,11 @@ internal class FileActions(private val state: FileSession, private val context: 
                 state.sheet = null
                 state.refresh()
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 state.sheet = null
                 state.refresh()
                 state.error = "Could not finish $title. Check storage and try again."
+                throw IllegalStateException("Could not finish $title", e)
             } finally {
                 job = null
                 answer = null
@@ -142,9 +143,10 @@ internal class FileActions(private val state: FileSession, private val context: 
         val entries = current
         val destination = checkNotNull(target)
         val completed = mutableListOf<Pair<FileEntry, FileEntry>>()
-        val title = if (move) "Moving" else "Copying"
+        val moving = move
+        val title = if (moving) "Moving" else "Copying"
         start(title) { progress ->
-            val flow = store.transfers.transfer(entries.map { it.path }, destination.path, move, ::choose) { bytes += it }
+            val flow = store.transfers.transfer(entries.map { it.path }, destination.path, moving, ::choose) { bytes += it }
             flow.collect { item ->
                 if (item.current.isNotEmpty()) {
                     store.entry(item.current)?.let { completed.add(entries[item.done - 1] to it) }
@@ -152,12 +154,17 @@ internal class FileActions(private val state: FileSession, private val context: 
                 progress(item)
             }
             state.selected.clear()
-            if (move && completed.isNotEmpty()) {
+            if (moving && completed.isNotEmpty()) {
                 Messages.show("Moved ${completed.size} files to ${destination.name}", "Undo") {
                     services.jobs.start("Undo move") {
                         for ((original, moved) in completed.asReversed()) {
                             check(store.entry(moved.path) == moved && store.entry(original.path) == null)
-                            store.move(listOf(moved.path), File(original.path).parentFile!!.path) { Conflict.Skip }.collect()
+                            store.mutations.withLock {
+                                val from = store.mutable(moved.path)
+                                val to = store.mutable(original.path)
+                                check(store.describe(from) == moved && !to.exists())
+                                java.nio.file.Files.move(from.toPath(), to.toPath())
+                            }
                         }
                         state.refresh()
                         null

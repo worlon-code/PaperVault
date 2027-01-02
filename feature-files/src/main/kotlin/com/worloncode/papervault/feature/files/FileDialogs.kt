@@ -18,7 +18,7 @@ import java.util.Date
 internal fun ActionsBar(state: FileSession, actions: FileActions) {
     if (state.selected.isEmpty()) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("New", false) { state.sheet = Sheet.NewFolder }
+            if (state.tab == Tab.Folder) Chip("New", false) { state.sheet = Sheet.NewFolder }
             Chip("More", false) { state.sheet = Sheet.Menu }
             if (actions.job != null) Chip("Progress", false) { state.sheet = Sheet.Progress }
         }
@@ -97,8 +97,8 @@ internal fun FileDialogs(state: FileSession, actions: FileActions) {
             Text("Tap the same choice again to turn the order round", style = Vault.type.body, color = Vault.colors.ink)
         }
         Sheet.Menu -> VaultSheet("Folder", close) {
-            VaultRow("New folder") { state.sheet = Sheet.NewFolder }
-            VaultRow("Select all") { state.selected.clear(); state.selected.addAll(state.visible()); close() }
+            if (state.tab == Tab.Folder) VaultRow("New folder") { state.sheet = Sheet.NewFolder }
+            if (state.visible().isNotEmpty()) VaultRow("Select all") { state.selected.clear(); state.selected.addAll(state.visible()); close() }
             VaultRow(if (state.hidden) "Hide hidden files" else "Show hidden files") {
                 state.hidden = !state.hidden
                 close()
@@ -112,6 +112,7 @@ internal fun FileDialogs(state: FileSession, actions: FileActions) {
                 FileOption("Open with") { actions.share(true) }, FileOption("Share") { actions.share() },
             )
             val others = listOf(
+                FileOption("Select") { state.select(first) },
                 FileOption("Add to library", actions::addToLibrary),
                 FileOption("Rename") { state.sheet = Sheet.Rename },
                 FileOption("Copy") { actions.destination(false) },
