@@ -37,9 +37,10 @@ class RoutesTest {
 
     @Test
     fun theBottomBarOpensEachTab() {
-        for ((tab, placeholder) in listOf("Library" to "Track 06 builds this.", "Passwords" to "Track 04 builds this.", "Settings" to "Track 03 builds this.")) {
+        // Passwords and Settings are real screens now: "No passwords yet" needs a clean install.
+        for ((tab, shown) in listOf("Library" to "Track 06 builds this.", "Passwords" to "No passwords yet", "Settings" to "Appearance")) {
             rule.onAllNodesWithText(tab).onFirst().performClick()
-            rule.onNodeWithText(placeholder).assertIsDisplayed()
+            rule.onNodeWithText(shown).assertIsDisplayed()
         }
     }
 }

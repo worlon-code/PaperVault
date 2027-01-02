@@ -17,7 +17,7 @@ class FakeVault : PasswordVault {
 
     override suspend fun add(name: String, value: String, tags: List<String>, favorite: Boolean): SaveResult {
         if (state.value.any { it.name == name }) return SaveResult.NameTaken
-        state.value.firstOrNull { values[it.id] == value }?.let { return SaveResult.AlreadySaved(it.name) }
+        holder(value)?.let { return SaveResult.AlreadySaved(it.name) }
         return store(PasswordEntry(0, name, favorite, tags), value)
     }
 
@@ -27,6 +27,8 @@ class FakeVault : PasswordVault {
         while (state.value.any { it.name == name }) name = "${entry.name} (${n++})"
         return store(entry.copy(name = name), value)
     }
+
+    private fun holder(value: String) = state.value.firstOrNull { values[it.id] == value }
 
     private fun store(entry: PasswordEntry, value: String): SaveResult {
         val id = ++next
@@ -42,15 +44,22 @@ class FakeVault : PasswordVault {
     }
 
     override suspend fun change(id: Long, value: String): SaveResult {
+        val before = values[id] ?: return SaveResult.Unavailable
+        if (before == value) return SaveResult.Saved(id)
+        holder(value)?.let { return SaveResult.AlreadySaved(it.name) }
+        replace(id, value)
+        return SaveResult.Saved(id)
+    }
+
+    private fun replace(id: Long, value: String) {
         values[id]?.let { before -> old[id] = (listOf(OldPassword(++next, 0) to before) + old[id].orEmpty()).take(5) }
         values[id] = value
-        return SaveResult.Saved(id)
     }
 
     override suspend fun setFavorite(id: Long, favorite: Boolean) = edit(id) { it.copy(favorite = favorite) }
     override suspend fun delete(id: Long) { state.value = state.value.filter { it.id != id }; values.remove(id); old.remove(id) }
     override suspend fun history(id: Long) = old[id].orEmpty().map { it.first }
-    override suspend fun restoreOld(id: Long, oldId: Long) { old[id]?.firstOrNull { it.first.id == oldId }?.let { change(id, it.second) } }
+    override suspend fun restoreOld(id: Long, oldId: Long) { old[id]?.firstOrNull { it.first.id == oldId }?.let { replace(id, it.second) } }
     override suspend fun reveal(id: Long, oldId: Long?) =
         if (oldId == null) values[id] else old[id]?.firstOrNull { it.first.id == oldId }?.second
 
