@@ -21,6 +21,11 @@ class FakePdfEngine(
         return FakePdfDocument(File(path).name, texts, needed != null)
     }
 
+    override suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean) {
+        if (!allowUnlocked && inputs.any { it.path in passwords }) throw NotAllowed()
+        to.write(inputs.joinToString("\n") { it.path }.toByteArray())
+    }
+
     override suspend fun createCertificate(file: CertificateFile, name: String, email: String?, organization: String?, years: Int) {
         require(file.password.length >= 8) { "The password needs 8 characters" }
         File(file.path).writeText("fake certificate of $name")
@@ -28,7 +33,13 @@ class FakePdfEngine(
 }
 
 private class FakePdfDocument(name: String, original: List<String>, locked: Boolean) :
-    PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor, PdfSigning, PdfExport {
+    PdfDocument, PdfText, PdfEditor, PdfForms, PdfSecurity, PdfRedactor, PdfSigning, PdfExport, PdfMarks,
+    PdfContent, PdfLinks {
+    override val marks: PdfMarks = this
+    override val content: PdfContent = this
+    override val links: PdfLinks = this
+    private val addedLinks = mutableListOf<Pair<Int, PageLink>>()
+    private val notes = mutableListOf<PdfComment>()
     private val signed = mutableListOf<PdfSignature>()
     override val signing: PdfSigning = this
     override val export: PdfExport = this
@@ -156,8 +167,8 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     }
 
     override suspend fun outline() = texts.indices.map { OutlineEntry("Page ${it + 1}", 0, it) }
-    override suspend fun links(page: Int) = emptyList<PageLink>()
-    override suspend fun comments() = emptyList<PdfComment>()
+    override suspend fun links(page: Int) = addedLinks.filter { it.first == page }.map { it.second }
+    override suspend fun comments(): List<PdfComment> = notes.toList()
     override suspend fun attachments() = emptyList<PdfAttachment>()
     override suspend fun saveAttachment(index: Int, to: OutputStream) = throw IndexOutOfBoundsException("No attachments")
     override suspend fun save(to: OutputStream) {
@@ -180,6 +191,90 @@ private class FakePdfDocument(name: String, original: List<String>, locked: Bool
     override suspend fun text(to: OutputStream) = to.write(texts.joinToString("\u000c").toByteArray())
 
     override suspend fun reducedCopy(to: OutputStream) = false
+
+    override suspend fun crop(pages: List<Int>, left: Float, top: Float, right: Float, bottom: Float) {
+        unsaved = true
+    }
+
+    override suspend fun extract(pages: List<Int>, to: OutputStream, allowUnlocked: Boolean) {
+        if (info.passwordLocked && !allowUnlocked) throw NotAllowed()
+        to.write(pages.joinToString("\n") { texts[it] }.toByteArray())
+    }
+
+    private fun addNote(page: Int, type: String, area: PageRect, contents: String? = null) {
+        notes.add(PdfComment(page, notes.count { it.page == page }, type, area, contents = contents))
+        unsaved = true
+    }
+
+    override suspend fun markText(page: Int, areas: List<PageRect>, style: MarkupStyle, color: Int?) =
+        areas.forEach { addNote(page, style.name, it) }
+
+    override suspend fun draw(page: Int, strokes: List<List<PagePoint>>, color: Int, width: Float) =
+        addNote(page, "Ink", PageRect(0f, 0f, 1f, 1f))
+
+    override suspend fun note(page: Int, at: PagePoint, text: String) =
+        addNote(page, "Text", PageRect(at.x, at.y, at.x + 20f, at.y + 20f), text)
+
+    override suspend fun write(page: Int, area: PageRect, text: String, size: Float, color: Int) =
+        change(texts.mapIndexed { i, t -> if (i == page) "$t $text" else t })
+
+    override suspend fun picture(page: Int, area: PageRect, path: String) {
+        unsaved = true
+    }
+
+    override suspend fun removeComment(page: Int, index: Int) {
+        if (!notes.removeAll { it.page == page && it.index == index }) throw IndexOutOfBoundsException("No comment")
+        unsaved = true
+    }
+
+    override suspend fun removeLink(page: Int, index: Int) {
+        addedLinks.remove(addedLinks.filter { it.first == page }[index])
+        unsaved = true
+    }
+
+    override suspend fun watermark(watermark: Watermark, pages: List<Int>?) {
+        unsaved = true
+    }
+
+    override suspend fun pageNumbers(numbers: PageNumbers, pages: List<Int>?) {
+        unsaved = true
+    }
+
+    override suspend fun blocks(page: Int): List<TextBlock> = texts[page].takeIf { it.isNotEmpty() }?.let {
+        listOf(TextBlock(0, it, rect(0, it.length)))
+    }.orEmpty()
+
+    override suspend fun setParagraph(page: Int, index: Int, text: String) =
+        change(texts.mapIndexed { i, t -> if (i == page) text else t })
+
+    override suspend fun pictures(page: Int) = emptyList<PagePicture>()
+
+    override suspend fun movePicture(page: Int, index: Int, to: PageRect) = throw IndexOutOfBoundsException("No pictures")
+
+    override suspend fun replacePicture(page: Int, index: Int, path: String) = throw IndexOutOfBoundsException("No pictures")
+
+    override suspend fun removePicture(page: Int, index: Int) = throw IndexOutOfBoundsException("No pictures")
+
+    override suspend fun addWeb(page: Int, area: PageRect, address: String) {
+        addedLinks.add(page to PageLink(area, uri = address))
+        unsaved = true
+    }
+
+    override suspend fun addJump(page: Int, area: PageRect, toPage: Int) {
+        addedLinks.add(page to PageLink(area, page = toPage))
+        unsaved = true
+    }
+
+    override suspend fun addTextLayer(recognizer: TextRecognizer): Int {
+        var added = 0
+        change(texts.mapIndexed { i, t ->
+            if (t.isNotEmpty()) return@mapIndexed t
+            val words = recognizer.words(render(i, 100, null))
+            if (words.isNotEmpty()) added++
+            words.joinToString(" ") { it.text }
+        })
+        return added
+    }
 
     private fun rect(start: Int, end: Int) = PageRect(36f + start * 6f, 36f, 36f + end * 6f, 48f)
 
