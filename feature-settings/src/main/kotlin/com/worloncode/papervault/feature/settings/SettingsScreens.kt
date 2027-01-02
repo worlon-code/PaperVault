@@ -1,0 +1,215 @@
+package com.worloncode.papervault.feature.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.worloncode.papervault.core.design.*
+import com.worloncode.papervault.core.model.AppSettings
+
+@Composable
+internal fun SettingsRow(
+    title: String,
+    detail: String? = null,
+    icon: Int,
+    trailing: String? = "›",
+    onClick: () -> Unit,
+) {
+    GlassSurface(
+        Panel,
+        Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+            .pressable(onClick = onClick)
+            .semantics { role = Role.Button },
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .background(Vault.colors.glass, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = Vault.colors.ink)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = Vault.type.bodyStrong, color = Vault.colors.ink)
+                if (!detail.isNullOrEmpty()) {
+                    Text(detail, style = Vault.type.caption, color = Vault.colors.inkSoft)
+                }
+            }
+            if (trailing != null) {
+                Text(trailing, style = Vault.type.body, color = Vault.colors.inkSoft)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusBanner(text: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(Panel)
+            .background(Candy.Lime.copy(alpha = 0.24f))
+            .border(1.dp, Candy.Lime, Panel)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(R.drawable.settings_check), null, Modifier.size(18.dp), tint = Vault.colors.ink)
+        Text(text, style = Vault.type.bodyStrong, color = Vault.colors.ink)
+    }
+}
+
+@Composable
+private fun SettingsDock(
+    onHome: () -> Unit,
+    onLibrary: () -> Unit,
+    onPasswords: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    GlassSurface(Capsule, Modifier.fillMaxWidth(), fill = Vault.colors.frost) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DockItem("Home", R.drawable.settings_home, selected = false, onClick = onHome)
+            DockItem("Library", R.drawable.settings_folder, selected = false, onClick = onLibrary)
+            DockItem("Passwords", R.drawable.settings_key, selected = false, onClick = onPasswords)
+            DockItem("Settings", R.drawable.settings_gear, selected = true, onClick = onSettings)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DockItem(
+    label: String,
+    icon: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) Vault.colors.accent else Color.Transparent
+    val tint = if (selected) Color.White else Vault.colors.inkSoft
+    Column(
+        Modifier
+            .weight(1f)
+            .defaultMinSize(minHeight = 48.dp)
+            .clip(Capsule)
+            .background(bg)
+            .pressable(onClick = onClick)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+                contentDescription = label
+            }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(20.dp), tint = tint)
+        Text(label, style = Vault.type.caption, color = tint)
+    }
+}
+
+/** J01: Settings home screen. */
+@Composable
+internal fun SettingsHomeScreen(
+    settings: AppSettings,
+    onSearch: () -> Unit,
+    onAppearance: () -> Unit,
+    onStartScreen: () -> Unit,
+    onSaveFilesTo: () -> Unit,
+    onReadingAndFiles: () -> Unit,
+    onLockAndPrivacy: () -> Unit,
+    onSavedPasswords: () -> Unit,
+    onSignatures: () -> Unit,
+    onBackupAndRestore: () -> Unit,
+    onDeveloperTools: () -> Unit,
+    onAbout: () -> Unit,
+    onHome: () -> Unit,
+    onLibrary: () -> Unit,
+    onPasswords: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 84.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                "Settings",
+                Modifier.padding(top = 10.dp, bottom = 2.dp),
+                style = Vault.type.headline,
+                color = Vault.colors.ink,
+            )
+            GlassSurface(
+                Panel,
+                Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .pressable(onClick = onSearch)
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Search settings"
+                    },
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(painterResource(R.drawable.settings_search), null, Modifier.size(18.dp), tint = Vault.colors.inkSoft)
+                    Text("Search settings", style = Vault.type.body, color = Vault.colors.inkSoft)
+                }
+            }
+            StatusBanner("Protected by fingerprint and PIN")
+            SettingsRow("Appearance", "Theme, colour, text, glass, language", R.drawable.settings_eye, onClick = onAppearance)
+            SettingsRow("Start screen", startScreenLabel(settings.startScreen), R.drawable.settings_home, onClick = onStartScreen)
+            SettingsRow("Save files to", "Download/PaperVault", R.drawable.settings_folder, onClick = onSaveFilesTo)
+            SettingsRow("Reading and opening files", null, R.drawable.settings_file, onClick = onReadingAndFiles)
+            SettingsRow("Lock and privacy", "Fingerprint, ${settings.autoLockMinutes} minutes", R.drawable.settings_lock, onClick = onLockAndPrivacy)
+            SettingsRow("Saved passwords", null, R.drawable.settings_key, onClick = onSavedPasswords)
+            SettingsRow("Signatures", null, R.drawable.settings_pen, onClick = onSignatures)
+            SettingsRow("Backup and restore", null, R.drawable.settings_cloud, onClick = onBackupAndRestore)
+            SettingsRow("Developer tools", "Shown once unlocked", R.drawable.settings_gear, onClick = onDeveloperTools)
+            SettingsRow("About", "Version 2.0 (Dev) ●", R.drawable.settings_file, onClick = onAbout)
+            Spacer(Modifier.height(8.dp))
+        }
+        Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 10.dp)) {
+            SettingsDock(
+                onHome = onHome,
+                onLibrary = onLibrary,
+                onPasswords = onPasswords,
+                onSettings = {},
+            )
+        }
+    }
+}
+
