@@ -1,6 +1,6 @@
 # Plan: app lock and identity check (track 03, first part)
 
-Status: design, reviewed with EGM and revised.
+Status: built. Design reviewed with EGM, code reviewed with one EGM reviewer.
 
 ## Why
 
@@ -114,8 +114,11 @@ off the main thread; the keypad ignores taps meanwhile.
 ### Locking
 
 - `locked` starts as `protection.any`.
-- `paused()` records `elapsedRealtime` and whether the pause is exempt. `resumed()` takes that record
-  away and locks if protection is on and the time away reached the limit. No record, no lock.
+- The lock watches the app's activities itself: going out of sight with none left records
+  `elapsedRealtime` and whether the pause is exempt; coming back takes that record away and locks if
+  protection is on and the time away reached the limit. No record, no lock. A rotation records
+  nothing. `AppLock.paused()` and `resumed()` do nothing here, because with Quick Preview two
+  activities' calls cross.
 - The limit is `autoLockMinutes` (3 to 30). For an exempt pause it is 10 minutes more, so that a file
   picker or sign-in page left open for hours still locks.
 - `exemptNextPause()` marks only the next pause, and only if it starts within 30 seconds of the
@@ -183,6 +186,9 @@ and verified before the old one is replaced.
 | Fingerprint lock off | The current PIN or a scan; with no app PIN, the lock screen's prompt |
 | Lock time (chips, J08), screenshots switch | Nothing |
 
+A08 and A09 are screens of their own. They are drawn only with a permission J07 gives after the
+check, kept in memory and withdrawn when the app locks; without it they go back.
+
 The screenshots switch is `AppSettings.secureScreen`, which the app applies already. "Lock after"
 shows only when a lock is set.
 
@@ -205,8 +211,8 @@ Drive upload always asks it) and, after issue 28, Show and Copy (question asked)
 
 ### Changing or first setting the question (J07 → J33 → A09, A14)
 
-- Phone has a screen lock: J33, then the prompt. The screen lock page can stop the activity, so the
-  next pause is exempted.
+- Phone has a screen lock: J33, then the prompt. Before Android 11 the screen lock page stops the
+  activity, so there the next pause is exempted.
 - No screen lock: the app PIN if set. Else, if a question exists, its current answer. Else (first
   set-up) nothing.
 
@@ -245,7 +251,7 @@ the background and is registered on every resume, after the screens' own, so it 
 | Biometric results are not bound to a Keystore key | Weak biometrics (face) cannot be |
 | The lock guards screens, not files | Documents are not encrypted |
 | Before Android 13 the recents preview can show the last screen, and a return may show it for one frame | Accepted; the screenshots switch hides the preview |
-| A new activity from another track would not be covered | Only `MainActivity` exists today |
+| A new activity from another track would not be covered | Quick Preview (track 07) reads `locked` itself and shows nothing while locked |
 
 ## Alternatives considered
 

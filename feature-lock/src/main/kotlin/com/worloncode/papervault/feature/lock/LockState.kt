@@ -1,5 +1,6 @@
 package com.worloncode.papervault.feature.lock
 
+import android.os.Build
 import com.worloncode.papervault.core.model.AppLock
 import com.worloncode.papervault.core.model.LockProtection
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +23,16 @@ internal class LockState(
     override val protection: StateFlow<LockProtection> = guard
     override val locked: StateFlow<Boolean> = closed
 
+    private val allowed = MutableStateFlow<String?>(null)
+    /** The screen J07 has let through after its check. Gone when the app locks or the process ends. */
+    val permit: StateFlow<String?> = allowed
+
     private var exemptUntil: Long? = null
     private var away: Away? = null
+
+    init {
+        store.changed = ::refresh
+    }
 
     private fun read() = LockProtection(fingerprint = store.fingerprint, pin = store.hasPin)
 
@@ -37,22 +46,44 @@ internal class LockState(
         exemptUntil = clock() + EXEMPTION_WINDOW
     }
 
+    /**
+     * Before a prompt that accepts the screen lock. Only before Android 11 does that open a page
+     * outside the app; later an exemption would be left for the next real trip away to use.
+     */
+    fun exemptScreenLockPage() {
+        if (Build.VERSION.SDK_INT < 30) exemptNextPause()
+    }
+
+    fun allow(screen: String?) {
+        allowed.value = screen
+    }
+
     override fun lockNow() {
-        if (guard.value.any) closed.value = true
+        if (!guard.value.any) return
+        closed.value = true
+        allowed.value = null
     }
 
     override fun unlocked() {
         closed.value = false
     }
 
-    override fun paused() {
+    // The activities' own calls are not used: with a second activity (Quick Preview) one starts
+    // before the other stops, and their calls cross. [Visibility] watches them all instead.
+    override fun paused() = Unit
+
+    override fun resumed() = Unit
+
+    /** No activity of the app is on screen any more. */
+    fun hidden() {
         val now = clock()
         val exempt = exemptUntil?.let { now <= it } == true
         exemptUntil = null
         if (away == null) away = Away(now, exempt)
     }
 
-    override fun resumed() {
+    /** The app is on screen again. */
+    fun shown() {
         val gone = away ?: return
         away = null
         val limit = autoLockMinutes() * 60_000L + if (gone.exempt) EXEMPT_EXTRA else 0

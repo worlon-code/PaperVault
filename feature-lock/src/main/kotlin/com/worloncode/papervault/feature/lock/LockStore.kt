@@ -72,7 +72,9 @@ internal class Limiter(
             start(failures)
             return length(failures)
         }
-        return (until - clock()).coerceAtLeast(0)
+        val left = until - clock()
+        if (left <= 0) values.put("$name.until" to null, "$name.boot" to null)
+        return left.coerceAtLeast(0)
     }
 
     val triesLeft: Int get() = TRIES - failures % TRIES
@@ -102,9 +104,15 @@ internal class LockStore(
     val pinTries = Limiter(values, "pin", clock, boot)
     val answerTries = Limiter(values, "answer", clock, boot)
 
+    /** Run when the PIN or the fingerprint switch changes, even if the screen that asked has gone. */
+    var changed: () -> Unit = {}
+
     var fingerprint: Boolean
         get() = values.get(FINGERPRINT) == "on"
-        set(on) = values.put(FINGERPRINT to if (on) "on" else null)
+        set(on) {
+            values.put(FINGERPRINT to if (on) "on" else null)
+            changed()
+        }
 
     var firstStartSeen: Boolean
         get() = values.get(SEEN) != null
@@ -127,6 +135,7 @@ internal class LockStore(
         val record = seal(pin) ?: return false
         values.put(PIN to record)
         pinTries.clear()
+        changed()
         return true
     }
 
@@ -134,6 +143,7 @@ internal class LockStore(
     fun removePin() {
         values.put(PIN to null)
         pinTries.clear()
+        changed()
     }
 
     fun checkPin(pin: String): Check = check(PIN, pin, pinTries)

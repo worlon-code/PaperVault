@@ -91,6 +91,16 @@ class LockStoreTest {
     }
 
     @Test
+    fun `a wait that has run out does not come back after a reboot`() {
+        store.setPin("2468")
+        repeat(5) { store.checkPin("0000") }
+        phone.now += 30_000
+        assertEquals(0L, store.pinTries.waitLeft())
+        phone.boot = 2
+        assertEquals(0L, phone.store().pinTries.waitLeft())
+    }
+
+    @Test
     fun `the PIN and the answer are counted apart`() {
         store.setPin("2468")
         store.setQuestion("Made-up question?", "blue kite")

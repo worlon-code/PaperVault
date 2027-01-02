@@ -28,6 +28,7 @@
     <string name="lock_pin_not_saved">The PIN could not be saved.</string>
     <string name="lock_pin_unreadable">The app PIN cannot be read on this phone. Unlock with the phone\'s screen lock to set a new one.</string>
     <string name="lock_pin_lost">The app PIN cannot be read on this phone, and the phone has no screen lock.</string>
+    <string name="lock_pin_broken">The app PIN cannot be read on this phone.</string>
     <string name="lock_unlock_phone">Use screen lock</string>
     <string name="lock_removed_no_screen_lock">The app lock is off: this phone no longer has a screen lock.</string>
     <string name="lock_digits_typed">%d of 4 digits typed</string>

@@ -1,6 +1,7 @@
 package com.worloncode.papervault.feature.lock
 
 import android.app.Activity
+import android.os.Build
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -22,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.worloncode.papervault.core.design.PrimaryButton
 import com.worloncode.papervault.core.design.SecondaryButton
@@ -61,9 +64,16 @@ internal fun LockScreen(store: LockStore, state: LockState) {
             store.pinTries.clear()
             state.unlocked()
         }
-        val phone = remember(protection) { phoneNow(context) }
+        // Read again on every return: the screen lock may have been changed meanwhile.
+        var phone by remember { mutableStateOf(phoneNow(context)) }
+        LifecycleResumeEffect(protection) {
+            phone = phoneNow(context)
+            onPauseOrDispose { }
+        }
         var typing by rememberSaveable { mutableStateOf(!protection.fingerprint) }
-        var newPin by rememberSaveable { mutableStateOf(false) }
+        // Not saved, and dropped on leaving: the screen lock was passed by whoever was there then.
+        var newPin by remember { mutableStateOf(false) }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { newPin = false }
         val unreadable = remember(protection) { protection.pin && !store.pinReadable }
         val removed = stringResource(R.string.lock_removed_no_screen_lock)
 
@@ -86,7 +96,10 @@ internal fun LockScreen(store: LockStore, state: LockState) {
                 usePin = if (protection.pin) ({ typing = true }) else null,
                 onPassed = open,
             )
-            unreadable -> Unreadable(phone.screenLock) { newPin = true }
+            unreadable -> Unreadable(
+                phone.screenLock,
+                fingerprint = if (protection.fingerprint) ({ typing = false }) else null,
+            ) { newPin = true }
             protection.pin -> PinCheck(
                 store,
                 stringResource(R.string.lock_enter_your_pin),
@@ -103,6 +116,12 @@ internal fun LockScreen(store: LockStore, state: LockState) {
 private fun Fingerprint(screenLock: Boolean, usePin: (() -> Unit)?, onPassed: () -> Unit) {
     var attempt by rememberSaveable { mutableIntStateOf(0) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val activity = LocalActivity.current
+    // Leaving closes the prompt, so a new one is due on return. Before Android 11 the phone's PIN
+    // page is itself a trip away from this activity, and must not be cut short.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations == false && (!screenLock || Build.VERSION.SDK_INT >= 30)) attempt++
+    }
     Centred {
         Mark(R.drawable.lock_ic_fingerprint, label = stringResource(R.string.lock_scan)) { attempt++ }
         Headline(stringResource(R.string.lock_locked_title), stringResource(R.string.lock_touch))
@@ -125,7 +144,7 @@ private fun Fingerprint(screenLock: Boolean, usePin: (() -> Unit)?, onPassed: ()
 
 /** The PIN record cannot be read: the phone's own lock is the way to a new one. */
 @Composable
-private fun Unreadable(screenLock: Boolean, onPassed: () -> Unit) {
+private fun Unreadable(screenLock: Boolean, fingerprint: (() -> Unit)?, onPassed: () -> Unit) {
     var attempt by rememberSaveable { mutableIntStateOf(0) }
     var asking by rememberSaveable { mutableStateOf(false) }
     Centred {
@@ -138,6 +157,7 @@ private fun Unreadable(screenLock: Boolean, onPassed: () -> Unit) {
                 asking = true
             }
         }
+        if (fingerprint != null) SecondaryButton(stringResource(R.string.lock_use_fingerprint), onClick = fingerprint)
     }
     if (asking) {
         SystemPrompt(stringResource(R.string.lock_unlock_title), attempt, screenLock = true) { result ->

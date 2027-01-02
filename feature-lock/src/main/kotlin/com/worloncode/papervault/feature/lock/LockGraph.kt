@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,25 +49,43 @@ fun NavGraphBuilder.lockGraph(navigator: Navigator, services: AppServices) {
             store,
             state,
             onBack = navigator::back,
-            onNewPin = { navigator.go(NEW_PIN) },
-            onQuestion = { navigator.go(QUESTION) },
+            onNewPin = {
+                state.allow(NEW_PIN)
+                navigator.go(NEW_PIN)
+            },
+            onQuestion = {
+                state.allow(QUESTION)
+                navigator.go(QUESTION)
+            },
         )
     }
     composable(NEW_PIN) {
         val store = LockModule.store(LocalContext.current)
-        NewPin(store, onBack = navigator::back) {
-            (services.lock as? LockState)?.refresh()
-            navigator.back()
+        Permitted(services, NEW_PIN, navigator) {
+            NewPin(store, onBack = navigator::back, onSet = navigator::back)
         }
     }
     composable(QUESTION) {
         val store = LockModule.store(LocalContext.current)
         val saved = stringResource(R.string.lock_question_saved)
-        NewQuestion(store, onBack = navigator::back) {
-            Messages.show(saved)
-            navigator.back()
+        Permitted(services, QUESTION, navigator) {
+            NewQuestion(store, onBack = navigator::back) {
+                Messages.show(saved)
+                navigator.back()
+            }
         }
     }
+}
+
+/**
+ * Draws a screen only when J07 has just let it through. A screen restored after a lock or a new
+ * process, or opened any other way, goes back without being shown.
+ */
+@Composable
+private fun Permitted(services: AppServices, screen: String, navigator: Navigator, content: @Composable () -> Unit) {
+    val state = services.lock as? LockState ?: return
+    val permit by state.permit.collectAsState()
+    if (permit == screen) content() else LaunchedEffect(Unit) { navigator.back() }
 }
 
 /** A02. */

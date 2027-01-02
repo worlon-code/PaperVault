@@ -193,7 +193,7 @@ internal fun LockSettings(
                     question,
                     stringResource(R.string.lock_confirm_change_text),
                     screenLock = true,
-                    beforePrompt = state::exemptNextPause,
+                    beforePrompt = state::exemptScreenLockPage,
                     onCancel = ::stop,
                 ) { apply(now) }
                 Guard.Pin -> askPin { apply(now) }
@@ -213,7 +213,7 @@ internal fun LockSettings(
                 Needs.Pin -> askPin { apply(now) }
                 Needs.Scan -> scan(false, now)
                 Needs.LockPrompt -> {
-                    LaunchedEffect(Unit) { state.exemptNextPause() }
+                    LaunchedEffect(Unit) { state.exemptScreenLockPage() }
                     scan(true, now)
                 }
                 Needs.PinThenScan -> if (pinGiven) scan(false, now) else askPin { pinGiven = true }

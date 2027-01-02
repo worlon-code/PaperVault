@@ -81,6 +81,7 @@ internal fun PinCheck(
             )
         } else {
             val text = when (val now = result) {
+                Check.Unreadable -> stringResource(R.string.lock_pin_broken)
                 is Check.Wrong -> pluralStringResource(R.plurals.lock_wrong_pin, now.triesLeft, now.triesLeft)
                 else -> prompt
             }

@@ -64,7 +64,7 @@ object LockModule {
     fun IdentityHost(identity: IdentityGate) {
         val gate = identity as? Identity ?: return
         val lock = state ?: return
-        IdentityScreens(gate, requireNotNull(shared), lock::exemptNextPause)
+        IdentityScreens(gate, requireNotNull(shared), lock::exemptScreenLockPage)
     }
 
     /** Screen A01, over the app for a moment on a cold start. */
