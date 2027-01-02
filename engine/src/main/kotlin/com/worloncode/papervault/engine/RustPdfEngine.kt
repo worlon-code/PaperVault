@@ -6,6 +6,9 @@ import com.worloncode.papervault.core.model.engine.EngineFailed
 import com.worloncode.papervault.core.model.engine.NeedsCertificate
 import com.worloncode.papervault.core.model.engine.WrongCertificate
 import com.worloncode.papervault.core.model.engine.NeedsPassword
+import com.worloncode.papervault.core.model.engine.NotAllowed
+import com.worloncode.papervault.core.model.engine.PdfInput
+import java.io.OutputStream
 import com.worloncode.papervault.core.model.engine.OfficeDocument
 import com.worloncode.papervault.core.model.engine.OfficeEngine
 import com.worloncode.papervault.core.model.engine.PdfDocument
@@ -21,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** [PdfEngine] on the Rust engine: one session for the app. [scratch] is the engine's own folder. */
@@ -104,6 +108,55 @@ internal class RustPdfEngine(private val scratch: File) : PdfEngine {
                 throw DamagedFile()
             }
         }
+    }
+
+    override suspend fun combine(inputs: List<PdfInput>, to: OutputStream, allowUnlocked: Boolean) =
+        withContext(commands) {
+            require(inputs.size >= 2) { "Combining needs two files or more" }
+            val paths = inputs.map { File(it.path).absolutePath }
+            inputs.forEachIndexed { i, input ->
+                if (locked(paths[i], input.password) && !allowUnlocked) {
+                    throw NotAllowed("A file is locked, and the result would not be")
+                }
+            }
+            val args = JSONObject().put("paths", JSONArray(paths)).put("open", false)
+            args.put("passwords", JSONArray(inputs.map { it.password ?: JSONObject.NULL }))
+            val ranges = inputs.map { input -> input.pages?.joinToString(",") { "${it + 1}" } ?: JSONObject.NULL }
+            args.put("pages", JSONArray(ranges))
+            scratch.mkdirs()
+            val out = File.createTempFile("combined", ".pdf", scratch)
+            try {
+                // The engine writes a new file itself, so it must not exist.
+                out.delete()
+                try {
+                    session.execute("doc_combine", args.put("out", out.path).toString())
+                } catch (e: MobileException) {
+                    throw EngineFailed(e.message ?: "The files could not be combined", e)
+                }
+                out.inputStream().use { it.copyTo(to) }
+                to.flush()
+            } finally {
+                out.delete()
+            }
+        }
+
+    /** Whether the file has a lock of any kind. Throws as [open] does when it cannot be opened. */
+    private fun locked(path: String, password: String?): Boolean {
+        val info = try {
+            session.open(path, password)
+        } catch (e: MobileException.NeedsPassword) {
+            throw NeedsPassword()
+        } catch (e: MobileException.WrongPassword) {
+            throw WrongPassword()
+        } catch (e: MobileException.UnsupportedLock) {
+            throw UnsupportedLock()
+        } catch (e: MobileException.NeedsCertificate) {
+            throw NeedsCertificate()
+        } catch (e: MobileException) {
+            throw DamagedFile(e)
+        }
+        session.close(info.id, true)
+        return info.encrypted
     }
 
     override suspend fun createCertificate(
